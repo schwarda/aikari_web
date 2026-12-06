@@ -1,0 +1,441 @@
+---
+// Highlights → Mujo. Copy: website.pages (README appendix A), verbatim.
+// Mechanics (grail-app style): the background is pinned, a full-width card rises
+// over it, its content scrolls while the background stays, then the card leaves
+// upwards and reveals the background in its changed "time's up" state.
+const features: { title: string; body: string[]; media?: boolean }[] = [
+  {
+    title: 'A countdown with a clear finish line',
+    body: ['Most screen time apps count up. Mujo counts down. Each day starts with the time you\'ve set for the apps you choose, and you watch it shrink. Endless feeds are built with no natural place to stop. A countdown gives you one. When it hits zero, you know exactly where the line is. Counting up has no end: there\'s always room for "just five more minutes”. A countdown gives you a clear finish line, and a clear finish line is much easier to respect.'],
+  },
+  {
+    title: 'You choose which apps and websites count',
+    body: ['Your phone is also your work tool, your map and your bank, and that time shouldn\'t count against you. With Mujo, you pick exactly which apps and websites are tracked: social media, games, video, whatever you want to cut back on. Everything else stays out of the count, so your limit covers only the screen time you actually want to reduce.'],
+  },
+  {
+    title: 'An app limit that doesn\'t lock you out',
+    body: [
+      'You\'re halfway through a long message to a friend when the app locks. By the time you get back in, the message is gone, not even saved as a draft. We\'ve been there, and we never want Mujo to do that to you.',
+      'Lockouts have another catch. Many screen time apps offer a "15 more minutes" button when you hit your limit, and once you tap it, nothing reminds you again. Researchers at the University of Michigan point out that this is exactly when people lose track of the limit and stay on their phones longer than they meant to.',
+      'Mujo doesn\'t lock anything. When your time is up, you get a notification, finish what you were doing, and put the phone down. Forgot to send something? Just open the app. No unlock screens, no passcodes, no being asked to explain yourself. You\'re an adult, and your phone has no business asking why you want to open an app.',
+    ],
+  },
+  {
+    title: 'Custom screen time reminders, as many as you want',
+    body: [
+      'You\'re deep in research when your app blocker announces you have 5 minutes left. That\'s not enough to finish and too late to plan around, so you end up fighting your own phone just to keep working.',
+      'In Mujo, you set your own reminders, as many as you like: at 10% of your limit, 25%, a third, halfway. Whatever helps you plan. You\'ll always hear about it in time to wrap up on your own terms.',
+    ],
+  },
+  {
+    title: 'Screen time widgets: see your time without unlocking',
+    body: ['Many screen time apps make you open them just to check how much time is left. Mujo shows it where you already look: Lock Screen widgets, Home Screen widgets, and a badge on the app icon with the minutes remaining. You can see how much time you have left, and how much you\'ve already used, without even unlocking your phone.'],
+    media: true,
+  },
+  {
+    title: 'No account. No subscription. Pay once.',
+    body: [
+      'You know the drill. You download an app, create an account, sit through onboarding, and then hit a paywall. From there you either pay every month or put up with a stripped-down free version.',
+      'Mujo skips all of it: no sign-up, no profile, no monthly fee. A subscription just to manage your screen time? No thanks. You pay once, less than a cup of coffee, and unlike coffee, you won\'t have to buy it again tomorrow.',
+    ],
+  },
+  {
+    title: 'Private by design: your data never leaves your phone',
+    body: ['Your screen time data says a lot about you. That\'s why we built Mujo to run entirely on your device and send nothing to any server, ours or anyone else\'s. We had ideas for more features, but none of them were worth trading away your privacy.'],
+  },
+  {
+    title: 'Screen Time across all your Apple devices, still no account',
+    body: ['Mujo can track screen time across all your Apple devices through your Apple ID, with no extra profile and no third-party servers. Just turn on Share Across Devices in Screen Time settings on each device you want included.'],
+  },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="mujo" data-mujo aria-labelledby="mujo-title">
+  <!-- Pinned background -->
+  <div class="mujo__bg" data-mujo-bg>
+    <div class="mujo__count" data-dim="count" aria-hidden="true">
+      <div class="only-d"><span data-hh>01</span>:<span data-mm>24</span>:<span data-ss>36</span></div>
+      <div class="only-m mujo__count-m"><div data-hh>01</div><div data-mm>24</div><div data-ss>36</div></div>
+    </div>
+
+    <div class="mujo__petals" data-petals="bg" aria-hidden="true"></div>
+
+    <div class="hud mujo__bar"><span>Highlights</span><span>03 / 04</span></div>
+
+    <div class="mujo__headline display" data-dim="soft">
+      <p class="mujo__hl mujo__hl--run">
+        <span>Most screen time apps count up.</span>
+        <span class="mujo__hl-2">Mujo counts down.</span>
+      </p>
+      <p class="mujo__hl mujo__hl--done" aria-hidden="true">
+        <span>When it hits zero, you know</span>
+        <span class="mujo__hl-2">exactly where the line is.</span>
+      </p>
+    </div>
+
+    <!-- Line-drawn iPhone showing the Mujo app -->
+    <div class="phone" data-phone aria-hidden="true">
+      <span class="phone__btn phone__btn--l"></span>
+      <span class="phone__btn phone__btn--r"></span>
+      <div class="phone__screen">
+        <span class="phone__island"></span>
+        <div class="phone__petals" data-petals="phone"></div>
+        <!-- PLACEHOLDER: notification copy not approved (README ch. 8, Q1) -->
+        <div class="phone__noti">
+          <img src="/img/mujo-icon.webp" alt="" width="30" height="30">
+          <div>
+            <div class="phone__noti-head"><span>Mujo</span><span class="phone__noti-now">now</span></div>
+            <div>Time's up. Finish what you're doing — nothing is locked.</div>
+          </div>
+        </div>
+        <div class="phone__time">
+          <div class="phone__rem">REMAINING</div>
+          <div class="phone__digits" data-phone-time>1:24</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mujo__app" data-dim="soft">
+      <img src="/img/mujo-icon.webp" alt="Mujo app icon" width="52" height="52">
+      <div><div class="mujo__app-name">Mujo</div><div class="hud mujo__app-sub">Highlights · iPhone</div></div>
+    </div>
+    <!-- PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1) -->
+    <div class="hud mujo__status" data-status aria-hidden="true">Counting down · scroll to read</div>
+  </div>
+
+  <div class="mujo__spacer" data-stop="mujo"></div>
+
+  <!-- Full-width card (not rotated) -->
+  <article class="card" data-stop="card" data-card>
+    <div class="card__inner">
+      <div class="hud card__bar">
+        <span>Highlights — Mujo</span>
+        <!-- Live countdown so the shrinking time stays visible while reading (design addition). -->
+        <span class="card__time" aria-hidden="true" data-card-time>01:24:36</span>
+      </div>
+      <div class="card__head">
+        <img src="/img/mujo-icon.webp" alt="" width="72" height="72">
+        <h2 id="mujo-title" class="display">Mujo</h2>
+      </div>
+      {features.map((f, i) => (
+        <div class="row">
+          <div class="row__num hud">{pad(i + 1)}</div>
+          <h3>{f.title}</h3>
+          <div class="row__body">
+            {f.body.map((p) => <p>{p}</p>)}
+            {f.media && (
+              <div class="row__media">
+                <img class="row__widget" src="/img/mujo-widget.webp" alt="Mujo Home Screen widget showing 1:30 remaining" width="720" height="771" loading="lazy">
+                <img class="row__badge" src="/img/mujo-badge.webp" alt="Mujo app icon with a badge showing 90 minutes" width="480" height="480" loading="lazy">
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </article>
+
+  <div class="mujo__spacer" data-stop="timesup"></div>
+</section>
+
+<script is:inline src="/vendor/petals/petals.js"></script>
+
+<style>
+  .mujo { position: relative; background: var(--mujo-dark); }
+  .mujo__spacer { height: 100vh; height: 100svh; }
+
+  .mujo__bg {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    margin-bottom: -100vh;
+    margin-bottom: -100svh;
+    overflow: hidden;
+    color: var(--mujo-pink);
+  }
+
+  .mujo__count {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    display: flex;
+    justify-content: center;
+    transform: translateY(-38%);
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    font-size: min(18.2vw, 30svh);
+    line-height: 1;
+    will-change: opacity, transform;
+  }
+  .mujo__count-m { text-align: center; line-height: 0.86; }
+
+  .mujo__petals, .phone__petals { position: absolute; inset: 0; pointer-events: none; }
+
+  .mujo__bar {
+    position: absolute;
+    top: 24px;
+    left: var(--pad);
+    right: var(--pad);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .mujo__headline {
+    position: absolute;
+    top: clamp(56px, 7.8vh, 76px);
+    left: var(--pad);
+    right: var(--pad);
+    text-align: center;
+    font-size: clamp(19px, 2.78vw, 44px);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .mujo__hl { margin: 0; }
+  .mujo__hl span { display: block; }
+  .mujo__hl-2 { margin-left: 15vw; }
+  .mujo__hl--done { display: none; }
+  .mujo.is-done .mujo__hl--run { display: none; }
+  .mujo.is-done .mujo__hl--done { display: block; }
+
+  /* Phone */
+  .phone {
+    --ph: min(580px, 64svh);
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 40px);
+    height: var(--ph);
+    aspect-ratio: 280 / 580;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--mujo-pink);
+    border-radius: calc(var(--ph) * 0.086);
+    padding: calc(var(--ph) * 0.0155);
+    will-change: transform;
+  }
+  .phone__btn { position: absolute; width: 3px; border-radius: 2px; background: var(--mujo-pink); }
+  .phone__btn--l { left: -5px; top: 22%; height: 9%; }
+  .phone__btn--r { right: -5px; top: 28%; height: 14%; }
+  .phone__screen {
+    position: relative;
+    height: 100%;
+    border-radius: calc(var(--ph) * 0.071);
+    background: var(--mujo-light);
+    overflow: hidden;
+    color: var(--mujo-pink);
+    font-family: var(--font-app);
+  }
+  .phone__island {
+    position: absolute;
+    top: 1.8%;
+    left: 33%;
+    width: 34%;
+    height: 4.2%;
+    border-radius: 99px;
+    background: var(--mujo-dark);
+    z-index: 2;
+  }
+  .phone__time { position: absolute; left: 0; right: 0; top: 42%; text-align: center; }
+  .phone__rem { font-size: calc(var(--ph) * 0.019); letter-spacing: 0.3em; font-weight: 600; }
+  .phone__digits {
+    font-size: calc(var(--ph) * 0.11);
+    line-height: 1.05;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone__noti {
+    position: absolute;
+    top: 8%;
+    left: 3.6%;
+    right: 3.6%;
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--mujo-light) 94%, transparent);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--mujo-dark) 14%, transparent);
+    color: var(--mujo-dark);
+    font-family: var(--font-body);
+    font-size: calc(var(--ph) * 0.0207);
+    line-height: 1.3;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+    transition: opacity 0.45s var(--ease-snap), transform 0.6s var(--ease-snap);
+  }
+  .phone__noti img { width: 30px; height: 30px; border-radius: 7px; flex: none; }
+  .phone__noti-head { display: flex; justify-content: space-between; font-weight: 700; }
+  .phone__noti-now { font-weight: 400; opacity: 0.6; }
+  .mujo.is-done .phone__noti { opacity: 1; transform: none; transition-delay: 0.35s; }
+
+  .mujo__app {
+    position: absolute;
+    left: var(--pad);
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mujo__app img { width: 52px; height: 52px; border-radius: 22%; }
+  .mujo__app-name { font-size: 20px; font-weight: 600; }
+  .mujo__app-sub { opacity: 0.8; }
+  .mujo__status {
+    position: absolute;
+    right: var(--pad);
+    bottom: 30px;
+    max-width: 40%;
+    text-align: right;
+  }
+
+  /* Card */
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    background: var(--mujo-light);
+    color: var(--mujo-dark);
+  }
+  .card__inner { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 5.5vw, 80px) 64px; }
+  .card__bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    padding: 24px 0 12px;
+    background: var(--mujo-light);
+    color: color-mix(in srgb, var(--mujo-dark) 62%, var(--mujo-light));
+  }
+  .card__time { color: color-mix(in srgb, var(--mujo-pink) 55%, var(--mujo-dark)); font-variant-numeric: tabular-nums; }
+  .card__head { display: flex; align-items: center; gap: clamp(20px, 4.4vw, 64px); margin: 40px 0 56px; }
+  .card__head img { width: 72px; height: 72px; border-radius: 22%; }
+  .card__head h2 { margin: 0; font-size: clamp(44px, 6.1vw, 96px); line-height: 0.9; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 4fr) minmax(0, 7fr);
+    gap: 12px 48px;
+    padding: 36px 0;
+    border-top: 1px solid color-mix(in srgb, var(--mujo-dark) 16%, transparent);
+  }
+  .row h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 600; font-stretch: 105%; }
+  .row p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 62ch; }
+  .row__num { font-size: 12px; padding-top: 6px; color: color-mix(in srgb, var(--mujo-pink) 55%, var(--mujo-dark)); }
+  .row__media { display: flex; gap: 14px; margin-top: 18px; align-items: flex-start; }
+  .row__widget { width: 260px; height: auto; border-radius: 18px; }
+  .row__badge { width: 170px; height: 170px; border-radius: 18px; object-fit: cover; }
+
+  @media (max-width: 760px) {
+    .mujo__count { font-size: min(62vw, 25svh); top: 55%; transform: translateY(-50%); }
+    .mujo__headline { top: 56px; font-size: 17px; line-height: 1.1; text-wrap: balance; }
+    .mujo__hl-2 { margin-left: 0; }
+    .phone { --ph: min(390px, 46svh); top: 55%; }
+    .phone__noti { gap: 7px; padding: 8px 9px; border-radius: 14px; }
+    .phone__noti img { width: 22px; height: 22px; border-radius: 5px; }
+    .mujo__app img { width: 40px; height: 40px; }
+    .mujo__app-name { font-size: 17px; }
+    .mujo__status { max-width: 46%; font-size: 10px; }
+    .card__inner { padding-bottom: 40px; }
+    .card__head { margin: 24px 0 32px; }
+    .card__head img { width: 48px; height: 48px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px 0; }
+    .row h3 { font-size: 21px; }
+    .row p { font-size: 15px; }
+    .row__widget { width: 180px; }
+    .row__badge { width: 116px; height: 116px; }
+  }
+</style>
+
+<script>
+  import { onFrame, clamp01, docTop, reducedMotion } from '../scripts/scene';
+
+  type PetalField = { setEmitting(b: boolean): void; pause(): void; resume(): void };
+  const w = window as unknown as {
+    createPetalField?: (el: Element, o: Record<string, unknown>) => PetalField;
+  };
+
+  const sec = document.querySelector<HTMLElement>('[data-mujo]')!;
+  const card = sec.querySelector<HTMLElement>('[data-card]')!;
+  const count = sec.querySelector<HTMLElement>('[data-dim="count"]')!;
+  const soft = Array.from(sec.querySelectorAll<HTMLElement>('[data-dim="soft"]'));
+  const phone = sec.querySelector<HTMLElement>('[data-phone]')!;
+  const status = sec.querySelector<HTMLElement>('[data-status]')!;
+  const hh = sec.querySelectorAll<HTMLElement>('[data-hh]');
+  const mm = sec.querySelectorAll<HTMLElement>('[data-mm]');
+  const ss = sec.querySelectorAll<HTMLElement>('[data-ss]');
+  const phoneTime = sec.querySelector<HTMLElement>('[data-phone-time]')!;
+  const cardTime = sec.querySelector<HTMLElement>('[data-card-time]')!;
+  const reduce = reducedMotion();
+
+  const mobile = () => window.innerWidth <= 760;
+  const fields: { bg?: PetalField; phone?: PetalField } = {};
+  if (w.createPetalField) {
+    const opts = { startsFilled: true, wind: 0, imagePath: '/vendor/petals/petals/' };
+    fields.bg = w.createPetalField(sec.querySelector('[data-petals="bg"]')!, { ...opts, sizeScale: mobile() ? 1 : 1.4 });
+    fields.phone = w.createPetalField(sec.querySelector('[data-petals="phone"]')!, { ...opts, sizeScale: mobile() ? 0.5 : 0.65 });
+  }
+
+  // Decorative countdown: starts at 1:24:36 and ticks down in real time;
+  // reading the card shrinks it further, and it reaches zero after the card.
+  const START = 5076;
+  const t0 = performance.now();
+  let m = { card: 0, cardH: 1 };
+  const measure = () => { m = { card: docTop(card), cardH: card.offsetHeight }; };
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  document.fonts?.ready.then(measure);
+
+  const p2 = (n: number) => String(n).padStart(2, '0');
+  const setAll = (list: NodeListOf<HTMLElement>, v: string) => list.forEach((el) => { if (el.textContent !== v) el.textContent = v; });
+
+  let done: boolean | null = null;
+  let bgPaused = false;
+  let lastStatus = '';
+
+  function render(y: number, vh: number) {
+    const cover = clamp01(1 - (m.card - y) / vh);
+    const readP = clamp01((y - (m.card - vh)) / (m.cardH + 0.45 * vh));
+    const isDone = readP >= 0.999;
+    const reveal = clamp01((y - (m.card + m.cardH - vh)) / (0.6 * vh));
+    const dim = cover * (1 - reveal);
+
+    const elapsed = reduce ? 0 : Math.floor((performance.now() - t0) / 1000);
+    const base = START - (elapsed % START);
+    const secs = isDone ? 0 : Math.round(base * (1 - readP));
+    const H = p2(Math.floor(secs / 3600)), M = p2(Math.floor(secs / 60) % 60), S = p2(secs % 60);
+    setAll(hh, H); setAll(mm, M); setAll(ss, S);
+    const pt = secs >= 60 ? `${Math.floor(secs / 3600)}:${M}` : `0:${S}`;
+    if (phoneTime.textContent !== pt) phoneTime.textContent = pt;
+    const ct = `${H}:${M}:${S}`;
+    if (cardTime.textContent !== ct) cardTime.textContent = ct;
+
+    count.style.opacity = (1 - dim * 0.65).toFixed(3);
+    count.style.scale = (1 - dim * 0.06).toFixed(4);
+    soft.forEach((el) => { el.style.opacity = (1 - dim * 0.8).toFixed(3); });
+    phone.style.translate = `0 ${Math.round(dim * 30)}px`;
+
+    if (isDone !== done) {
+      done = isDone;
+      sec.classList.toggle('is-done', isDone);
+      fields.bg?.setEmitting(!isDone);
+      fields.phone?.setEmitting(!isDone);
+    }
+    // Nobody can see the background while the card covers the whole screen.
+    const hidden = dim >= 0.999;
+    if (hidden !== bgPaused) {
+      bgPaused = hidden;
+      if (hidden) { fields.bg?.pause(); fields.phone?.pause(); } else { fields.bg?.resume(); fields.phone?.resume(); }
+    }
+    const st = isDone ? 'Time’s up · nothing locked · put the phone down'
+      : cover > 0.2 ? 'Reading — time keeps shrinking' : 'Counting down · scroll to read';
+    if (st !== lastStatus) { lastStatus = st; status.textContent = st; }
+  }
+
+  onFrame(render);
+  if (!reduce) window.setInterval(() => render(window.scrollY, window.innerHeight), 1000);
+</script>

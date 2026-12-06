@@ -1,0 +1,108 @@
+/* ------------------------------------------------------------------
+ * Aikari Studio — global tokens
+ * Colours come ONLY from Styling.pages (brand) and the Mujo app (Mujo
+ * section). Never add another hex value: derive tints with opacity or
+ * color-mix() of these tokens.
+ * ------------------------------------------------------------------ */
+:root {
+  /* Brand (Styling.pages, most important first) */
+  --orange: #FF4E1B;   /* Primary */
+  --black: #101010;
+  --white: #EAE6E1;
+  --yellow: #FFB81C;
+  --teal: #0FA3B1;
+  --peach: #FFD9CC;
+  /* "Colour of the year 27" (#85CED1) is intentionally NOT used yet. */
+
+  /* Mujo app (Mujo section only) */
+  --mujo-pink: #F59EB8;
+  --mujo-dark: #1F121C;
+  --mujo-light: #FFF7FA;
+
+  /* Fonts — change in one place.
+     Archivo expanded ExtraLight is a TEMPORARY stand-in for Acumin Variable Concept Wide. */
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --display-stretch: 125%;
+  --display-weight: 200;
+  --font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body-stretch: 100%;
+  --body-weight: 400;
+  --font-hud: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --font-app: 'Nunito', ui-rounded, 'SF Pro Rounded', sans-serif; /* phone mock-up only */
+
+  --pad: 64px;
+  --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@media (max-width: 760px) {
+  :root { --pad: 16px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--black);
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--black);
+  font-family: var(--font-body);
+  font-stretch: var(--body-stretch);
+  font-weight: var(--body-weight);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img { display: block; max-width: 100%; }
+
+/* Reels mode (set by src/scripts/reels.ts when motion is allowed):
+   the page is moved scene by scene, so the native scrollbar is hidden. */
+html.reels { overscroll-behavior: none; scrollbar-width: none; }
+html.reels::-webkit-scrollbar { display: none; }
+html.reels body { overscroll-behavior: none; }
+
+.display {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  text-transform: uppercase;
+}
+
+.hud {
+  font-family: var(--font-hud);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.only-m { display: none; }
+@media (max-width: 760px) {
+  .only-d { display: none !important; }
+  .only-m { display: revert; }
+}
+
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,160 @@
+---
+// Footer in the spirit of mistral.ai/research: dark, link columns, the logo
+// bottle peeking out from behind five brand-colour bands, with the animated
+// zebra (public/vendor/zebra) walking on the top band.
+// Only Privacy Policy, Support and Terms of Use are real links for now; the
+// other entries are shown but not clickable until their pages exist.
+const year = 2026;
+---
+<footer class="foot" data-stop="footer" data-foot>
+  <div class="foot__grid">
+    <div class="foot__brand">
+      <div class="display foot__logo">Aikari<br>studio</div>
+      <div class="hud foot__ja" lang="ja">愛 calm + 怒り energy</div>
+    </div>
+    <nav aria-label="Studio">
+      <div class="hud foot__h">Studio</div>
+      <ul>
+        <li><span class="foot__off">Home</span></li>
+        <li><span class="foot__off">Philosophy · soon</span></li>
+      </ul>
+    </nav>
+    <nav aria-label="Apps">
+      <div class="hud foot__h">Apps</div>
+      <ul><li><span class="foot__off">Mujo</span></li></ul>
+    </nav>
+    <nav aria-label="Help">
+      <div class="hud foot__h">Help</div>
+      <ul><li><a href="/support/">Support</a></li></ul>
+    </nav>
+    <nav aria-label="Legal">
+      <div class="hud foot__h">Legal</div>
+      <ul>
+        <li><a href="/privacy/">Privacy Policy</a></li>
+        <li><a href="/terms/">Terms of Use</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="hud foot__copy">© {year} Aikari Studio</div>
+
+  <img class="foot__bottle" data-bottle src="/img/bottle-1100.webp" alt="" width="339" height="1100" loading="lazy">
+
+  <div class="foot__bands" aria-hidden="true">
+    <span style="background: var(--orange)"></span>
+    <span style="background: var(--yellow)"></span>
+    <span style="background: var(--teal)"></span>
+    <span style="background: var(--peach)"></span>
+    <span style="background: var(--white)"></span>
+  </div>
+
+  <div class="foot__zebra" data-zebra data-zebra-speed="0.8" aria-hidden="true"></div>
+</footer>
+
+<script is:inline src="/vendor/zebra/zebra.js" defer></script>
+
+<style>
+  .foot {
+    --band: 40px;
+    --band-gap: 12px;
+    --bands: calc(var(--band) * 5 + var(--band-gap) * 4);
+    --zebra-size: 96px;
+    --bottle-h: min(720px, 80svh);
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    background: var(--black);
+    color: var(--white);
+    overflow: hidden;
+  }
+  .foot__grid {
+    position: relative;
+    z-index: 3;
+    padding: clamp(48px, 8vh, 72px) var(--pad) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) repeat(4, minmax(0, 2fr));
+    gap: 32px;
+  }
+  .foot__logo { font-size: clamp(32px, 3.06vw, 48px); line-height: 0.95; }
+  .foot__ja { margin-top: 14px; opacity: 0.65; }
+  .foot__h { color: var(--yellow); margin-bottom: 14px; }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+  .foot a { color: var(--white); text-decoration: none; }
+  .foot a:hover { color: var(--yellow); }
+  .foot__off { opacity: 0.5; cursor: default; }
+
+  .foot__copy {
+    position: absolute;
+    z-index: 3;
+    left: var(--pad);
+    bottom: calc(var(--bands) + var(--zebra-size) + 28px);
+    opacity: 0.65;
+  }
+
+  .foot__bottle {
+    position: absolute;
+    z-index: 1;
+    left: 70%;
+    bottom: calc(var(--bands) - var(--bottle-h) * 0.42);
+    height: var(--bottle-h);
+    width: auto;
+    max-width: none;
+    transform: rotate(-6deg);
+    will-change: translate;
+  }
+
+  .foot__bands {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--band-gap);
+  }
+  .foot__bands span { display: block; height: var(--band); }
+
+  .foot__zebra {
+    position: absolute;
+    z-index: 3;
+    left: var(--pad);
+    right: calc(30% + var(--bottle-h) * 0.12);
+    bottom: var(--bands);
+    height: var(--zebra-size);
+    --zebra-color: var(--orange);
+  }
+
+  @media (max-width: 760px) {
+    .foot {
+      --band: 26px;
+      --band-gap: 8px;
+      --zebra-size: 60px;
+      --bottle-h: min(400px, 48svh);
+    }
+    .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; padding-top: 48px; }
+    .foot__bottle { left: 60%; }
+    .foot__zebra { right: calc(40% + 10px); }
+  }
+</style>
+
+<script>
+  import { onFrame, clamp01, docTop, reducedMotion } from '../scripts/scene';
+
+  const foot = document.querySelector<HTMLElement>('[data-foot]')!;
+  const bottle = foot.querySelector<HTMLElement>('[data-bottle]')!;
+  if (!reducedMotion()) {
+    let top = docTop(foot);
+    const measure = () => { top = docTop(foot); };
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    document.fonts?.ready.then(measure);
+    // The bottle rises from behind the bands as the footer arrives.
+    onFrame((y, vh) => {
+      const p = clamp01((y - (top - vh)) / vh);
+      if (p <= 0) return;
+      bottle.style.translate = `0 ${Math.round((1 - p) * 120)}px`;
+    });
+  }
+</script>

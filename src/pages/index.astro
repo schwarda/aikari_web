@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Studio from '../components/Studio.astro';
+import Mujo from '../components/Mujo.astro';
+import Footer from '../components/Footer.astro';
+import SceneNav from '../components/SceneNav.astro';
+---
+<Base
+  title="Aikari Studio"
+  description="Aikari is a studio built on love for the craft and a refusal to settle for average. Software, apps and websites with a human touch."
+>
+  <link slot="head" rel="stylesheet" href="/vendor/zebra/zebra.css">
+  <main>
+    <Hero />
+    <Studio />
+    <Mujo />
+  </main>
+  <Footer />
+  <SceneNav />
+</Base>
+
+<script>
+  import { installReels } from '../scripts/reels';
+
+  const reels = installReels();
+  const nav = document.querySelector<HTMLElement>('[data-snav]');
+  if (reels && nav) {
+    nav.hidden = false;
+    const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-go]'));
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const i = reels.stops().findIndex((s) => s.name === b.dataset.go);
+      if (i >= 0) reels.goTo(i);
+    }));
+    reels.onChange((i, stops) => {
+      const name = (stops[i]?.name || '').replace(/-end$/, '');
+      buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.go === name));
+      // Dark text on the light scenes (orange hero, Studio, Mujo card), light text elsewhere.
+      nav.dataset.tone = ['hero', 'studio', 'card'].includes(name) ? 'dark' : 'light';
+    });
+  }
+  // Exposed for debugging / automated checks.
+  (window as unknown as { __reels?: unknown }).__reels = reels;
+</script>

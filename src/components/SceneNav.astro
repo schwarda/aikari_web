@@ -1,0 +1,55 @@
+---
+// Small HUD navigation on the right edge: one entry per scene.
+// `stop` matches a [data-stop] name (see src/scripts/reels.ts).
+const items = [
+  { label: '01 Hero', stop: 'hero' },
+  { label: '02 Studio', stop: 'studio' },
+  { label: '03 Mujo', stop: 'mujo' },
+  { label: '— card', stop: 'card' },
+  { label: '— time’s up', stop: 'timesup' },
+  { label: '04 Footer', stop: 'footer' },
+];
+---
+<nav class="snav hud" aria-label="Scenes" data-snav hidden>
+  {items.map((it) => (
+    <button type="button" data-go={it.stop} aria-label={`Go to ${it.label.replace(/^[—\d\s]+/, '')}`}>
+      <span class="snav__label">{it.label}</span><span class="snav__bar"></span>
+    </button>
+  ))}
+</nav>
+
+<style>
+  .snav {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    z-index: 20;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--white);
+    transition: color 0.4s;
+  }
+  .snav[data-tone='dark'] { color: var(--black); }
+  .snav[hidden] { display: none; }
+  .snav button {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 28px;
+  }
+  .snav button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .snav__label { opacity: 0.55; transition: opacity 0.3s; }
+  .snav__bar { width: 10px; height: 2px; background: currentColor; transition: width 0.3s; }
+  .snav button.is-active .snav__label { opacity: 1; }
+  .snav button.is-active .snav__bar { width: 28px; }
+
+  /* Phones navigate by swipe; the rail would sit on top of the text. */
+  @media (max-width: 760px) {
+    .snav { display: none !important; }
+  }
+</style>

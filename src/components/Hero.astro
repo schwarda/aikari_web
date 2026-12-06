@@ -1,0 +1,206 @@
+---
+// Copy: website.pages (README appendix A), verbatim.
+const endings = [
+  'build great apps that help',
+  'design to stand out',
+  'create amazing websites',
+  'philosophise about what is right',
+  'are obsessed with improvement',
+  'sweat the details',
+  'are constantly improving',
+  'are humans',
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+// The reel renders the list three times so the loop can wrap invisibly.
+const copies = [0, 1, 2];
+---
+<section class="hero" id="top" data-stop="hero" aria-labelledby="hero-title">
+  <div class="hud hero__bar hero__bar--top">
+    <span class="hero__brand"><span class="hero__mark" aria-hidden="true"></span>Aikari Studio</span>
+    <span class="only-d" lang="ja">愛 Ai — calm · 怒り Ikari — energy</span>
+    <span>01 / 04</span>
+  </div>
+
+  <div class="hero__stage" data-hero-stage>
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__we display" data-hero-we>We</span>
+      <span class="sr-only">{endings.join(', ')}.</span>
+    </h1>
+    <div class="reel" data-reel aria-hidden="true">
+      <div class="reel__track" data-reel-track>
+        {copies.map(() => endings.map((text, i) => (
+          <div class="reel__row" data-reel-row>
+            <span class="hud reel__n">{pad(i + 1)}</span>
+            <span class="reel__t">{i ? '/ ' : ''}{text}</span>
+          </div>
+        )))}
+      </div>
+    </div>
+  </div>
+
+  <div class="hud hero__bar hero__bar--bottom">
+    <span>Ending <span data-reel-no>01</span> / 08</span>
+    <span class="only-d">One flick = one scene</span>
+    <span>Scroll ↓</span>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 520px;
+    background: var(--orange);
+    color: var(--black);
+    overflow: hidden;
+  }
+  .hero__bar {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero__bar--top { top: 24px; }
+  .hero__bar--bottom { bottom: 24px; }
+  .hero__brand { display: flex; align-items: center; gap: 10px; }
+  .hero__mark {
+    display: block;
+    width: 12px;
+    height: 30px;
+    background: var(--black);
+    -webkit-mask: url('/img/favicon.png') center / contain no-repeat;
+    mask: url('/img/favicon.png') center / contain no-repeat;
+  }
+
+  .hero__stage {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 4vw, 72px);
+    transform: translateY(-46%);
+  }
+  .hero__title { margin: 0; font-size: inherit; font-weight: inherit; }
+  .hero__we {
+    display: block;
+    font-size: min(20.8vw, 36vh);
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    will-change: transform;
+  }
+
+  .reel {
+    --row: clamp(40px, 4.45vw, 72px);
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--row) * 5);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, var(--black) 32%, var(--black) 68%, transparent);
+    mask-image: linear-gradient(transparent, var(--black) 32%, var(--black) 68%, transparent);
+  }
+  .reel__track { will-change: transform; }
+  .reel__row {
+    height: var(--row);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: clamp(20px, 2.64vw, 44px);
+    line-height: 1.15;
+    font-weight: 200;
+    opacity: 0.14;
+    white-space: nowrap;
+  }
+  .reel__n { flex: none; width: 22px; }
+  .reel__t { min-width: 0; }
+
+  @media (max-width: 760px) {
+    .hero__stage {
+      top: 50%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7svh;
+      transform: translateY(-50%);
+    }
+    .hero__we { font-size: min(43vw, 22svh); }
+    .reel { --row: 60px; flex: none; }
+    .reel__row { font-size: 22px; gap: 10px; white-space: normal; line-height: 1.12; }
+    .reel__n { width: 20px; align-self: center; }
+  }
+
+  /* Reduced motion: no rotation, all endings listed. */
+  .reel.is-static { height: auto; -webkit-mask-image: none; mask-image: none; }
+  .reel.is-static .reel__row { opacity: 1; height: auto; padding: 0.12em 0; }
+  .reel.is-static .reel__row:nth-child(n + 9) { display: none; }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { onFrame, clamp01, reducedMotion } from '../scripts/scene';
+
+  const N = 8;
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const reel = hero.querySelector<HTMLElement>('[data-reel]')!;
+  const track = hero.querySelector<HTMLElement>('[data-reel-track]')!;
+  const rows = Array.from(hero.querySelectorAll<HTMLElement>('[data-reel-row]'));
+  const no = hero.querySelector<HTMLElement>('[data-reel-no]')!;
+  const we = hero.querySelector<HTMLElement>('[data-hero-we]')!;
+
+  if (reducedMotion()) {
+    reel.classList.add('is-static');
+  } else {
+    // `pos` grows forever in steps of 1; the visible list is the middle copy
+    // (index pos + N), so neighbours always exist above and below. When pos
+    // passes N it is reduced by N — the picture is identical, so the loop
+    // never shows a jump from the last ending back to the first.
+    const state = { pos: 0 };
+    let rowH = rows[0].offsetHeight;
+
+    const draw = () => {
+      const p = state.pos + N;
+      track.style.transform = `translate3d(0, ${(-(p - 2) * rowH).toFixed(2)}px, 0)`;
+      for (let i = 0; i < rows.length; i++) {
+        const d = Math.abs(i - p);
+        if (d > 3) { rows[i].style.opacity = '0'; continue; }
+        const o = d < 1 ? 1 - 0.66 * d : d < 2 ? 0.34 - 0.2 * (d - 1) : Math.max(0, 0.14 - 0.14 * (d - 2));
+        rows[i].style.opacity = o.toFixed(3);
+        rows[i].style.fontWeight = String(Math.round(200 + 200 * Math.max(0, 1 - d)));
+      }
+      no.textContent = String((Math.round(state.pos) % N) + 1).padStart(2, '0');
+    };
+
+    let visible = true;
+    const next = () => {
+      if (!visible || document.hidden) { gsap.delayedCall(0.5, next); return; }
+      gsap.to(state, {
+        pos: Math.round(state.pos) + 1,
+        duration: 0.8,
+        ease: 'power3.inOut',
+        onUpdate: draw,
+        onComplete: () => {
+          if (state.pos >= N) { state.pos -= N; draw(); }
+          gsap.delayedCall(1.9, next);
+        },
+      });
+    };
+
+    new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }).observe(hero);
+    window.addEventListener('resize', () => { rowH = rows[0].offsetHeight; draw(); });
+    document.fonts?.ready.then(() => { rowH = rows[0].offsetHeight; draw(); });
+    draw();
+    gsap.delayedCall(1.6, next);
+
+    // Scroll parallax: "WE" drifts and fades as the hero leaves.
+    onFrame((y, vh) => {
+      if (y > vh * 1.2) return;
+      we.style.transform = `translate3d(0, ${(y * 0.4).toFixed(1)}px, 0)`;
+      we.style.opacity = (1 - clamp01(y / vh) * 0.7).toFixed(3);
+    });
+  }
+</script>
