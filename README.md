@@ -8,14 +8,15 @@ Používateľ píše po slovensky. Copy webu je v angličtine.
 
 ## 1. Projekt
 
-- **Repo:** `/Users/lopkart/Documents/aikari_web`, statický web na GitHub Pages.
+- **Repo:** `/Users/lopkart/Documents/aikari_web`, statický web na GitHub Pages, postavený v Astro (kap. 10).
 - **Doména:** `CNAME` = `aikaristudio.com`.
 - **Analytika:** v `<head>` každej stránky je Google Tag Manager (`GTM-MSTT8FK9`).
 - **Súčasný stav:** `index.html` je stará jednoduchá stránka (nadpis, odkazy, krátky popis Mujø). Redizajn ju nahradí.
 - **Musia ostať na rovnakých URL** (odkazuje na ne App Store):
-  - `privacy/index.html` (Privacy Policy)
-  - `support/index.html` (Support)
-  - `terms/index.html` (Terms of Use)
+  - `/privacy/` (Privacy Policy)
+  - `/support/` (Support)
+  - `/terms/` (Terms of Use)
+- **Rozhodnutie 2026-12-06:** súčasné stránky privacy, support a terms boli len prototyp. Neskôr sa prerobia dizajnovo aj obsahovo v štýle nového webu (samostatná úloha). Pevné sú len ich URL. Pri prechode na Astro sa len prenesú bez zmeny obsahu, aby fungovali.
 
 ---
 
@@ -193,11 +194,13 @@ Presné znenie je v prílohe A. Štruktúra:
   - karta Mujo je vyššia ako obrazovka, preto sa v nej dá voľne scrollovať.
 - **Kód prototypu** je v Design artefakte. Dá sa prečítať nástrojom na claude.ai artefakty, ak je dostupný, a môže slúžiť ako referencia pri implementácii.
 
-**Otvorené otázky z návrhu (stále otvorené):**
-1. Text notifikácie „Time's up. Finish what you're doing — nothing is locked.“ a stavové štítky napísala session s návrhom, v copy nie sú. Treba schválenie používateľa.
-2. Karta čisto biela `#FFFFFF`, alebo jemná ružová `#FFF7FA` (súčasný stav)?
-3. Zebra stojaca (súčasný stav), alebo hore nohami ako v logu?
-4. Odkazy vo footeri potrebujú skutočné adresy. E-mail ani sociálne siete v copy nie sú.
+**Otázky z návrhu, odpovede používateľa (2026-12-06):**
+1. Text notifikácie „Time's up. Finish what you're doing — nothing is locked.“ a stavové štítky: **zatiaľ placeholder**, v kóde označiť ako neschválený, doladí sa neskôr.
+2. Farba karty: farby sa berú **výhradne zo `Styling.pages`** a pre Mujo z Mujo projektu. Karta v Mujo je teda `#FFF7FA` (Mujo svetlé pozadie), nie `#FFFFFF`.
+3. Zebra: **stojaca a chodí** (súčasný stav), občas sa prevalí ako v logu.
+4. Odkazy vo footeri: môžu tam byť, ale zatiaľ **neklikateľné**. Adresy sa doplnia neskôr.
+5. Fonty: zatiaľ **Archivo** (expanded ExtraLight), výmena neskôr cez CSS premenné.
+6. Studio: rozdelenie **ako v návrhu** (nadpis = prvá veta, druhá veta tučný úvod, potom odseky „We make software…“ a o AI).
 
 ---
 
@@ -240,10 +243,15 @@ Presné znenie je v prílohe A. Štruktúra:
 
 ## 10. Technické rozhodnutie
 
-- **Odporúčanie (zatiaľ nepotvrdené používateľom):** statické HTML + GSAP z CDN, bez build kroku.
-- **Dôvod:** web beží na GitHub Pages a bez build kroku sa zachová jednoduché nasadenie.
-- Používateľ sa pýtal, „čo je lepšie“, a výslovne to zatiaľ nepotvrdil.
-- **Moduly** zebra a lupene sú tiež bez závislostí a vkladajú sa priamo.
+- **Rozhodnutie používateľa (2026-12-06): Astro + GSAP**, nie čisté HTML + GSAP.
+- **Dôvody:**
+  - Do budúcna je plánovaný blog a prezentácie ďalších appiek a webov (Mujo, Globe, novaJAR a ďalšie). Pri čistom HTML by mala každá stránka vlastnú kópiu hlavičky, footera a GTM.
+  - Blog v Markdowne (zoznam článkov, tagy, RSS, SEO). Prezentácie appiek = jedna šablóna naplnená rôznymi údajmi.
+  - Astro vyrába čisto statické súbory, GitHub Pages aj doména ostávajú. **Nasadenie cez GitHub Actions.** Používateľ musí v nastaveniach repa prepnúť zdroj Pages na „GitHub Actions“ (upozorniť ho pred prvým pushom).
+  - GSAP sa nemení, animácie sa len zabalia do komponentov.
+  - Štruktúru postaviť správne hneď, nie prerábať neskôr.
+- **Moduly** zebra a lupene sú bez závislostí a vkladajú sa ako statické súbory.
+- Stránky privacy, support a terms sa pri prechode len prenesú (kap. 1).
 
 ---
 
