@@ -170,6 +170,17 @@ Presné znenie je v prílohe A. Štruktúra:
   - mobilný layout zatiaľ nie je dokonalý a doladí sa pri implementácii.
 - **Otvorené:** fonty (kap. 3).
 
+### Spätná väzba k implementácii (2026-12-06)
+
+- **Názov appky je „Mujø“** (s ø) všade na webe, aj keď copy v prílohe A píše „Mujo“.
+- **Ikari (怒り) = hnev**, nie „energia“. Štítky upraviť (napr. „怒り Ikari — anger“).
+- **Notifikácia** musí mať text, ktorý reálne používa appka (`Mujo/ActivityMonitor/NotificationDelivery.swift`): pri nule title „Nothing remains.“, body „You've reached the time you chose for today.“
+- **App Store odkaz Mujø:** https://apps.apple.com/sk/app/mujø-screen-time-awareness/id6814194183
+- **Scroll:** jedno gesto = vždy len jedna sekcia, aj pri silnom ťahu (najmä z karty Mujø hore).
+- **Footer pruhy:** bez medzier, postupne od širšieho po užší. Poradie farieb ostáva (posledná je Biela `#EAE6E1`).
+- **Zebra:** nikdy sa neprevaľuje na chrbát, nohy vyplnené farbou ako v logu. Správanie podľa kurzora: chodí doľava/doprava ku kurzoru, alebo stojí a pasie sa (žerie trávu).
+- Odstránený živý odpočet v hornej lište karty. Nadpisy sa budú upravovať neskôr. Neklikateľné odkazy vo footeri sa sprístupnia postupne.
+
 ### Rozhodnutia v návrhu (od session, ktorá ho robila)
 
 - **Hero:**
