@@ -280,6 +280,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Pozor:** push `main` nasadí živý web aikaristudio.com cez GitHub Pages.
   - Commity do `main` sa robia lokálne po každej úlohe.
   - **Push až po schválení používateľom.**
+- **Bez atribúcie:** v commit správach ani PR žiadny `Co-Authored-By` ani iná zmienka o Claude.
 
 ### Spôsob práce
 
@@ -289,6 +290,12 @@ Presné znenie je v prílohe A. Štruktúra:
   - dizajnovo náročné → najsilnejší model, vyšší effort;
   - mechanické → lacnejší model, nižší effort.
 - Výsledky subagentov a sub-chatov hlavný chat overí a iteruje, kým nie je spokojný. Ich report nie je dôkaz.
+- **Review (od 2026-12-06):** po každom kole implementácie beží **samostatný review sub-chat**, ktorý kód nepísal. Postup:
+  1. plán a zadanie (hlavný chat);
+  2. implementácia (sub-chat), commit do `main` bez pushu;
+  3. review (nový sub-chat): prečíta zmeny voči README (dohody, farby, copy, Mujø, neklikateľné odkazy), hľadá chyby, mobil, prístupnosť, a pohyb (scroll, animácie) testuje v prehliadači naživo;
+  4. hlavný chat zistenia overí, drobnosti opraví sám, väčšie vráti na implementáciu;
+  5. až potom výsledok používateľovi na schválenie.
 - Používateľ píše po slovensky.
 
 ---
