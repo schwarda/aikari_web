@@ -61,6 +61,7 @@ Používateľ píše po slovensky. Copy webu je v angličtine.
 - **Na web nedostupný:** Acumin Variable Concept na Adobe Fonts pre web nie je a lokálne nainštalovaný nie je.
 - **Najbližší ekvivalent:** Acumin Pro Wide (Extra Light / Light / Regular / Medium). Pokus o vytvorenie Adobe Fonts web kitu zlyhal s chybou `not_entitled`, lebo súčasný plán nestačí a treba Adobe Fonts Standard alebo Pro. Žiadny kit sa nevytvoril.
 - **Dočasná náhrada:** Archivo v rozšírenej šírke (expanded), ExtraLight.
+- **Aktualizácia 2026-12-06:** Acumin Pro (normálna šírka) je v súčasnom pláne dostupný. Vytvorený Adobe Fonts web kit `hdf7kwh` „Aikari Studio web“ (`https://use.typekit.net/hdf7kwh.css`, CSS family `acumin-pro`, rezy 200/300/400/500/600/700, domény aikaristudio.com, www.aikaristudio.com, localhost). Web prechádza na Acumin Pro, Archivo ostáva len ako fallback. Acumin Pro Wide stále vyžaduje vyšší plán.
 - **Nadpisy aj texty** majú mať samostatné CSS premenné, aby sa font dal ľahko vymeniť.
 - **Otvorené:** používateľ ešte rozmýšľa nad fontmi. Návrh miestami používa „futuristický“ font a miestami font podobný Acuminu. Kombinácia oboch môže byť zaujímavá. Neskôr je možný aj prechod nadpisov na serif.
 
