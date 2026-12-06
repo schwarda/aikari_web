@@ -1,54 +1,55 @@
 ---
-// Highlights → Mujo. Copy: website.pages (README appendix A), verbatim.
+// Highlights → Mujø. Copy: website.pages (README appendix A), verbatim.
 // Mechanics (grail-app style): the background is pinned, a full-width card rises
 // over it, its content scrolls while the background stays, then the card leaves
 // upwards and reveals the background in its changed "time's up" state.
 const features: { title: string; body: string[]; media?: boolean }[] = [
   {
     title: 'A countdown with a clear finish line',
-    body: ['Most screen time apps count up. Mujo counts down. Each day starts with the time you\'ve set for the apps you choose, and you watch it shrink. Endless feeds are built with no natural place to stop. A countdown gives you one. When it hits zero, you know exactly where the line is. Counting up has no end: there\'s always room for "just five more minutes”. A countdown gives you a clear finish line, and a clear finish line is much easier to respect.'],
+    body: ['Most screen time apps count up. Mujø counts down. Each day starts with the time you\'ve set for the apps you choose, and you watch it shrink. Endless feeds are built with no natural place to stop. A countdown gives you one. When it hits zero, you know exactly where the line is. Counting up has no end: there\'s always room for "just five more minutes”. A countdown gives you a clear finish line, and a clear finish line is much easier to respect.'],
   },
   {
     title: 'You choose which apps and websites count',
-    body: ['Your phone is also your work tool, your map and your bank, and that time shouldn\'t count against you. With Mujo, you pick exactly which apps and websites are tracked: social media, games, video, whatever you want to cut back on. Everything else stays out of the count, so your limit covers only the screen time you actually want to reduce.'],
+    body: ['Your phone is also your work tool, your map and your bank, and that time shouldn\'t count against you. With Mujø, you pick exactly which apps and websites are tracked: social media, games, video, whatever you want to cut back on. Everything else stays out of the count, so your limit covers only the screen time you actually want to reduce.'],
   },
   {
     title: 'An app limit that doesn\'t lock you out',
     body: [
-      'You\'re halfway through a long message to a friend when the app locks. By the time you get back in, the message is gone, not even saved as a draft. We\'ve been there, and we never want Mujo to do that to you.',
+      'You\'re halfway through a long message to a friend when the app locks. By the time you get back in, the message is gone, not even saved as a draft. We\'ve been there, and we never want Mujø to do that to you.',
       'Lockouts have another catch. Many screen time apps offer a "15 more minutes" button when you hit your limit, and once you tap it, nothing reminds you again. Researchers at the University of Michigan point out that this is exactly when people lose track of the limit and stay on their phones longer than they meant to.',
-      'Mujo doesn\'t lock anything. When your time is up, you get a notification, finish what you were doing, and put the phone down. Forgot to send something? Just open the app. No unlock screens, no passcodes, no being asked to explain yourself. You\'re an adult, and your phone has no business asking why you want to open an app.',
+      'Mujø doesn\'t lock anything. When your time is up, you get a notification, finish what you were doing, and put the phone down. Forgot to send something? Just open the app. No unlock screens, no passcodes, no being asked to explain yourself. You\'re an adult, and your phone has no business asking why you want to open an app.',
     ],
   },
   {
     title: 'Custom screen time reminders, as many as you want',
     body: [
       'You\'re deep in research when your app blocker announces you have 5 minutes left. That\'s not enough to finish and too late to plan around, so you end up fighting your own phone just to keep working.',
-      'In Mujo, you set your own reminders, as many as you like: at 10% of your limit, 25%, a third, halfway. Whatever helps you plan. You\'ll always hear about it in time to wrap up on your own terms.',
+      'In Mujø, you set your own reminders, as many as you like: at 10% of your limit, 25%, a third, halfway. Whatever helps you plan. You\'ll always hear about it in time to wrap up on your own terms.',
     ],
   },
   {
     title: 'Screen time widgets: see your time without unlocking',
-    body: ['Many screen time apps make you open them just to check how much time is left. Mujo shows it where you already look: Lock Screen widgets, Home Screen widgets, and a badge on the app icon with the minutes remaining. You can see how much time you have left, and how much you\'ve already used, without even unlocking your phone.'],
+    body: ['Many screen time apps make you open them just to check how much time is left. Mujø shows it where you already look: Lock Screen widgets, Home Screen widgets, and a badge on the app icon with the minutes remaining. You can see how much time you have left, and how much you\'ve already used, without even unlocking your phone.'],
     media: true,
   },
   {
     title: 'No account. No subscription. Pay once.',
     body: [
       'You know the drill. You download an app, create an account, sit through onboarding, and then hit a paywall. From there you either pay every month or put up with a stripped-down free version.',
-      'Mujo skips all of it: no sign-up, no profile, no monthly fee. A subscription just to manage your screen time? No thanks. You pay once, less than a cup of coffee, and unlike coffee, you won\'t have to buy it again tomorrow.',
+      'Mujø skips all of it: no sign-up, no profile, no monthly fee. A subscription just to manage your screen time? No thanks. You pay once, less than a cup of coffee, and unlike coffee, you won\'t have to buy it again tomorrow.',
     ],
   },
   {
     title: 'Private by design: your data never leaves your phone',
-    body: ['Your screen time data says a lot about you. That\'s why we built Mujo to run entirely on your device and send nothing to any server, ours or anyone else\'s. We had ideas for more features, but none of them were worth trading away your privacy.'],
+    body: ['Your screen time data says a lot about you. That\'s why we built Mujø to run entirely on your device and send nothing to any server, ours or anyone else\'s. We had ideas for more features, but none of them were worth trading away your privacy.'],
   },
   {
     title: 'Screen Time across all your Apple devices, still no account',
-    body: ['Mujo can track screen time across all your Apple devices through your Apple ID, with no extra profile and no third-party servers. Just turn on Share Across Devices in Screen Time settings on each device you want included.'],
+    body: ['Mujø can track screen time across all your Apple devices through your Apple ID, with no extra profile and no third-party servers. Just turn on Share Across Devices in Screen Time settings on each device you want included.'],
   },
 ];
 const pad = (n: number) => String(n).padStart(2, '0');
+const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
 ---
 <section class="mujo" data-mujo aria-labelledby="mujo-title">
   <!-- Pinned background -->
@@ -65,7 +66,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="mujo__headline display" data-dim="soft">
       <p class="mujo__hl mujo__hl--run">
         <span>Most screen time apps count up.</span>
-        <span class="mujo__hl-2">Mujo counts down.</span>
+        <span class="mujo__hl-2">Mujø counts down.</span>
       </p>
       <p class="mujo__hl mujo__hl--done" aria-hidden="true">
         <span>When it hits zero, you know</span>
@@ -73,19 +74,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </p>
     </div>
 
-    <!-- Line-drawn iPhone showing the Mujo app -->
+    <!-- Line-drawn iPhone showing the Mujø app -->
     <div class="phone" data-phone aria-hidden="true">
-      <span class="phone__btn phone__btn--l"></span>
-      <span class="phone__btn phone__btn--r"></span>
+      <!-- Side buttons as on a real iPhone: left = Action button + volume up/down, right = side button. -->
+      <span class="phone__btn phone__btn--action"></span>
+      <span class="phone__btn phone__btn--vol-up"></span>
+      <span class="phone__btn phone__btn--vol-down"></span>
+      <span class="phone__btn phone__btn--side"></span>
       <div class="phone__screen">
         <span class="phone__island"></span>
         <div class="phone__petals" data-petals="phone"></div>
-        <!-- PLACEHOLDER: notification copy not approved (README ch. 8, Q1) -->
+        <!-- Real copy of the app's zero-time notification (Mujø NotificationDelivery.swift). -->
         <div class="phone__noti">
           <img src="/img/mujo-icon.webp" alt="" width="30" height="30">
-          <div>
-            <div class="phone__noti-head"><span>Mujo</span><span class="phone__noti-now">now</span></div>
-            <div>Time's up. Finish what you're doing — nothing is locked.</div>
+          <div class="phone__noti-text">
+            <div class="phone__noti-head"><span>Mujø</span><span class="phone__noti-now">now</span></div>
+            <div class="phone__noti-title">Nothing remains.</div>
+            <div>You've reached the time you chose for today.</div>
           </div>
         </div>
         <div class="phone__time">
@@ -96,8 +101,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
 
     <div class="mujo__app" data-dim="soft">
-      <img src="/img/mujo-icon.webp" alt="Mujo app icon" width="52" height="52">
-      <div><div class="mujo__app-name">Mujo</div><div class="hud mujo__app-sub">Highlights · iPhone</div></div>
+      <div class="mujo__app-id">
+        <img src="/img/mujo-icon.webp" alt="Mujø app icon" width="52" height="52">
+        <div><div class="mujo__app-name">Mujø</div><div class="hud mujo__app-sub">Highlights · iPhone</div></div>
+      </div>
+      <a class="hud mujo__store" href={APP_STORE} target="_blank" rel="noopener">
+        <span>Download on the App Store</span><span class="mujo__store-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
     <!-- PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1) -->
     <div class="hud mujo__status" data-status aria-hidden="true">Counting down · scroll to read</div>
@@ -109,13 +119,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <article class="card" data-stop="card" data-card>
     <div class="card__inner">
       <div class="hud card__bar">
-        <span>Highlights — Mujo</span>
-        <!-- Live countdown so the shrinking time stays visible while reading (design addition). -->
-        <span class="card__time" aria-hidden="true" data-card-time>01:24:36</span>
+        <span>Highlights — Mujø</span>
       </div>
       <div class="card__head">
         <img src="/img/mujo-icon.webp" alt="" width="72" height="72">
-        <h2 id="mujo-title" class="display">Mujo</h2>
+        <h2 id="mujo-title" class="display">Mujø</h2>
       </div>
       {features.map((f, i) => (
         <div class="row">
@@ -125,8 +133,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
             {f.body.map((p) => <p>{p}</p>)}
             {f.media && (
               <div class="row__media">
-                <img class="row__widget" src="/img/mujo-widget.webp" alt="Mujo Home Screen widget showing 1:30 remaining" width="720" height="771" loading="lazy">
-                <img class="row__badge" src="/img/mujo-badge.webp" alt="Mujo app icon with a badge showing 90 minutes" width="480" height="480" loading="lazy">
+                <img class="row__widget" src="/img/mujo-widget.webp" alt="Mujø Home Screen widget showing 1:30 remaining" width="720" height="771" loading="lazy">
+                <img class="row__badge" src="/img/mujo-badge.webp" alt="Mujø app icon with a badge showing 90 minutes" width="480" height="480" loading="lazy">
               </div>
             )}
           </div>
@@ -217,8 +225,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     will-change: transform;
   }
   .phone__btn { position: absolute; width: 3px; border-radius: 2px; background: var(--mujo-pink); }
-  .phone__btn--l { left: -5px; top: 22%; height: 9%; }
-  .phone__btn--r { right: -5px; top: 28%; height: 14%; }
+  .phone__btn--action, .phone__btn--vol-up, .phone__btn--vol-down { left: -5px; }
+  .phone__btn--action { top: 17%; height: 5%; }
+  .phone__btn--vol-up { top: 25%; height: 9%; }
+  .phone__btn--vol-down { top: 36.5%; height: 9%; }
+  .phone__btn--side { right: -5px; top: 28%; height: 14%; }
   .phone__screen {
     position: relative;
     height: 100%;
@@ -268,8 +279,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transition: opacity 0.45s var(--ease-snap), transform 0.6s var(--ease-snap);
   }
   .phone__noti img { width: 30px; height: 30px; border-radius: 7px; flex: none; }
-  .phone__noti-head { display: flex; justify-content: space-between; font-weight: 700; }
-  .phone__noti-now { font-weight: 400; opacity: 0.6; }
+  .phone__noti-text { flex: 1; min-width: 0; }
+  .phone__noti-head { display: flex; justify-content: space-between; font-size: 0.86em; opacity: 0.62; }
+  .phone__noti-title { font-weight: 700; }
   .mujo.is-done .phone__noti { opacity: 1; transform: none; transition-delay: 0.35s; }
 
   .mujo__app {
@@ -277,9 +289,25 @@ const pad = (n: number) => String(n).padStart(2, '0');
     left: var(--pad);
     bottom: 24px;
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
+  .mujo__app-id { display: flex; align-items: center; gap: 12px; }
+  /* Plain HUD-style link in the site's language: thin rule, square corners, no Apple badge. */
+  .mujo__store {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px 8px;
+    border: 1px solid var(--mujo-pink);
+    color: var(--mujo-pink);
+    text-decoration: none;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .mujo__store:hover, .mujo__store:focus-visible { background: var(--mujo-pink); color: var(--mujo-dark); }
+  .mujo__store:focus-visible { outline: 2px solid var(--mujo-pink); outline-offset: 3px; }
+  .mujo__store-arrow { font-family: var(--font-body); }
   .mujo__app img { width: 52px; height: 52px; border-radius: 22%; }
   .mujo__app-name { font-size: 20px; font-weight: 600; }
   .mujo__app-sub { opacity: 0.8; }
@@ -310,7 +338,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     background: var(--mujo-light);
     color: color-mix(in srgb, var(--mujo-dark) 62%, var(--mujo-light));
   }
-  .card__time { color: color-mix(in srgb, var(--mujo-pink) 55%, var(--mujo-dark)); font-variant-numeric: tabular-nums; }
   .card__head { display: flex; align-items: center; gap: clamp(20px, 4.4vw, 64px); margin: 40px 0 56px; }
   .card__head img { width: 72px; height: 72px; border-radius: 22%; }
   .card__head h2 { margin: 0; font-size: clamp(44px, 6.1vw, 96px); line-height: 0.9; }
@@ -338,7 +365,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .phone__noti img { width: 22px; height: 22px; border-radius: 5px; }
     .mujo__app img { width: 40px; height: 40px; }
     .mujo__app-name { font-size: 17px; }
-    .mujo__status { max-width: 46%; font-size: 10px; }
+    /* Sits on the row of the app icon, above the App Store link. */
+    .mujo__status { max-width: 40%; font-size: 10px; bottom: 80px; }
     .card__inner { padding-bottom: 40px; }
     .card__head { margin: 24px 0 32px; }
     .card__head img { width: 48px; height: 48px; }
@@ -368,7 +396,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   const mm = sec.querySelectorAll<HTMLElement>('[data-mm]');
   const ss = sec.querySelectorAll<HTMLElement>('[data-ss]');
   const phoneTime = sec.querySelector<HTMLElement>('[data-phone-time]')!;
-  const cardTime = sec.querySelector<HTMLElement>('[data-card-time]')!;
   const reduce = reducedMotion();
 
   const mobile = () => window.innerWidth <= 760;
@@ -411,8 +438,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     setAll(hh, H); setAll(mm, M); setAll(ss, S);
     const pt = secs >= 60 ? `${Math.floor(secs / 3600)}:${M}` : `0:${S}`;
     if (phoneTime.textContent !== pt) phoneTime.textContent = pt;
-    const ct = `${H}:${M}:${S}`;
-    if (cardTime.textContent !== ct) cardTime.textContent = ct;
 
     count.style.opacity = (1 - dim * 0.65).toFixed(3);
     count.style.scale = (1 - dim * 0.06).toFixed(4);
