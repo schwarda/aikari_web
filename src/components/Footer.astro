@@ -2,15 +2,16 @@
 // Footer in the spirit of mistral.ai/research: dark, link columns, the logo
 // bottle peeking out from behind five brand-colour bands, with the animated
 // zebra (public/vendor/zebra) walking on the top band.
-// Only Privacy Policy, Support and Terms of Use are real links for now; the
-// other entries are shown but not clickable until their pages exist.
+// Privacy Policy, Support, Terms of Use and Mujø (App Store) are real links;
+// the other entries are shown but not clickable until their pages exist.
 const year = 2026;
+const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
 ---
 <footer class="foot" data-stop="footer" data-foot>
   <div class="foot__grid">
     <div class="foot__brand">
       <div class="display foot__logo">Aikari<br>studio</div>
-      <div class="hud foot__ja" lang="ja">愛 calm + 怒り energy</div>
+      <div class="hud foot__ja" lang="ja">愛 calm + 怒り anger</div>
     </div>
     <nav aria-label="Studio">
       <div class="hud foot__h">Studio</div>
@@ -21,7 +22,7 @@ const year = 2026;
     </nav>
     <nav aria-label="Apps">
       <div class="hud foot__h">Apps</div>
-      <ul><li><span class="foot__off">Mujo</span></li></ul>
+      <ul><li><a href={APP_STORE} target="_blank" rel="noopener">Mujø</a></li></ul>
     </nav>
     <nav aria-label="Help">
       <div class="hud foot__h">Help</div>
@@ -48,16 +49,16 @@ const year = 2026;
     <span style="background: var(--white)"></span>
   </div>
 
-  <div class="foot__zebra" data-zebra data-zebra-speed="0.8" aria-hidden="true"></div>
+  <div class="foot__zebra" data-zebra data-zebra-speed="0.8" data-zebra-follow="footer" aria-hidden="true"></div>
 </footer>
 
 <script is:inline src="/vendor/zebra/zebra.js" defer></script>
 
 <style>
   .foot {
-    --band: 40px;
-    --band-gap: 12px;
-    --bands: calc(var(--band) * 5 + var(--band-gap) * 4);
+    /* Five touching bands, widest on top, narrowing towards the bottom. */
+    --b1: 64px; --b2: 50px; --b3: 38px; --b4: 28px; --b5: 20px;
+    --bands: calc(var(--b1) + var(--b2) + var(--b3) + var(--b4) + var(--b5));
     --zebra-size: 96px;
     --bottle-h: min(720px, 80svh);
     position: relative;
@@ -112,9 +113,13 @@ const year = 2026;
     bottom: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--band-gap);
   }
-  .foot__bands span { display: block; height: var(--band); }
+  .foot__bands span { display: block; flex: none; }
+  .foot__bands span:nth-child(1) { height: var(--b1); }
+  .foot__bands span:nth-child(2) { height: var(--b2); }
+  .foot__bands span:nth-child(3) { height: var(--b3); }
+  .foot__bands span:nth-child(4) { height: var(--b4); }
+  .foot__bands span:nth-child(5) { height: var(--b5); }
 
   .foot__zebra {
     position: absolute;
@@ -128,8 +133,7 @@ const year = 2026;
 
   @media (max-width: 760px) {
     .foot {
-      --band: 26px;
-      --band-gap: 8px;
+      --b1: 40px; --b2: 31px; --b3: 24px; --b4: 18px; --b5: 13px;
       --zebra-size: 60px;
       --bottle-h: min(400px, 48svh);
     }

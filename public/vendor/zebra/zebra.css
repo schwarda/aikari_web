@@ -2,7 +2,9 @@
  * Custom properties (set on the [data-zebra] element or any ancestor):
  *   --zebra-size        height of the zebra            (default 120px, works ~60–240px)
  *   --zebra-color       silhouette colour              (default #FF4E1B)
- *   --zebra-far-color   far-side legs/ear (depth cue)  (default: zebra colour mixed toward #101010)
+ *   --zebra-far-color   far-side legs/ear              (default: the zebra colour, solid like the logo)
+ *   --zebra-gap         cut-line between near and far legs; use the background colour (default #101010)
+ *   --zebra-grass       grass tuft while grazing       (default #0FA3B1)
  *   --zebra-ground      lift the walking line from the element's bottom edge (default 0px)
  */
 :where([data-zebra]) {
@@ -17,9 +19,9 @@
   height: var(--zebra-size, 120px);
   width: calc(var(--zebra-size, 120px) * 1.2);
   will-change: transform;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  pointer-events: none;
 }
 
 .zebra-svg {
@@ -33,9 +35,17 @@
 }
 
 .zebra-svg .zb-far {
-  fill: var(--zebra-far-color, color-mix(in srgb, var(--zebra-color, #FF4E1B) 74%, #101010));
+  fill: var(--zebra-far-color, var(--zebra-color, #FF4E1B));
 }
 
-@supports not (color: color-mix(in srgb, red 50%, blue)) {
-  .zebra-svg .zb-far { fill: var(--zebra-far-color, var(--zebra-color, #FF4E1B)); opacity: 0.7; }
+/* Cut-line copy of each near leg: a background-coloured outline drawn under it. */
+.zebra-svg .zb-gap {
+  fill: none;
+  stroke: var(--zebra-gap, #101010);
+  stroke-width: 5.5;
+  stroke-linejoin: round;
+}
+
+.zebra-svg .zb-grass {
+  fill: var(--zebra-grass, #0FA3B1);
 }
