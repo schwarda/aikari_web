@@ -44,11 +44,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     gtag('js', new Date());
   </script>
 
+  <!-- Acumin Pro (Adobe Fonts web kit hdf7kwh: weights 200–700, normal only; domains
+       aikaristudio.com, www.aikaristudio.com, localhost). Brand font stand-in for
+       Acumin Variable Concept Wide. Fonts are set in src/styles/global.css
+       (--font-display / --font-body / --font-hud). -->
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <link rel="preconnect" href="https://p.typekit.net" crossorigin>
+  <link rel="stylesheet" href="https://use.typekit.net/hdf7kwh.css">
+  <!-- HUD mono + the rounded face of the phone mock-up. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Archivo (wdth 62–125, wght 100–900) is a TEMPORARY stand-in for Acumin Variable Concept Wide.
-       Swap fonts in src/styles/global.css (--font-display / --font-body / --font-hud). -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@600;800&display=swap">
   <slot name="head" />
 </head>
 <body>

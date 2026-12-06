@@ -20,12 +20,14 @@
   --mujo-light: #FFF7FA;
 
   /* Fonts — change in one place.
-     Archivo expanded ExtraLight is a TEMPORARY stand-in for Acumin Variable Concept Wide. */
-  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --display-stretch: 125%;
+     Acumin Pro (Adobe Fonts kit, see Base.astro) stands in for the brand's
+     Acumin Variable Concept Wide; headings use the Extra Light cut (200). */
+  --font-display: 'acumin-pro', 'Helvetica Neue', Arial, sans-serif;
   --display-weight: 200;
-  --font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --body-stretch: 100%;
+  /* Acumin Pro is a normal-width face: a little tracking keeps the wide, airy
+     look of the brand cut (sizes were raised ~22% when Archivo expanded was replaced). */
+  --display-track: 0.05em;
+  --font-body: 'acumin-pro', 'Helvetica Neue', Arial, sans-serif;
   --body-weight: 400;
   --font-hud: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --font-app: 'Nunito', ui-rounded, 'SF Pro Rounded', sans-serif; /* phone mock-up only */
@@ -52,7 +54,6 @@ body {
   background: var(--black);
   color: var(--black);
   font-family: var(--font-body);
-  font-stretch: var(--body-stretch);
   font-weight: var(--body-weight);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -69,8 +70,8 @@ html.reels body { overscroll-behavior: none; }
 
 .display {
   font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
   font-weight: var(--display-weight);
+  letter-spacing: var(--display-track);
   text-transform: uppercase;
 }
 

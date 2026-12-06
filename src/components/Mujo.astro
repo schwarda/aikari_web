@@ -173,10 +173,9 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     transform: translateY(-38%);
     font-family: var(--font-display);
     font-weight: 200;
-    font-stretch: 112%;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    font-size: min(18.2vw, 30svh);
+    letter-spacing: 0;
+    font-size: min(21vw, 34svh);
     line-height: 1;
     will-change: opacity, transform;
   }
@@ -199,7 +198,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     left: var(--pad);
     right: var(--pad);
     text-align: center;
-    font-size: clamp(19px, 2.78vw, 44px);
+    font-size: clamp(23px, 3.39vw, 54px);
     line-height: 1;
     text-wrap: balance;
   }
@@ -340,7 +339,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   }
   .card__head { display: flex; align-items: center; gap: clamp(20px, 4.4vw, 64px); margin: 40px 0 56px; }
   .card__head img { width: 72px; height: 72px; border-radius: 22%; }
-  .card__head h2 { margin: 0; font-size: clamp(44px, 6.1vw, 96px); line-height: 0.9; }
+  .card__head h2 { margin: 0; font-size: clamp(54px, 7.44vw, 117px); line-height: 0.9; }
 
   .row {
     display: grid;
@@ -349,7 +348,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     padding: 36px 0;
     border-top: 1px solid color-mix(in srgb, var(--mujo-dark) 16%, transparent);
   }
-  .row h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 600; font-stretch: 105%; }
+  .row h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 600; }
   .row p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 62ch; }
   .row__num { font-size: 12px; padding-top: 6px; color: color-mix(in srgb, var(--mujo-pink) 55%, var(--mujo-dark)); }
   .row__media { display: flex; gap: 14px; margin-top: 18px; align-items: flex-start; }
@@ -358,7 +357,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
 
   @media (max-width: 760px) {
     .mujo__count { font-size: min(62vw, 25svh); top: 55%; transform: translateY(-50%); }
-    .mujo__headline { top: 56px; font-size: 17px; line-height: 1.1; text-wrap: balance; }
+    .mujo__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
     .mujo__hl-2 { margin-left: 0; }
     .phone { --ph: min(390px, 46svh); top: 55%; }
     .phone__noti { gap: 7px; padding: 8px 9px; border-radius: 14px; }
