@@ -8,6 +8,17 @@
  * scrolls normally (smoothed), and only at its edge does the next gesture
  * snap to the neighbouring scene.
  *
+ * One gesture never moves more than one scene. A trackpad flick keeps
+ * sending decaying "momentum" wheel events for a second or more, so input is
+ * grouped into gestures: a gesture ends only after GESTURE_GAP ms without
+ * wheel events (or when the deltas have died down and clearly rise again,
+ * i.e. a new flick interrupting the inertia). A gesture that started a scene
+ * change — or that arrived while one was animating — is swallowed until it
+ * ends. A gesture that scrolled inside a free zone never changes the scene,
+ * even when its inertia runs into the zone's edge; the next gesture does.
+ * Touch works the same way: one swipe = at most one scene, and a swipe only
+ * leaves a free zone if it started at the zone's edge.
+ *
  * With prefers-reduced-motion the controller is not installed at all and
  * the page scrolls natively.
  */
@@ -28,7 +39,7 @@ export interface Reels {
   onChange(fn: (index: number, stops: Stop[]) => void): void;
 }
 
-const GESTURE_GAP = 220;      // ms of silence that separates two wheel gestures
+const GESTURE_GAP = 200;      // ms of silence that ends a wheel gesture
 const SNAP_DURATION = 0.95;   // s
 const EDGE = 2;               // px tolerance
 
@@ -127,24 +138,34 @@ export function installReels(): Reels | null {
   }
 
   /* ------------------------------ wheel ------------------------------ */
-  let lastWheelT = 0, lastAbs = 0, gestureUsed = false;
+  // What the current wheel gesture has done so far:
+  //   idle    – nothing yet, it may still change the scene;
+  //   free    – it scrolled inside a free zone, so it never changes the scene;
+  //   blocked – it changed the scene or arrived during a change: swallowed.
+  type GestureMode = 'idle' | 'free' | 'blocked';
+  let mode: GestureMode = 'idle';
+  let lastWheelT = -Infinity, peak = 0, trough = Infinity;
   function onWheel(e: WheelEvent) {
     if (e.ctrlKey) return;                         // pinch-zoom on trackpads
     let dy = e.deltaY;
     if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= vh();
     if (Math.abs(dy) < Math.abs(e.deltaX)) return;  // horizontal gesture, leave it
     e.preventDefault();
-    const now = performance.now();
+    const now = e.timeStamp || performance.now();
     const abs = Math.abs(dy);
-    // New gesture after a pause, or a fresh flick that is clearly stronger than the decaying inertia.
-    const fresh = now - lastWheelT > GESTURE_GAP || (abs > lastAbs * 1.8 && abs > 24 && lastAbs < 60);
-    lastWheelT = now; lastAbs = abs;
-    if (fresh) gestureUsed = false;
-    if (abs < 1) return;
-    if (snapping) return;
-    if (freeScroll(dy)) { gestureUsed = true; return; }
-    if (gestureUsed) return;
-    gestureUsed = true;
+    let fresh = now - lastWheelT > GESTURE_GAP;
+    // Inertia that has died down (trough) and then clearly rises again is a new flick.
+    if (!fresh && peak >= 12 && trough <= 4 && abs >= 30 && abs >= trough * 8) fresh = true;
+    lastWheelT = now;
+    if (fresh) { mode = 'idle'; peak = abs; trough = abs; }
+    else if (abs > peak) { peak = abs; trough = abs; }
+    else trough = Math.min(trough, abs);
+
+    if (snapping) { mode = 'blocked'; return; }
+    if (mode === 'blocked' || abs < 1) return;
+    if (freeScroll(dy)) { mode = 'free'; return; }
+    if (mode === 'free') return;                   // inertia reached the zone edge: wait for a new gesture
+    mode = 'blocked';
     step(dy > 0 ? 1 : -1);
   }
 
@@ -173,6 +194,7 @@ export function installReels(): Reels | null {
 
   /* ------------------------------ touch ------------------------------ */
   let tracking = false, startY = 0, lastY = 0, overflow = 0, freeMode = false;
+  let touchBlocked = false, edgeTop = false, edgeBottom = false;
   let samples: { t: number; y: number }[] = [];
   function onTouchStart(e: TouchEvent) {
     if (e.touches.length !== 1) { tracking = false; return; }
@@ -180,9 +202,14 @@ export function installReels(): Reels | null {
     startY = lastY = e.touches[0].clientY;
     overflow = 0;
     samples = [{ t: performance.now(), y: startY }];
+    touchBlocked = snapping;                       // a swipe that starts during a scene change is ignored
     measure();
     const y = window.scrollY;
-    freeMode = !snapping && zones.some((z) => y >= z.a - EDGE && y <= z.b + EDGE);
+    const z = zones.find((zz) => y >= zz.a - EDGE && y <= zz.b + EDGE);
+    freeMode = !snapping && !!z;
+    // A swipe may only leave a free zone if it starts at that zone's edge.
+    edgeTop = !!z && y <= z.a + EDGE;
+    edgeBottom = !!z && y >= z.b - EDGE;
     if (freeMode) { tween?.kill(); tween = null; freeTarget = null; }
   }
   function onTouchMove(e: TouchEvent) {
@@ -206,12 +233,13 @@ export function installReels(): Reels | null {
   function onTouchEnd() {
     if (!tracking) return;
     tracking = false;
-    if (snapping) return;
+    if (snapping || touchBlocked) return;
     const total = startY - lastY;                // > 0 means swipe up = go down
     const s0 = samples[0], s1 = samples[samples.length - 1];
     const v = s1 && s0 && s1.t > s0.t ? (s0.y - s1.y) / (s1.t - s0.t) : 0; // px/ms, > 0 = down
     if (freeMode) {
-      if (Math.abs(overflow) > 56) { step(overflow > 0 ? 1 : -1); return; }
+      if (overflow > 56 && edgeBottom) { step(1); return; }
+      if (overflow < -56 && edgeTop) { step(-1); return; }
       if (Math.abs(v) > 0.05) {
         const y = window.scrollY;
         const z = zones.find((zz) => y >= zz.a - EDGE && y <= zz.b + EDGE);
