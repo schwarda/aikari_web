@@ -249,11 +249,26 @@ Presné znenie je v prílohe A. Štruktúra:
 
 ## 11. Ďalší krok a spôsob práce
 
-- **Ďalší krok:** implementácia schváleného návrhu v tomto repe vo **vlastnej vetve**, so zapracovanými požadovanými zmenami (kap. 8).
-- **Nič sa nezverejňuje** (merge, push na `main`), kým to používateľ neschváli.
-- **Spôsob práce:**
-  - používateľ komunikuje po slovensky;
-  - preferuje delegovanie práce na subagentov alebo samostatné sessions, aby sa šetril kontext hlavného chatu.
+### Ďalší krok
+
+- Implementácia schváleného návrhu v tomto repe, so zapracovanými požadovanými zmenami (kap. 8).
+
+### Commity a nasadenie
+
+- **Žiadne samostatné vetvy.** Po každej dokončenej úlohe sa commituje priamo do `main`.
+- **Pozor:** push `main` nasadí živý web aikaristudio.com cez GitHub Pages.
+  - Commity do `main` sa robia lokálne po každej úlohe.
+  - **Push až po schválení používateľom.**
+
+### Spôsob práce
+
+- Hlavný chat len plánuje, zadáva úlohy, kontroluje výsledky a komunikuje s používateľom. Samotnú prácu robia subagenti.
+- Väčšie samostatné úlohy sa delia do samostatných sub-chatov (sessions), nielen na subagentov, aby mal používateľ lepší prehľad.
+- Každý sub-chat dostane model a effort podľa náročnosti úlohy:
+  - dizajnovo náročné → najsilnejší model, vyšší effort;
+  - mechanické → lacnejší model, nižší effort.
+- Výsledky subagentov a sub-chatov hlavný chat overí a iteruje, kým nie je spokojný. Ich report nie je dôkaz.
+- Používateľ píše po slovensky.
 
 ---
 
