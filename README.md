@@ -252,6 +252,7 @@ Presné znenie je v prílohe A. Štruktúra:
   - Štruktúru postaviť správne hneď, nie prerábať neskôr.
 - **Moduly** zebra a lupene sú bez závislostí a vkladajú sa ako statické súbory.
 - Stránky privacy, support a terms sa pri prechode len prenesú (kap. 1).
+- **Lokálne:** `npm install`, potom `npm run dev` (vývoj) alebo `npm run build && npm run preview` (statický výstup v `dist/`). Nasadenie: `.github/workflows/deploy.yml` pri pushi do `main`.
 
 ---
 
