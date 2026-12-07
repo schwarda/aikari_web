@@ -64,16 +64,20 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* --page-bg: the root background. Safari 26 on iPhone shows it behind the
+   status bar at scroll 0 and uses it as the bars' fallback colour; Hero.astro
+   switches it to orange while the hero is at the top (README ch. 6). */
 html {
+  --page-bg: var(--black);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--black);
+  background: var(--page-bg);
   scroll-behavior: auto;
 }
 
 body {
   margin: 0;
-  background: var(--black);
+  background: var(--page-bg);
   color: var(--black);
   font-family: var(--font-body);
   font-weight: var(--body-weight);

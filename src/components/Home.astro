@@ -15,7 +15,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const { meta } = getDict(lang);
 ---
-<Base title={meta.title} description={meta.description} lang={lang} path="/">
+<Base title={meta.title} description={meta.description} lang={lang} path="/" htmlClass="at-top">
   <link slot="head" rel="stylesheet" href="/vendor/zebra/zebra.css">
   <main>
     <Hero lang={lang} />

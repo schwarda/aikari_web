@@ -42,6 +42,11 @@ const copies = [0, 1, 2];
 </section>
 
 <style>
+  /* While the hero is at the top (class set by the script below, and in the
+     markup by Home.astro), the page background is the hero's orange: what
+     Safari 26 shows behind the status bar at scroll 0 (README ch. 6). */
+  :global(html.at-top) { --page-bg: var(--orange); }
+
   /* First scene: no section above it, so it also fills the top band (the
      next one, Studio, peeks in below it). */
   .hero {
@@ -159,6 +164,14 @@ const copies = [0, 1, 2];
   const no = hero.querySelector<HTMLElement>('[data-reel-no]')!;
   const we = hero.querySelector<HTMLElement>('[data-hero-we]')!;
   const bottomBar = hero.querySelector<HTMLElement>('[data-hero-bottom]')!;
+
+  // Page background orange while the hero is at the top (README ch. 6): at
+  // scroll 0 Safari 26 on iPhone shows the root background behind the status
+  // bar, not the page, so the hero then seems to run up to the screen edge.
+  // Further down the neutral colour returns (overscroll below the footer,
+  // tint fallback). Runs with reduced motion too.
+  const root = document.documentElement;
+  onFrame((y, vh) => { root.classList.toggle('at-top', y < vh / 2); });
 
   if (reducedMotion()) {
     reel.classList.add('is-static');

@@ -18,8 +18,12 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   <!-- Pinned background. It is visible in the "mujo" and "timesup" scenes
        (data-stop-scope tells reels.ts where to go when focus lands here).
        The track spans the whole section, so the sticky background stops
-       with the section's end instead of running on under the footer. -->
+       with the section's end instead of running on under the footer.
+       The sticky box itself (.mujo__pin) is 0 × 0 and the background hangs
+       from it, so Safari 26 never takes it for a bar at a screen edge and
+       never paints its bars over the peeking neighbours (README ch. 6). -->
   <div class="mujo__track">
+  <div class="mujo__pin">
   <div class="mujo__bg" data-mujo-bg data-stop-scope="mujo timesup">
     <!-- Every digit sits in its own fixed-width cell (Acumin Pro has no
          tabular figures, so plain text would shift as the digits change). -->
@@ -88,6 +92,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     </div>
     <!-- PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1) -->
     <div class="hud mujo__status" data-status data-st-run={t.status.run} data-st-read={t.status.read} data-st-done={t.status.done} aria-hidden="true">{t.status.run}</div>
+  </div>
   </div>
   </div>
 
@@ -170,13 +175,33 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
      pink line in the band above the footer). */
   .mujo__track {
     position: absolute;
-    inset: 0;
+    /* Ends one scene height above the section's end: the 0 px tall pin
+       stops there and the background hanging from it ends with the section. */
+    inset: 0 0 var(--scene-h);
     z-index: 1;                /* above the rails (.mujo__rail), below the card */
     pointer-events: none;
+    container-type: inline-size;  /* 100cqw = the section's width, for .mujo__bg */
   }
-  .mujo__bg {
+  /* The pinned box is 0 × 0 on purpose. Safari 26 colours its status bar and
+     toolbar with the background of a fixed / sticky element at the screen
+     edge (WebKit: LocalFrameView::fixedContainerEdges, which also counts a
+     sticky element that is not stuck, when it spans ≥ 90 % of the width).
+     The full-size sticky background did that: at the Studio stop it reached
+     the bottom edge and Safari painted its toolbar #1F121C over the peeking
+     Mujø scene, at the footer stop the same at the top. A box this small is
+     never a candidate, so the bars stay see-through. */
+  .mujo__pin {
     position: sticky;
     top: var(--peek-t);
+    width: 0;
+    height: 0;
+  }
+  .mujo__bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;              /* fallback without container units */
+    width: 100cqw;
     height: var(--scene-h);
     pointer-events: auto;
     overflow: hidden;
