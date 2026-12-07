@@ -64,7 +64,8 @@ img { display: block; max-width: 100%; }
 
 /* Reels mode (set by src/scripts/reels.ts when motion is allowed):
    the page is moved scene by scene, so the native scrollbar is hidden. */
-html.reels { overscroll-behavior: none; scrollbar-width: none; }
+/* overflow-anchor: none — reels.ts re-aligns to the current scene itself when the layout changes. */
+html.reels { overscroll-behavior: none; scrollbar-width: none; overflow-anchor: none; }
 html.reels::-webkit-scrollbar { display: none; }
 html.reels body { overscroll-behavior: none; }
 

@@ -19,6 +19,15 @@
  * Touch works the same way: one swipe = at most one scene, and a swipe only
  * leaves a free zone if it started at the zone's edge.
  *
+ * A scene that is taller than the viewport only by a little (less than
+ * minFree(), max(120 px, 15 % of the viewport)) is not a free zone: a gesture there would move the page just a
+ * few pixels and the next scene would need another one, so it snaps straight
+ * to the neighbouring scene instead.
+ *
+ * Keyboard focus (Tab) moving into another scene brings that scene in. On
+ * resize / rotation, or when the page height changes (late images, fonts),
+ * the controller stays on the scene it was on before.
+ *
  * With prefers-reduced-motion the controller is not installed at all and
  * the page scrolls natively.
  */
@@ -42,6 +51,8 @@ export interface Reels {
 const GESTURE_GAP = 200;      // ms of silence that ends a wheel gesture
 const SNAP_DURATION = 0.95;   // s
 const EDGE = 2;               // px tolerance
+/** Smallest overflow that makes a scene a free zone. */
+const minFree = (vh: number) => Math.max(120, vh * 0.15);
 
 export function installReels(): Reels | null {
   if (reducedMotion()) return null;
@@ -68,7 +79,7 @@ export function installReels(): Reels | null {
       const name = el.dataset.stop || '';
       stops.push({ y: Math.min(top, maxY()), el, name });
       const bottom = Math.min(top + el.offsetHeight - vh(), maxY());
-      if (bottom > top + EDGE) {
+      if (bottom - top >= minFree(vh())) {
         zones.push({ a: top, b: bottom });
         stops.push({ y: bottom, el, name: name + '-end', end: true });
       }
@@ -85,6 +96,40 @@ export function installReels(): Reels | null {
   function emit() {
     const i = nearest();
     if (i !== lastIndex) { lastIndex = i; changeFns.forEach((fn) => fn(i, stops)); }
+    record();
+  }
+
+  // Where the page is, in layout-independent terms (scene name, or position
+  // inside a free zone), so it can be restored after the layout changes.
+  // Frozen while a resize is settling: the browser may clamp scrollY first.
+  type Place = { name: string; frac?: number; off?: number };
+  let place: Place | null = null;
+  let settling = false;
+  function record() {
+    if (settling || !stops.length) return;
+    const y = window.scrollY;
+    const i = nearest(y);
+    const z = zones.find((zz) => y > zz.a + EDGE && y < zz.b - EDGE);
+    if (z) {
+      const s = stops.find((ss) => ss.y === z.a && !ss.end);
+      if (s) { place = { name: s.name, frac: (y - z.a) / (z.b - z.a), off: y - z.a }; return; }
+    }
+    place = { name: stops[i].name };
+  }
+  /** Scroll position for a recorded place in the current layout. Inside a
+   *  free zone: same fraction after a viewport change (text reflows), same
+   *  offset after a content-height change (`keepOffset`). */
+  function placeY(p: Place, keepOffset = false): number | null {
+    let s = stops.find((ss) => ss.name === p.name);
+    if (!s && p.name.endsWith('-end')) s = stops.find((ss) => ss.name === p.name.slice(0, -4));
+    if (!s) return null;
+    if (p.frac !== undefined) {
+      const z = zones.find((zz) => zz.a === s!.y);
+      if (z) return Math.round(keepOffset && p.off !== undefined
+        ? Math.min(z.b, z.a + p.off)
+        : z.a + p.frac * (z.b - z.a));
+    }
+    return s.y;
   }
 
   function scrollTo(y: number, duration: number, ease: string, done?: () => void) {
@@ -98,13 +143,33 @@ export function installReels(): Reels | null {
     });
   }
 
+  let snapName = '';
+  let relayoutDuringSnap = false;
   function goTo(index: number) {
     measure();
     const s = stops[Math.max(0, Math.min(stops.length - 1, index))];
     if (!s) return;
     snapping = true;
+    snapName = s.name;
+    relayoutDuringSnap = false;
     freeTarget = null;
-    scrollTo(s.y, SNAP_DURATION, 'power3.inOut', () => { snapping = false; emit(); });
+    scrollTo(s.y, SNAP_DURATION, 'power3.inOut', () => {
+      if (relayoutDuringSnap) {
+        // The layout changed under the snap (rotation, resize): finish on the
+        // scene the snap was heading for, measured in the new layout.
+        relayoutDuringSnap = false;
+        measure();
+        const y = placeY({ name: snapName });
+        if (y !== null && Math.abs(y - window.scrollY) > EDGE) {
+          scrollTo(y, 0.45, 'power2.out', () => { snapping = false; place = { name: snapName }; emit(); });
+          return;
+        }
+      }
+      snapping = false;
+      // Recorded explicitly: record() is frozen while a resize is settling.
+      place = { name: snapName };
+      emit();
+    });
   }
 
   /** Zone that still has room in `dir` from position y, if y is inside one. */
@@ -174,6 +239,8 @@ export function installReels(): Reels | null {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    // Space and Enter keep their native meaning on buttons and links.
+    if ((e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') && t && t.closest('button, a, [role="button"], [contenteditable]')) return;
     let dir: 0 | 1 | -1 = 0, amount = 0;
     switch (e.key) {
       case 'ArrowDown': dir = 1; amount = 140; break;
@@ -253,19 +320,79 @@ export function installReels(): Reels | null {
     if (Math.abs(total) > 36 || Math.abs(v) > 0.35) step(total > 0 ? 1 : -1);
   }
 
-  /* ------------------------------ resize ----------------------------- */
-  let resizeTimer = 0;
-  function onResize() {
-    clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      const before = stops[nearest()];
-      const inZone = zones.some((z) => window.scrollY > z.a + EDGE && window.scrollY < z.b - EDGE);
-      measure();
-      if (snapping || inZone || !before) return;
-      const i = stops.findIndex((s) => s.name === before.name);
-      if (i >= 0) window.scrollTo(0, stops[i].y);
-    }, 160);
+  /* ------------------------------ focus ------------------------------ */
+  // Tab into another scene brings that scene in. Elements outside every
+  // [data-stop] (the pinned Mujø background) name their scenes in
+  // [data-stop-scope]; the nearest of them is used.
+  function onFocusIn(e: FocusEvent) {
+    const t = e.target as HTMLElement | null;
+    if (!t || t === document.body || !(t instanceof HTMLElement)) return;
+    measure();
+    let candidates: number[] = [];
+    const scope = t.closest<HTMLElement>('[data-stop-scope]');
+    if (scope) {
+      const names = (scope.dataset.stopScope || '').split(/\s+/);
+      candidates = stops.map((s, i) => (names.includes(s.name) ? i : -1)).filter((i) => i >= 0);
+    } else {
+      candidates = stops.map((s, i) => (!s.end && s.el.contains(t) ? i : -1)).filter((i) => i >= 0);
+    }
+    if (!candidates.length) return;
+    const y = window.scrollY;
+    const target = snapping ? (stops.find((s) => s.name === snapName)?.y ?? y) : y;
+    // Already showing one of the scenes (or inside its free zone)?
+    for (const i of candidates) {
+      const s = stops[i];
+      const z = zones.find((zz) => zz.a === s.y);
+      if (Math.abs(target - s.y) <= EDGE) return;
+      if (z && target >= z.a - EDGE && target <= z.b + EDGE) {
+        if (snapping) return;
+        // Inside the zone: just make sure the element is on screen.
+        const r = t.getBoundingClientRect();
+        if (r.top >= 0 && r.bottom <= vh()) return;
+        const want = Math.max(z.a, Math.min(z.b, y + r.top - vh() * 0.3));
+        freeTarget = null;
+        scrollTo(want, 0.55, 'power2.out', emit);
+        return;
+      }
+    }
+    let best = candidates[0];
+    for (const i of candidates) if (Math.abs(stops[i].y - y) < Math.abs(stops[best].y - y)) best = i;
+    goTo(best);
   }
+
+  /* ------------------------------ resize ----------------------------- */
+  // Window resize / rotation and page-height changes (late images, fonts)
+  // re-measure and keep the page on the scene it was on.
+  let relayoutTimer = 0;
+  function relayout() {
+    const viewportChanged = settling;
+    settling = false;
+    measure();
+    if (snapping) { relayoutDuringSnap = true; return; }
+    if (!place) { emit(); return; }
+    // A free-zone glide aims at a position of the old layout: drop it.
+    if (tween) { tween.kill(); tween = null; freeTarget = null; }
+    const y = placeY(place, !viewportChanged);
+    if (y !== null && Math.abs(y - window.scrollY) > EDGE) window.scrollTo(0, y);
+    emit();
+  }
+  function onResize() {
+    settling = true;                               // keep `place` from before the resize
+    if (snapping) relayoutDuringSnap = true;
+    clearTimeout(relayoutTimer);
+    relayoutTimer = window.setTimeout(relayout, 160);
+  }
+  let lastBodyH = -1;
+  const ro = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(() => {
+      const h = document.documentElement.scrollHeight;
+      if (h === lastBodyH) return;
+      lastBodyH = h;
+      clearTimeout(relayoutTimer);
+      relayoutTimer = window.setTimeout(relayout, settling ? 160 : 60);
+    })
+    : null;
+  ro?.observe(document.body);
 
   window.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('keydown', onKey);
@@ -274,7 +401,8 @@ export function installReels(): Reels | null {
   window.addEventListener('touchend', onTouchEnd, { passive: true });
   window.addEventListener('touchcancel', onTouchEnd, { passive: true });
   window.addEventListener('resize', onResize);
-  window.addEventListener('scroll', () => { if (!snapping) emit(); }, { passive: true });
+  window.addEventListener('focusin', onFocusIn);
+  window.addEventListener('scroll', () => { if (!snapping && !settling) emit(); }, { passive: true });
   window.addEventListener('load', () => measure());
   document.fonts?.ready.then(() => measure());
 
