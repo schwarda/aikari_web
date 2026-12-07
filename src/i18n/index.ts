@@ -40,7 +40,9 @@ function mapStrings<T>(v: T, fix: (s: string) => string): T {
 }
 
 // Computed once per build: getDict always hands out the same fixed object.
-const dicts: Record<Lang, Dict> = { en, sk: mapStrings(sk, slovakTypography) };
+// `meta` (title, description, og:locale) goes into <meta> tags, where a raw
+// U+00A0 is pointless, so it is left untouched.
+const dicts: Record<Lang, Dict> = { en, sk: { ...mapStrings(sk, slovakTypography), meta: sk.meta } };
 
 export function getDict(lang: Lang): Dict {
   return dicts[lang];

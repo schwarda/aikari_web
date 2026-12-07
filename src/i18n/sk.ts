@@ -4,7 +4,7 @@
  *
  * Tone: tykanie (informal "ty"), like the casual English "you". Sentences are
  * written so they never need a grammatical gender for the reader (no "zabudol
- * si / zabudla si"). Mujø is masculine where a pronoun needs it ("Mujø si
+ * si / zabudla si"). Mujø is masculine where a pronoun needs it ("Za Mujø
  * zaplatíš raz … ho zajtra nemusíš kupovať znova"). "Apka / apky / apiek",
  * never "appka". One-letter words and number + unit get a no-break space
  * automatically (slovakTypography in index.ts), so write plain spaces here.
@@ -63,7 +63,7 @@ const features: Feature[] = [
     title: 'Limit na apky, ktorý ťa nezablokuje',
     body: [
       'Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme to zažili a nechceme, aby sa ti to s Mujø niekedy stalo.',
-      'Zamykanie má aj ďalší háčik. Veľa apiek na sledovanie času pred obrazovkou ponúka po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď ho ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.',
+      'Zamykanie má aj ďalší háčik. Veľa apiek na sledovanie času pred obrazovkou ponúka po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.',
       'Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Si dospelá osoba a telefón sa nemá čo vypytovať, prečo chceš otvoriť apku.',
     ],
   },
@@ -83,7 +83,7 @@ const features: Feature[] = [
     title: 'Bez účtu. Bez predplatného. Zaplatíš raz.',
     body: [
       'Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a narazíš na paywall. Odtiaľ už buď platíš každý mesiac, alebo si vystačíš s osekanou bezplatnou verziou.',
-      'Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Mujø si zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.',
+      'Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Za Mujø zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.',
     ],
   },
   {
@@ -92,7 +92,7 @@ const features: Feature[] = [
   },
   {
     title: 'Čas pred obrazovkou na všetkých zariadeniach Apple, stále bez účtu',
-    body: ['Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj Apple účet, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou „Zdieľať medzi zariadeniami“.'],
+    body: ['Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj účet Apple, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou „Zdieľať medzi zariadeniami“.'],
   },
 ];
 

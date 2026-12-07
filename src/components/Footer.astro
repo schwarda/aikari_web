@@ -150,6 +150,10 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     /* Narrow screens: the switcher gets its own line under "© 2026 Aikari
        Studio", clear of the bottle (left: 60%). */
     .foot__copy :global(.foot__lang) { display: flex; width: max-content; margin: 10px 0 0; }
+    /* The extra line pushed the block up into the Legal column (SK "Podmienky
+       používania" wraps to 2 lines at 320 px). The zebra sprite leaves ~20 px
+       of empty space at the top of its box, so the block sits right above it. */
+    .foot__copy { bottom: calc(var(--bands) + var(--zebra-size) + 4px); }
     .foot__bottle { left: 60%; }
     .foot__zebra { right: calc(40% + 10px); }
   }

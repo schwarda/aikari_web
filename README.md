@@ -335,7 +335,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Angličtina je vždy predvolená.** Do SK sa prechádza len ručne prepínačom: žiadne automatické presmerovanie ani detekcia jazyka prehliadača. `hreflang` ostáva (informuje len vyhľadávače).
 - **Japonské značky:** `lang="ja"` majú len samotné znaky 愛 / 怒り (helper `jaParts()` v `src/i18n/index.ts`), nie celé štítky („愛 Ai — calm …“), v hero, Studio aj footeri, v EN aj SK.
 - **Navigácia scén:** prístupný názov tlačidla obsahuje viditeľný štítok slovo za slovom (WCAG 2.5.3): EN „Go to Hero“ …, SK „Prejsť na scénu Úvod“, „Prejsť na scénu karta“, „Prejsť na scénu čas vypršal“ … (štítok v 1. páde, takže sedí aj „Pätička“, nie „pätičku“).
-- **Slovenská typografia (automaticky):** `getDict('sk')` prejde všetky reťazce slovníka (rekurzívne, raz pri builde) funkciou `slovakTypography()` v `src/i18n/index.ts`. Za jednopísmenové slová (a, i, k, o, s, u, v, z, aj veľké) a medzi číslo a jednotku / slovo („10 %“, „15 minút“, „90 minút“) vloží nezlomiteľnú medzeru U+00A0, takže jednopísmenové slovo nikdy nezostane na konci riadku. V `sk.ts` sa preto píšu obyčajné medzery. Funkcia je idempotentná a písmeno na úplnom konci reťazca (ručne zalomené riadky nadpisu) nemení. Angličtina sa nespracúva.
+- **Slovenská typografia (automaticky):** `getDict('sk')` prejde všetky reťazce slovníka (rekurzívne, raz pri builde) funkciou `slovakTypography()` v `src/i18n/index.ts`. Za jednopísmenové slová (a, i, k, o, s, u, v, z, aj veľké) a medzi číslo a jednotku / slovo („10 %“, „15 minút“, „90 minút“) vloží nezlomiteľnú medzeru U+00A0, takže jednopísmenové slovo nikdy nezostane na konci riadku. V `sk.ts` sa preto píšu obyčajné medzery. Funkcia je idempotentná a písmeno na úplnom konci reťazca (ručne zalomené riadky nadpisu) nemení. Angličtina sa nespracúva, rovnako ako `meta` (title, description, og), kde by U+00A0 nemal zmysel.
 - **Telefón v sekcii Mujø** ukazuje skutočné UI appky. Appka je len anglická, preto „REMAINING“, „now“ a text notifikácie ostávajú po anglicky aj v SK verzii.
 
 ### Pridanie ďalšieho jazyka
@@ -430,7 +430,7 @@ Funny footer (odložené)
 
 ## Príloha B: slovenská copy hlavnej stránky (`/sk/`)
 
-Zdroj pravdy je `src/i18n/sk.ts`. Tón: hravý, sebavedomý, ľudský; tykanie. Vety sú napísané tak, aby nepotrebovali rod čitateľa (žiadne „zabudol si / zabudla si“). Mujø je mužského rodu tam, kde veta potrebuje zámeno („Mujø si zaplatíš raz … ho zajtra nemusíš kupovať znova“). Píše sa „apka / apky / apiek / apkách“, nikdy „appka“. Za jednopísmenovými slovami a medzi číslom a jednotkou je nezlomiteľná medzera, ktorú vkladá kód (kap. 12), nie text. Názvy Aikari Studio a Mujø sa neprekladajú, japonské znaky ostávajú.
+Zdroj pravdy je `src/i18n/sk.ts`. Tón: hravý, sebavedomý, ľudský; tykanie. Vety sú napísané tak, aby nepotrebovali rod čitateľa (žiadne „zabudol si / zabudla si“). Mujø je mužského rodu tam, kde veta potrebuje zámeno („Za Mujø zaplatíš raz … ho zajtra nemusíš kupovať znova“). Píše sa „apka / apky / apiek / apkách“, nikdy „appka“. Za jednopísmenovými slovami a medzi číslom a jednotkou je nezlomiteľná medzera, ktorú vkladá kód (kap. 12), nie text. Názvy Aikari Studio a Mujø sa neprekladajú, japonské znaky ostávajú.
 
 ```
 My …
@@ -469,7 +469,7 @@ Telefón je aj tvoj pracovný nástroj, mapa a banka. Tento čas by sa ti nemal 
 
 Limit na apky, ktorý ťa nezablokuje
 Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme to zažili a nechceme, aby sa ti to s Mujø niekedy stalo.
-Zamykanie má aj ďalší háčik. Veľa apiek na sledovanie času pred obrazovkou ponúka po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď ho ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.
+Zamykanie má aj ďalší háčik. Veľa apiek na sledovanie času pred obrazovkou ponúka po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.
 Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Si dospelá osoba a telefón sa nemá čo vypytovať, prečo chceš otvoriť apku.
 
 Vlastné pripomienky, koľko len chceš
@@ -481,13 +481,13 @@ Pri mnohých apkách na sledovanie času pred obrazovkou zistíš, koľko času 
 
 Bez účtu. Bez predplatného. Zaplatíš raz.
 Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a narazíš na paywall. Odtiaľ už buď platíš každý mesiac, alebo si vystačíš s osekanou bezplatnou verziou.
-Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Mujø si zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.
+Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Za Mujø zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.
 
 Súkromie od základu: tvoje údaje nikdy neopustia telefón
 Údaje o čase pred obrazovkou o tebe veľa prezradia. Preto Mujø beží výhradne na tvojom zariadení a nič neposiela na žiadny server, náš ani cudzí. Mali sme nápady na ďalšie funkcie, ale žiadny z nich nestál za to, aby sme obetovali tvoje súkromie.
 
 Čas pred obrazovkou na všetkých zariadeniach Apple, stále bez účtu
-Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj Apple účet, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou „Zdieľať medzi zariadeniami“.
+Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj účet Apple, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou „Zdieľať medzi zariadeniami“.
 
 Pozadie Mujø: Z dielne · iPhone / App Store badge „Stiahnuť v / App Store“
 Stavové štítky (PLACEHOLDER, neschválené ako v EN): Odpočítavanie beží / Čítaš — času ubúda / Čas vypršal · nič sa nezamklo · odlož telefón
