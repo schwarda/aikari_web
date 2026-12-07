@@ -307,7 +307,7 @@
   var GRAZE = { neck: 1.65, stretch: 1.8, head: 1.15 };
   var MUZZLE = [220, 77];                                 // lips, in skull space
   GRAZE.muzzle = ap(neckRig(GRAZE.neck, GRAZE.stretch, GRAZE.head, 1).H, MUZZLE[0], MUZZLE[1])[0];
-  var FOLLOW_BOOST = 2.6;                                 // walk-speed multiplier while following the cursor                                  // lips, in head space
+  var FOLLOW_BOOST = 2.6;                                 // walk-speed multiplier while following the cursor
 
   function Zebra(host) {
     this.host = host;

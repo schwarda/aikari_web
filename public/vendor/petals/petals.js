@@ -72,7 +72,7 @@
     for (var n = 1; n <= ASSET_COUNT; n++) {
       var img = new Image();
       img.decoding = 'async';
-      img.onload = function () { loaded++; if (!running) renderStill(); };
+      img.onload = function () { loaded++; if (!running) paint(); };
       img.src = base + 'petal_' + n + '.png';
       images[n] = img;
     }
@@ -109,10 +109,12 @@
       dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       var w = Math.max(1, Math.round(width * dpr)), h = Math.max(1, Math.round(height * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      if (!running) renderStill();
+      if (!running) paint();
     }
 
     // ---- Rendering (mirrors petalView) ----
+    // Draws one petal; returns false once the petal will never be drawn again
+    // (its stream has stopped and its last cycle is over).
     function drawPetal(p, stream, t) {
       var startsWithPetals = startsFilled && stream.startTime === null;
       var t0 = stream.startTime === null ? 0 : stream.startTime;
@@ -120,15 +122,14 @@
       var entryDelay = startsWithPetals ? 0 : p.phase * INITIAL_ARRIVAL_SPREAD;
       var raw = startsWithPetals ? elapsed / p.cycleDuration + p.phase
                                  : (elapsed - entryDelay) / p.cycleDuration;
-      if (raw < 0) return; // hasEntered == false
-      var progress = raw - Math.floor(raw);
-
       if (stream.stopTime !== null) {
         var stopElapsed = stream.stopTime - t0;
         var stopProgress = startsWithPetals ? stopElapsed / p.cycleDuration + p.phase
                                             : (stopElapsed - entryDelay) / p.cycleDuration;
-        if (!(stopProgress >= 0 && Math.floor(raw) === Math.floor(stopProgress))) return;
+        if (!(stopProgress >= 0 && Math.floor(raw) === Math.floor(stopProgress))) return false;
       }
+      if (raw < 0) return true; // hasEntered == false
+      var progress = raw - Math.floor(raw);
 
       var size = (MIN_SIZE + (MAX_SIZE - MIN_SIZE) * p.sizeFactor) * sizeScale;
       var x = width + size - progress * (width + size * 2);
@@ -139,12 +140,12 @@
       var y = startY + progress * fall + sway;
       var edgeFade = Math.min(1, Math.min(progress / 0.08, (1 - progress) / 0.08));
       var alpha = edgeFade * 0.82;
-      if (alpha <= 0.003) return;
+      if (alpha <= 0.003) return true;
       // cull fully off-canvas petals
-      if (x < -size || x > width + size || y < -size * 1.5 || y > height + size * 1.5) return;
+      if (x < -size || x > width + size || y < -size * 1.5 || y > height + size * 1.5) return true;
 
       var img = images[p.asset];
-      if (!img.complete || !img.naturalWidth) return;
+      if (!img.complete || !img.naturalWidth) return true;
       var iw = img.naturalWidth, ih = img.naturalHeight;
       var k = size / Math.max(iw, ih); // scaledToFit inside size×size
       var dw = iw * k, dh = ih * k;
@@ -155,15 +156,26 @@
       ctx.translate(x, y);
       ctx.rotate(deg * Math.PI / 180);
       ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      return true;
     }
 
+    // Returns true while any petal still has frames to show.
     function render(t) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var alive = false;
       for (var s = 0; s < streams.length; s++)
-        for (var i = 0; i < PETALS.length; i++) drawPetal(PETALS[i], streams[s], t);
+        for (var i = 0; i < PETALS.length; i++) if (drawPetal(PETALS[i], streams[s], t)) alive = true;
       ctx.globalAlpha = 1;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      return alive;
+    }
+
+    // Repaint while the loop is not running: the current state, or the static
+    // filled frame under reduced motion.
+    function paint() {
+      if (!ctx || destroyed) return;
+      if (reduced) renderStill(); else render(time);
     }
 
     // Reduced motion: one static frame, as if the field were already filled.
@@ -179,6 +191,9 @@
     // ---- Loop ----
     var rafId = 0, running = false, destroyed = false;
     var userPaused = false, inView = true, tabVisible = !document.hidden;
+    // `empty`: emitting has stopped and every petal has left — nothing moves,
+    // so the loop sleeps until setEmitting(true).
+    var empty = false;
     var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var reduced = !!(reduceMQ && reduceMQ.matches);
 
@@ -192,12 +207,12 @@
       prevStamp = stamp;
       // prune long-finished streams
       if (streams.length > 1) streams = streams.filter(function (s) { return s.stopTime === null || time - s.stopTime < 20; });
-      render(time);
+      if (!render(time) && !isEmitting) { empty = true; update(); return; }
       rafId = requestAnimationFrame(frame);
     }
 
     function update() {
-      var should = !destroyed && !userPaused && inView && tabVisible && !reduced;
+      var should = !destroyed && !userPaused && !empty && inView && tabVisible && !reduced;
       if (should && !running) {
         running = true; prevStamp = null;
         rafId = requestAnimationFrame(frame);
@@ -233,7 +248,8 @@
 
     return {
       setWind: function (v) { wind = clamp01(Number(v) || 0); },
-      setEmitting: function (b) { reconcile(!!b, time, false); },
+      setEmitting: function (b) { reconcile(!!b, time, false); if (b && empty) { empty = false; update(); } },
+      isEmpty: function () { return empty; },
       pause: function () { userPaused = true; update(); },
       resume: function () { userPaused = false; update(); },
       getTime: function () { return time; },
