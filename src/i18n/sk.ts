@@ -135,7 +135,7 @@ export const sk: Dict = {
     },
     appIconAlt: 'Ikona appky Mujø',
     appSub: 'Z dielne · iPhone',
-    store: { lead: 'Stiahnuť v', label: 'Stiahnuť v App Store' },
+    store: { badge: '/img/app-store-badge-sk.svg', label: 'Stiahnuť na App Store' },
     // PLACEHOLDER (README ch. 8, Q1), translated like the English placeholders.
     status: {
       run: 'Odpočet beží',

@@ -149,8 +149,8 @@ export const en = {
     },
     appIconAlt: 'Mujø app icon',
     appSub: 'Highlights · iPhone',
-    /** Apple-style badge: small lead line over "App Store"; label is the accessible name. */
-    store: { lead: 'Download on the', label: 'Download on the App Store' },
+    /** Official Apple badge (Apple Marketing Tools); label is its alt text. */
+    store: { badge: '/img/app-store-badge-en.svg', label: 'Download on the App Store' },
     /** PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1). */
     status: {
       run: 'Counting down',
