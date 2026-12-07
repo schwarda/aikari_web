@@ -14,11 +14,11 @@ import type { Dict, Eight, Feature, HeadLine, Pair } from './en';
 // "My …" + verb phrase in the 1st person plural. Clitics ("sa") follow "My".
 const endings: Eight = [
   'robíme parádne apky, čo pomáhajú',
-  'navrhujeme, aby to vynikalo',
-  'tvoríme úžasné weby',
+  'navrhujeme tak, aby sme vynikli',
+  'tvoríme skvelé weby',
   'filozofujeme o tom, čo je správne',
-  'sme posadnutí zlepšovaním',
-  'sa piplieme s detailmi',
+  'nevieme prestať vylepšovať',
+  'sa pipleme s detailmi',
   'sa neustále zlepšujeme',
   'sme ľudia',
 ];
@@ -53,53 +53,53 @@ const mobileLines: HeadLine[] = [
 const features: Feature[] = [
   {
     title: 'Odpočítavanie s jasnou cieľovou čiarou',
-    body: ['Väčšina apiek na sledovanie času pred obrazovkou počíta nahor. Mujø odpočítava. Každý deň začína časom, ktorý si nastavíš pre vybrané apky, a ty sleduješ, ako sa zmenšuje. Nekonečné feedy sú navrhnuté bez prirodzeného miesta, kde sa dá zastaviť. Odpočítavanie ti ho dá. Keď dobehne na nulu, vieš presne, kde je hranica. Počítanie nahor nemá koniec: vždy sa nájde priestor na „ešte päť minút“. Odpočítavanie ti dá jasnú cieľovú čiaru a jasnú cieľovú čiaru je oveľa ľahšie rešpektovať.'],
+    body: ['Väčšina apiek na sledovanie času pred obrazovkou minúty pripočítava. Mujø ich odpočítava. Každý deň začína časom, ktorý si nastavíš pre vybrané apky, a sleduješ, ako ubúda. Nekonečné feedy sú navrhnuté tak, aby v nich nebolo kde zastať. Odpočítavanie ti také miesto dá. Keď ukáže nulu, vieš presne, kde je hranica. Čas, ktorý len pribúda, nemá koniec: vždy sa nájde ešte „päť minút“. S odpočítavaním máš jasnú cieľovú čiaru a pri nej sa zastavíš oveľa ľahšie.'],
   },
   {
-    title: 'Ty rozhoduješ, ktoré apky a weby sa počítajú',
-    body: ['Telefón je aj tvoj pracovný nástroj, mapa a banka. Tento čas by sa ti nemal počítať. V Mujø si presne vyberieš, ktoré apky a weby sa sledujú: sociálne siete, hry, videá, čokoľvek, čoho chceš mať menej. Všetko ostatné zostáva mimo, takže sa tvoj limit vzťahuje len na ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.'],
+    title: 'Ktoré apky a weby sa počítajú, rozhoduješ ty',
+    body: ['Telefón ti slúži aj ako pracovný nástroj, mapa či banka a čas strávený takto by sa ti do limitu nemal počítať. V Mujø si presne vyberieš, ktoré apky a weby sa majú sledovať: sociálne siete, hry, videá, skrátka čokoľvek, čoho chceš mať menej. Všetko ostatné zostane bokom, takže limit stráži len ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.'],
   },
   {
     title: 'Limit na apky, ktorý ťa nezablokuje',
     body: [
-      'Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme to zažili a nechceme, aby sa ti to s Mujø niekedy stalo.',
-      'Zamykanie má aj ďalší háčik. Veľa apiek na sledovanie času pred obrazovkou ponúka po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.',
-      'Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Si dospelá osoba a telefón sa nemá čo vypytovať, prečo chceš otvoriť apku.',
+      'Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme si tým prešli a s Mujø sa ti to nestane.',
+      'Zamykanie má aj ďalší háčik. Veľa podobných apiek ti pri limite ponúkne tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a visia na telefóne dlhšie, než chceli.',
+      'Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Nie si dieťa a telefón sa ťa nemá čo vypytovať, prečo chceš otvoriť apku.',
     ],
   },
   {
     title: 'Vlastné pripomienky, koľko len chceš',
     body: [
-      'Práve sa naplno venuješ výskumu, keď ti blokovač apiek oznámi, že ti zostáva 5 minút. Na dokončenie to nestačí a na plánovanie je neskoro, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.',
-      'V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Čokoľvek, čo ti pomôže plánovať. Vždy sa to dozvieš včas a veci dokončíš po svojom.',
+      'Si práve uprostred výskumu, keď ti blokovač apiek oznámi, že máš už len 5 minút. Na dokončenie to nestačí a prispôsobiť sa už nestihneš, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.',
+      'V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Tak, aby sa ti dobre plánovalo. Vždy budeš včas vedieť, koľko ti zostáva, a veci dokončíš po svojom.',
     ],
   },
   {
     title: 'Widgety: čas uvidíš bez odomknutia',
-    body: ['Pri mnohých apkách na sledovanie času pred obrazovkou zistíš, koľko času ti zostáva, až keď ich otvoríš. Mujø ho ukazuje tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.'],
+    body: ['Mnohé apky ti zostávajúci čas ukážu, až keď ich otvoríš. S Mujø ho máš tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.'],
     media: true,
   },
   {
     title: 'Bez účtu. Bez predplatného. Zaplatíš raz.',
     body: [
-      'Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a narazíš na paywall. Odtiaľ už buď platíš každý mesiac, alebo si vystačíš s osekanou bezplatnou verziou.',
-      'Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Za Mujø zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.',
+      'Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a vtom si pýta peniaze. Potom už buď platíš každý mesiac, alebo sa uspokojíš s osekanou verziou zadarmo.',
+      'S Mujø nič z toho nezažiješ: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len kvôli času pred obrazovkou? Nie, ďakujeme. Za Mujø zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.',
     ],
   },
   {
-    title: 'Súkromie od základu: tvoje údaje nikdy neopustia telefón',
+    title: 'Súkromie od základu: údaje nikdy neopustia tvoj telefón',
     body: ['Údaje o čase pred obrazovkou o tebe veľa prezradia. Preto Mujø beží výhradne na tvojom zariadení a nič neposiela na žiadny server, náš ani cudzí. Mali sme nápady na ďalšie funkcie, ale žiadny z nich nestál za to, aby sme obetovali tvoje súkromie.'],
   },
   {
-    title: 'Čas pred obrazovkou na všetkých zariadeniach Apple, stále bez účtu',
-    body: ['Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj účet Apple, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou „Zdieľať medzi zariadeniami“.'],
+    title: 'Čas pred obrazovkou na všetkých zariadeniach Apple, a pritom bez účtu',
+    body: ['Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj účet Apple, bez ďalšieho profilu a bez serverov tretích strán. Stačí v nastaveniach Času pred obrazovkou zapnúť „Zdieľať medzi zariadeniami“, a to na každom zariadení, ktoré chceš zahrnúť.'],
   },
 ];
 
 export const sk: Dict = {
   meta: {
     title: 'Aikari Studio',
-    description: 'Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby s ľudským dotykom.',
+    description: 'Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby, za ktorými stoja ľudia.',
     ogLocale: 'sk_SK',
   },
   lang: { label: 'Jazyk' },
@@ -117,10 +117,10 @@ export const sk: Dict = {
     heading: 'Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti.',
     desktopLines,
     mobileLines,
-    lead: 'Všetko, čo vytvárame, má ľudský dotyk, pretože nám záleží na kvalite a dávame do toho kus seba.',
+    lead: 'Za všetkým, čo vytvárame, sú skutoční ľudia: záleží nám na kvalite a do každej veci dávame kus seba.',
     paragraphs: [
-      'Robíme softvér, apky a weby, ktoré pomáhajú ľuďom, a robíme ich radi. Je to naša vášeň. Každý detail navrhujeme a staviame s citom, aby bolo vidieť aj cítiť ľudský dotyk a úsilie, ktoré za tým stoja.',
-      'Vieme aj to, koľko neistoty dnes prináša trh práce, keďže umelá inteligencia všetko tak rýchlo mení. Podporujeme ľudské úsilie a pomáhame ľuďom začleniť umelú inteligenciu do ich práce, pretože kto sa s ňou nenaučí poriadne pracovať, riskuje, že zaostane. Ľudia pomáhajú ľuďom.',
+      'Robíme softvér, apky a weby, ktoré ľuďom pomáhajú, a robíme ich s radosťou. Je to naša srdcovka. Každý detail navrhujeme a ladíme s citom, aby bolo na výsledku vidieť aj cítiť, že za ním stoja ľudia a poctivá práca.',
+      'Vieme aj to, koľko neistoty dnes panuje na trhu práce, keď umelá inteligencia všetko tak rýchlo mení. Stojíme za ľudskou prácou a pomáhame ľuďom zapojiť umelú inteligenciu do toho, čo robia, pretože kto sa s ňou nenaučí poriadne pracovať, ľahko zaostane. Ľudia pomáhajú ľuďom.',
     ],
     more: 'Viac o našej filozofii >',
     soon: 'Čoskoro',
@@ -129,7 +129,7 @@ export const sk: Dict = {
     bar: 'Z našej dielne',
     count: '03 / 04',
     headlineRun: ['Väčšina apiek čas pripočítava.', 'Mujø ho odpočítava.'] as Pair,
-    headlineDone: ['Keď dobehne na nulu, vieš', 'presne, kde je hranica.'] as Pair,
+    headlineDone: ['Keď ukáže nulu, vieš', 'presne, kde je hranica.'] as Pair,
     // The app itself is English only: the mock-up keeps its real UI text.
     phone: {
       remaining: 'REMAINING',

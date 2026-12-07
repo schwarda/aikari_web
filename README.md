@@ -376,7 +376,8 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Mobil (7 riadkov ako EN):** „Aikari je“ 0 / „štúdio“ 14 / „postavené“ 3 / „na láske“ + 愛 17 / „k remeslu“ 4 / „a odmietaní“ + 怒り 12 / „~~priemernosti.~~“ 6 vw. Overené na 320, 360 a 390 px: najširší prvok (značka 怒り) končí pri 320 px na 293 px (okraj obsahu 304 px).
 - **Zastávky scrollu** sú v SK rovnaké ako v EN na všetkých testovaných veľkostiach (1440×900, 1280×720, 1024×768, 390×844, 360×740: jedna zastávka Studio; 320×640 a 844×390: Studio + koniec Studio, ako v EN).
 - **Riadkovanie:** slovenské verzálky s diakritikou (É, Í, Á, Š …) siahajú do 0,91 em, pri anglickom 0,84 by sa dotýkali riadku nad sebou. SK má preto `line-height: 1` (desktop) a `1.02` (mobil, pravidlá `:lang(sk)` v `Studio.astro`). Vyšší riadok vyvažuje SK výškový limit písma 0,9× (`9svh`, `14.4svh − 41.47px` namiesto `10svh`, `16svh − 46.08px`), takže blok nadpisu je vysoký zhruba ako anglický a scéna sa na bežných notebookoch (1280×720 … 1536×864) zmestí na jednu obrazovku. Anglické pravidlá sa nezmenili.
-- **Hero:** koncovka 1 je „robíme parádne apky, čo pomáhajú“ (prídavné meno predáva nadšenie ako „great“ v EN). V plnom reze je najširšia zo SK koncoviek, no od navigácie scén ostáva rovnako ďaleko ako najdlhšia anglická (1280×720: SK 30 px, EN 28 px; 1440×900: SK 43 px, EN 40 px). Na mobile sa frázy môžu zalomiť na 2 riadky (pri 360 px koncovky 1 a 4, pri 320 px 1, 2, 4 a 5; výška riadka valca 60 px to unesie, rovnako ako v EN).
+- **Hero:** koncovka 1 je „robíme parádne apky, čo pomáhajú“ (prídavné meno predáva nadšenie ako „great“ v EN). V plnom reze je najširšia zo SK koncoviek, no od navigácie scén ostáva rovnako ďaleko ako najdlhšia anglická (1280×720: SK 30 px, EN 28 px; 1440×900: SK 43 px, EN 40 px). Na mobile sa frázy môžu zalomiť na 2 riadky (pri 360 px koncovky 1, 2 a 4, pri 320 px 1, 2, 4 a 5; výška riadka valca 60 px to unesie, rovnako ako v EN).
+- **Hero, koncovka 2 (2026-12-07):** schválené znenie „navrhujeme tak, aby naša práca vynikla“ sa na desktope nezmestilo: pri 1440×900 by končilo 71 px pod navigáciou scén a pri 1280×720, 1024×768 aj 844×390 by ho valec orezal (`white-space: nowrap`, `overflow: hidden`). Preto je tam záložné „navrhujeme tak, aby sme vynikli“: od navigácie 49 px (1440×900) a 30 px (1280×720), najširšia ostáva koncovka 1. Na 390 px je na 1 riadku, na 360 a 320 px na 2 riadkoch (výška textu 54 px vo valci 60 px).
 - **Kontrola koncov riadkov:** detektor v prehliadači (každé slovo cez `Range.getClientRects()`, koniec riadku = ďalšie slovo v tom istom bloku je nižšie alebo blok končí) nenašiel v SK žiadny riadok končiaci jednopísmenovým slovom pri 1440×900, 1280×720, 1024×768, 390×844, 360×740, 320×640 ani 844×390, vo všetkých zastávkach.
 
 ### Otvorené
@@ -455,21 +456,21 @@ Zdroj pravdy je `src/i18n/sk.ts`. Tón: hravý, sebavedomý, ľudský; tykanie. 
 ```
 My …
 robíme parádne apky, čo pomáhajú
-/ navrhujeme, aby to vynikalo
-/ tvoríme úžasné weby
+/ navrhujeme tak, aby sme vynikli
+/ tvoríme skvelé weby
 / filozofujeme o tom, čo je správne
-/ sme posadnutí zlepšovaním
-/ sa piplieme s detailmi
+/ nevieme prestať vylepšovať
+/ sa pipleme s detailmi
 / sa neustále zlepšujeme
 / sme ľudia
 
 HUD: 愛 Ai — pokoj · 怒り Ikari — hnev / Veta 01 / 08
 
 
-Aikari je štúdio postavené na láske k remeslu a odmietaní ~~priemernosti~~. Všetko, čo vytvárame, má ľudský dotyk, pretože nám záleží na kvalite a dávame do toho kus seba.
+Aikari je štúdio postavené na láske k remeslu a odmietaní ~~priemernosti~~. Za všetkým, čo vytvárame, sú skutoční ľudia: záleží nám na kvalite a do každej veci dávame kus seba.
 
-Robíme softvér, apky a weby, ktoré pomáhajú ľuďom, a robíme ich radi. Je to naša vášeň. Každý detail navrhujeme a staviame s citom, aby bolo vidieť aj cítiť ľudský dotyk a úsilie, ktoré za tým stoja.
-Vieme aj to, koľko neistoty dnes prináša trh práce, keďže umelá inteligencia všetko tak rýchlo mení. Podporujeme ľudské úsilie a pomáhame ľuďom začleniť umelú inteligenciu do ich práce, pretože kto sa s ňou nenaučí poriadne pracovať, riskuje, že zaostane. Ľudia pomáhajú ľuďom.
+Robíme softvér, apky a weby, ktoré ľuďom pomáhajú, a robíme ich s radosťou. Je to naša srdcovka. Každý detail navrhujeme a ladíme s citom, aby bolo na výsledku vidieť aj cítiť, že za ním stoja ľudia a poctivá práca.
+Vieme aj to, koľko neistoty dnes panuje na trhu práce, keď umelá inteligencia všetko tak rýchlo mení. Stojíme za ľudskou prácou a pomáhame ľuďom zapojiť umelú inteligenciu do toho, čo robia, pretože kto sa s ňou nenaučí poriadne pracovať, ľahko zaostane. Ľudia pomáhajú ľuďom.
 
 Viac o našej filozofii >   [Čoskoro]
 
@@ -479,35 +480,35 @@ Z našej dielne
 Mujø
 
 Väčšina apiek čas pripočítava. / Mujø ho odpočítava.
-(po karte) Keď dobehne na nulu, vieš / presne, kde je hranica.
+(po karte) Keď ukáže nulu, vieš / presne, kde je hranica.
 
 Odpočítavanie s jasnou cieľovou čiarou
-Väčšina apiek na sledovanie času pred obrazovkou počíta nahor. Mujø odpočítava. Každý deň začína časom, ktorý si nastavíš pre vybrané apky, a ty sleduješ, ako sa zmenšuje. Nekonečné feedy sú navrhnuté bez prirodzeného miesta, kde sa dá zastaviť. Odpočítavanie ti ho dá. Keď dobehne na nulu, vieš presne, kde je hranica. Počítanie nahor nemá koniec: vždy sa nájde priestor na „ešte päť minút“. Odpočítavanie ti dá jasnú cieľovú čiaru a jasnú cieľovú čiaru je oveľa ľahšie rešpektovať.
+Väčšina apiek na sledovanie času pred obrazovkou minúty pripočítava. Mujø ich odpočítava. Každý deň začína časom, ktorý si nastavíš pre vybrané apky, a sleduješ, ako ubúda. Nekonečné feedy sú navrhnuté tak, aby v nich nebolo kde zastať. Odpočítavanie ti také miesto dá. Keď ukáže nulu, vieš presne, kde je hranica. Čas, ktorý len pribúda, nemá koniec: vždy sa nájde ešte „päť minút“. S odpočítavaním máš jasnú cieľovú čiaru a pri nej sa zastavíš oveľa ľahšie.
 
-Ty rozhoduješ, ktoré apky a weby sa počítajú
-Telefón je aj tvoj pracovný nástroj, mapa a banka. Tento čas by sa ti nemal počítať. V Mujø si presne vyberieš, ktoré apky a weby sa sledujú: sociálne siete, hry, videá, čokoľvek, čoho chceš mať menej. Všetko ostatné zostáva mimo, takže sa tvoj limit vzťahuje len na ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.
+Ktoré apky a weby sa počítajú, rozhoduješ ty
+Telefón ti slúži aj ako pracovný nástroj, mapa či banka a čas strávený takto by sa ti do limitu nemal počítať. V Mujø si presne vyberieš, ktoré apky a weby sa majú sledovať: sociálne siete, hry, videá, skrátka čokoľvek, čoho chceš mať menej. Všetko ostatné zostane bokom, takže limit stráži len ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.
 
 Limit na apky, ktorý ťa nezablokuje
-Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme to zažili a nechceme, aby sa ti to s Mujø niekedy stalo.
-Zamykanie má aj ďalší háčik. Veľa apiek na sledovanie času pred obrazovkou ponúka po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.
-Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Si dospelá osoba a telefón sa nemá čo vypytovať, prečo chceš otvoriť apku.
+Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme si tým prešli a s Mujø sa ti to nestane.
+Zamykanie má aj ďalší háčik. Veľa podobných apiek ti pri limite ponúkne tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a visia na telefóne dlhšie, než chceli.
+Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Nie si dieťa a telefón sa ťa nemá čo vypytovať, prečo chceš otvoriť apku.
 
 Vlastné pripomienky, koľko len chceš
-Práve sa naplno venuješ výskumu, keď ti blokovač apiek oznámi, že ti zostáva 5 minút. Na dokončenie to nestačí a na plánovanie je neskoro, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.
-V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Čokoľvek, čo ti pomôže plánovať. Vždy sa to dozvieš včas a veci dokončíš po svojom.
+Si práve uprostred výskumu, keď ti blokovač apiek oznámi, že máš už len 5 minút. Na dokončenie to nestačí a prispôsobiť sa už nestihneš, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.
+V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Tak, aby sa ti dobre plánovalo. Vždy budeš včas vedieť, koľko ti zostáva, a veci dokončíš po svojom.
 
 Widgety: čas uvidíš bez odomknutia
-Pri mnohých apkách na sledovanie času pred obrazovkou zistíš, koľko času ti zostáva, až keď ich otvoríš. Mujø ho ukazuje tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.
+Mnohé apky ti zostávajúci čas ukážu, až keď ich otvoríš. S Mujø ho máš tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.
 
 Bez účtu. Bez predplatného. Zaplatíš raz.
-Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a narazíš na paywall. Odtiaľ už buď platíš každý mesiac, alebo si vystačíš s osekanou bezplatnou verziou.
-Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Za Mujø zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.
+Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a vtom si pýta peniaze. Potom už buď platíš každý mesiac, alebo sa uspokojíš s osekanou verziou zadarmo.
+S Mujø nič z toho nezažiješ: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len kvôli času pred obrazovkou? Nie, ďakujeme. Za Mujø zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.
 
-Súkromie od základu: tvoje údaje nikdy neopustia telefón
+Súkromie od základu: údaje nikdy neopustia tvoj telefón
 Údaje o čase pred obrazovkou o tebe veľa prezradia. Preto Mujø beží výhradne na tvojom zariadení a nič neposiela na žiadny server, náš ani cudzí. Mali sme nápady na ďalšie funkcie, ale žiadny z nich nestál za to, aby sme obetovali tvoje súkromie.
 
-Čas pred obrazovkou na všetkých zariadeniach Apple, stále bez účtu
-Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj účet Apple, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou „Zdieľať medzi zariadeniami“.
+Čas pred obrazovkou na všetkých zariadeniach Apple, a pritom bez účtu
+Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj účet Apple, bez ďalšieho profilu a bez serverov tretích strán. Stačí v nastaveniach Času pred obrazovkou zapnúť „Zdieľať medzi zariadeniami“, a to na každom zariadení, ktoré chceš zahrnúť.
 
 Pozadie Mujø: Z dielne · iPhone / App Store badge „Stiahnuť v / App Store“
 Stavové štítky (PLACEHOLDER, neschválené ako v EN): Odpočítavanie beží / Čítaš — času ubúda / Čas vypršal · nič sa nezamklo · odlož telefón
@@ -520,5 +521,5 @@ Footer: Aikari studio · 愛 pokoj + 怒り hnev
 Navigácia scén: 01 Úvod / 02 Štúdio / 03 Mujø / — karta / — čas vypršal / 04 Pätička
   (aria: Prejsť na scénu Úvod / … Štúdio / … Mujø / … karta / … čas vypršal / … Pätička)
 Alt texty: Ikona apky Mujø / Ikona apky Mujø s odznakom 90 minút / Widget Mujø na ploche ukazuje zostávajúci čas 1:30
-Meta description: Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby s ľudským dotykom.
+Meta description: Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby, za ktorými stoja ľudia.
 ```
