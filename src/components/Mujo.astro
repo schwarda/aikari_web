@@ -52,8 +52,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
 ---
 <section class="mujo" data-mujo aria-labelledby="mujo-title">
-  <!-- Pinned background -->
-  <div class="mujo__bg" data-mujo-bg>
+  <!-- Pinned background. It is visible in the "mujo" and "timesup" scenes
+       (data-stop-scope tells reels.ts where to go when focus lands here). -->
+  <div class="mujo__bg" data-mujo-bg data-stop-scope="mujo timesup">
     <div class="mujo__count" data-dim="count" aria-hidden="true">
       <div class="only-d"><span data-hh>01</span>:<span data-mm>24</span>:<span data-ss>36</span></div>
       <div class="only-m mujo__count-m"><div data-hh>01</div><div data-mm>24</div><div data-ss>36</div></div>
@@ -105,7 +106,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
         <img src="/img/mujo-icon.webp" alt="Mujø app icon" width="52" height="52">
         <div><div class="mujo__app-name">Mujø</div><div class="hud mujo__app-sub">Highlights · iPhone</div></div>
       </div>
-      <a class="hud mujo__store" href={APP_STORE} target="_blank" rel="noopener">
+      <a class="hud mujo__store" href={APP_STORE} target="_blank" rel="noopener" data-store>
         <span>Download on the App Store</span><span class="mujo__store-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
@@ -352,11 +353,15 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   .row p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 62ch; }
   .row__num { font-size: 12px; padding-top: 6px; color: color-mix(in srgb, var(--mujo-pink) 55%, var(--mujo-dark)); }
   .row__media { display: flex; gap: 14px; margin-top: 18px; align-items: flex-start; }
-  .row__widget { width: 260px; height: auto; border-radius: 18px; }
-  .row__badge { width: 170px; height: 170px; border-radius: 18px; object-fit: cover; }
+  /* Fixed boxes: lazy images must not change the card's height when they load. */
+  .row__media { --mw: 260px; --mb: 170px; }
+  .row__widget, .row__badge { flex: none; height: auto; border-radius: 18px; }
+  .row__widget { width: min(var(--mw), calc((100% - 14px) * 0.605)); aspect-ratio: 720 / 771; }
+  .row__badge { width: min(var(--mb), calc((100% - 14px) * 0.395)); aspect-ratio: 1; object-fit: cover; }
 
   @media (max-width: 760px) {
-    .mujo__count { font-size: min(62vw, 25svh); top: 55%; transform: translateY(-50%); }
+    /* Height-bound so the three rows stay between the headline and the app row. */
+    .mujo__count { font-size: min(62vw, 21svh); top: 54%; transform: translateY(-50%); }
     .mujo__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
     .mujo__hl-2 { margin-left: 0; }
     .phone { --ph: min(390px, 46svh); top: 55%; }
@@ -372,8 +377,22 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px 0; }
     .row h3 { font-size: 21px; }
     .row p { font-size: 15px; }
-    .row__widget { width: 180px; }
-    .row__badge { width: 116px; height: 116px; }
+    .row__media { --mw: 180px; --mb: 116px; }
+  }
+
+  /* Very narrow phones: no room for the status label beside the app name. */
+  @media (max-width: 359px) {
+    .mujo__status { display: none; }
+  }
+
+  /* Phones in landscape (and other very short screens): one-line countdown,
+     a slightly smaller phone, and the status label kept clear of the phone. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .mujo__count .only-d { display: block !important; }
+    .mujo__count .only-m { display: none !important; }
+    .mujo__count { font-size: min(19vw, 30svh); top: 50%; transform: translateY(-42%); }
+    .phone { --ph: min(580px, 60svh); top: calc(50% + 48px); }
+    .mujo__status { bottom: 30px; max-width: calc(50% - var(--pad) - 7.25svh - 16px); }
   }
 </style>
 
@@ -391,6 +410,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   const soft = Array.from(sec.querySelectorAll<HTMLElement>('[data-dim="soft"]'));
   const phone = sec.querySelector<HTMLElement>('[data-phone]')!;
   const status = sec.querySelector<HTMLElement>('[data-status]')!;
+  const store = sec.querySelector<HTMLAnchorElement>('[data-store]')!;
   const hh = sec.querySelectorAll<HTMLElement>('[data-hh]');
   const mm = sec.querySelectorAll<HTMLElement>('[data-mm]');
   const ss = sec.querySelectorAll<HTMLElement>('[data-ss]');
@@ -454,6 +474,12 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     if (hidden !== bgPaused) {
       bgPaused = hidden;
       if (hidden) { fields.bg?.pause(); fields.phone?.pause(); } else { fields.bg?.resume(); fields.phone?.resume(); }
+    }
+    // The App Store link is unreachable (Tab, screen readers) while the card covers it.
+    const covered = dim > 0.5;
+    if (store.inert !== covered) {
+      store.inert = covered;
+      if (covered) store.setAttribute('tabindex', '-1'); else store.removeAttribute('tabindex');
     }
     const st = isDone ? 'Time’s up · nothing locked · put the phone down'
       : cover > 0.2 ? 'Reading — time keeps shrinking' : 'Counting down · scroll to read';
