@@ -1,0 +1,51 @@
+---
+/**
+ * Scroll progress of a full-screen card (README ch. 6): a thin vertical bar
+ * at the left edge of the screen that fills while the card's content is read.
+ * Reusable: put <CardProgress /> anywhere inside the card element; the
+ * script measures that element (the nearest [data-card-host] ancestor, or
+ * the parent element). Shown only while the card covers the screen.
+ *
+ * Colours come from the card: set --cp-track and --cp-fill on it (defaults:
+ * the card's text colour, faint track / full fill). Never #FFFFFF etc.
+ * Decorative (aria-hidden): the reading position itself is not information.
+ */
+---
+<div class="cprog" data-card-progress aria-hidden="true"><span class="cprog__fill"></span></div>
+
+<style>
+  .cprog {
+    /* Fixed to the screen, vertically centred, away from the top and bottom
+       edges (Safari 26 tints its bars with the colour of fixed elements that
+       touch them, which would hide the neighbouring sections' peeks). */
+    position: fixed;
+    z-index: 3;
+    left: max(7px, calc(env(safe-area-inset-left, 0px) + 4px));
+    top: 50%;
+    width: 3px;
+    height: min(34vh, 260px);
+    transform: translateY(-50%);
+    border-radius: 2px;
+    background: var(--cp-track, color-mix(in srgb, currentColor 14%, transparent));
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .cprog.is-on { opacity: 1; }
+  .cprog__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--cp-fill, currentColor);
+    transform-origin: 50% 0;
+    transform: scaleY(var(--cp, 0));
+  }
+  @media (min-width: 761px) {
+    .cprog { left: max(22px, calc(env(safe-area-inset-left, 0px) + 12px)); }
+  }
+</style>
+
+<script>
+  import { installCardProgress } from '../scripts/card-progress';
+  installCardProgress();
+</script>

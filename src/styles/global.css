@@ -34,10 +34,28 @@
 
   --pad: 64px;
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* Scene frame (README ch. 6). Every scene leaves a band of the screen to
+     its neighbours: the bottom of the previous section peeks in at the top,
+     the top of the next one at the bottom, so it is always clear the page
+     goes on. The bands sit inside the layout viewport; on phones the safe
+     areas (status bar, home indicator) are added on top, and Safari also
+     draws the neighbours under its bars (viewport-fit=cover, Base.astro).
+     --scene-h is the height a scene's content gets. It follows svh, which
+     does not change when Safari's toolbar collapses, so neither the scenes
+     nor the peeks jump. reels.ts reads these values through a probe
+     (src/scripts/scene.ts, sceneFrame()), never from innerHeight. */
+  --peek: 20px;
+  --peek-t: calc(var(--peek) + env(safe-area-inset-top, 0px));
+  --peek-b: calc(var(--peek) + env(safe-area-inset-bottom, 0px));
+  --scene-h: calc(100vh - var(--peek-t) - var(--peek-b));
+}
+@supports (height: 100svh) {
+  :root { --scene-h: calc(100svh - var(--peek-t) - var(--peek-b)); }
 }
 
 @media (max-width: 760px) {
-  :root { --pad: 16px; }
+  :root { --pad: 16px; --peek: 14px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }

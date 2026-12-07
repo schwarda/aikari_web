@@ -48,18 +48,23 @@ const { desktopLines, mobileLines } = t;
 <style>
   .studio {
     position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
+    /* The scene's content area (global.css): Hero peeks in above, Mujø below. */
+    min-height: var(--scene-h);
     background: var(--white);
     color: var(--black);
-    /* Bottom padding and heading size also follow the viewport height, so
-       the scene fits one screen on common laptops (1280×720 … 1536×864). */
-    padding: 28px var(--pad) clamp(40px, 7svh, 72px);
+    /* The heading size and gaps follow the viewport height, so the scene
+       fits its content area (global.css, --scene-h) on common laptops
+       (1280×650 … 1536×864) and phones (≥ ~700 px of height). The bottom
+       padding is small on purpose (just clear of the band where Studio
+       peeks in above Mujø): min-height already leaves the free space below
+       short content, and a larger padding would push the peeking Mujø out
+       of the screen when the content is tall. */
+    padding: 28px var(--pad) calc(var(--peek) + 6px);
     overflow: hidden;
     display: flex;
     flex-direction: column;
   }
-  .studio__bar { display: flex; justify-content: space-between; margin-bottom: clamp(32px, 6.2vh, 56px); }
+  .studio__bar { display: flex; justify-content: space-between; margin-bottom: clamp(24px, 6.2svh - 8px, 56px); }
 
   .studio__head {
     margin: 0;
@@ -117,7 +122,7 @@ const { desktopLines, mobileLines } = t;
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: clamp(20px, 4.4vw, 64px);
-    margin-top: clamp(28px, 4vh, 40px);
+    margin-top: clamp(20px, 4svh - 6px, 40px);
     align-items: start;
   }
   .studio__lead {
@@ -137,16 +142,17 @@ const { desktopLines, mobileLines } = t;
   @media (max-width: 760px) {
     /* Gaps and heading follow the height too: on common phones (375×812 …
        430×932) the scene fits one screen, shorter ones overflow less. */
-    .studio { padding: 24px var(--pad) clamp(24px, 5svh, 48px); }
-    .studio__bar { margin-bottom: clamp(24px, 10svh - 32px, 52px); }
+    .studio { padding: 24px var(--pad) calc(var(--peek) + 6px); }
+    .studio__bar { margin-bottom: clamp(18px, 10svh - 44px, 48px); }
     /* Height-bound in portrait only (see the landscape rule below). */
-    .studio__head { font-size: min(9.4vw, 41px, 4.9svh); line-height: 0.95; }
+    .studio__head { font-size: min(9.4vw, 41px, 4.6svh); line-height: 0.95; }
     /* Thin strokes at phone sizes need a little more air between accented caps. */
     .studio__head:lang(sk) { line-height: 1.02; }
     .studio__ja { font-size: 10px; top: 0.4em; }
     .studio__body { grid-template-columns: minmax(0, 1fr); margin-top: clamp(18px, 6svh - 22px, 28px); }
     .studio__lead { font-size: 19px; }
-    .studio__text { font-size: 15px; line-height: 1.55; }
+    .studio__text { font-size: 15px; line-height: 1.5; }
+    .studio__text p:last-of-type { margin-bottom: 16px; }
   }
 
   /* Phones in landscape: the height bound above would shrink the heading
@@ -175,7 +181,7 @@ const { desktopLines, mobileLines } = t;
 </style>
 
 <script>
-  import { onFrame, clamp01, docTop, reducedMotion } from '../scripts/scene';
+  import { onFrame, clamp01, docTop, reducedMotion, sceneFrame } from '../scripts/scene';
 
   const studio = document.querySelector<HTMLElement>('.studio')!;
   const lines = Array.from(studio.querySelectorAll<HTMLElement>('.studio__line'));
@@ -186,9 +192,10 @@ const { desktopLines, mobileLines } = t;
     let top = docTop(studio);
     window.addEventListener('resize', () => { top = docTop(studio); });
     document.fonts?.ready.then(() => { top = docTop(studio); });
-    onFrame((y, vh) => {
-      // sp: 0 when Studio is one screen below, 1 when it fills the screen.
-      const sp = clamp01((y - (top - vh)) / vh);
+    onFrame((y) => {
+      // sp: 0 when Studio is one scene below, 1 at its stop (top at the top band).
+      const f = sceneFrame();
+      const sp = clamp01((y + f.t - (top - f.h)) / f.h);
       if (sp <= 0 && !studio.classList.contains('is-struck')) return;
       const amp = window.innerWidth > 760 ? 90 : 40;
       for (const el of lines) {

@@ -19,14 +19,23 @@
  * Touch works the same way: one swipe = at most one scene, and a swipe only
  * leaves a free zone if it started at the zone's edge.
  *
+ * Neighbours always peek in (README ch. 6). Positions follow the scene
+ * frame of src/styles/global.css (sceneFrame(): bands t / b, content height
+ * h), not window.innerHeight: a scene's stop puts its top at t, so the
+ * previous section shows above it and the next one below its bottom
+ * (t + h). A free zone starts there and ends with the scene's bottom at
+ * t + h, the next section peeking.
+ *
  * Whether a scene overflows is decided by its content, not its box: only
  * when the bottom of its last visible element (text, image, band …) lies
- * below the screen does it get an end stop. If just the bottom padding is
- * cut off, the next gesture goes straight to the neighbouring scene. A scene
- * whose overflow is smaller than minFree() (max(120 px, 15 % of the
- * viewport)) gets an end stop but no free zone: one gesture snaps to its end,
- * the next one to the neighbouring scene — never a gesture that moves the
- * page by a few pixels only.
+ * below the content area does it overflow. If just the bottom padding does,
+ * the next gesture goes straight to the neighbouring scene. Two stops are
+ * never a few pixels apart (one gesture would move the page by a few pixels
+ * only, and going back up would land there, the scene's top under the
+ * status bar): a scene that overflows by at most MAX_SHIFT (48 px, about its
+ * top padding and HUD bar) gets one stop with its bottom at t + h, its top
+ * sliding up under the top edge and the next section peeking. A larger
+ * overflow makes it a free zone (start + end stop).
  *
  * Free scrolling (wheel, keys, the glide after a swipe) that would stop less
  * than settleDist() from the zone's edge it is heading for goes all the way
@@ -47,7 +56,7 @@
  */
 import { gsap } from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
-import { reducedMotion, docTop } from './scene';
+import { reducedMotion, docTop, sceneFrame, resetSceneFrame } from './scene';
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -65,8 +74,8 @@ export interface Reels {
 const GESTURE_GAP = 200;      // ms of silence that ends a wheel gesture
 const SNAP_DURATION = 0.95;   // s
 const EDGE = 2;               // px tolerance
-/** Smallest overflow that makes a scene a free zone (smaller ones only get an end stop). */
-const minFree = (vh: number) => Math.max(120, vh * 0.15);
+/** Overflow up to which a scene keeps one stop, shifted up so its bottom shows. */
+const MAX_SHIFT = 48;      // px
 /** Free scrolling that would stop closer than this to the zone edge goes to the edge. */
 const settleDist = (vh: number) => Math.max(48, vh * 0.08);
 const POINTER_FOCUS_MS = 800; // focusin this soon after a pointer press counts as set by a click
@@ -108,20 +117,26 @@ export function installReels(): Reels | null {
   const maxY = () => document.documentElement.scrollHeight - vh();
 
   function measure() {
+    resetSceneFrame();
+    const f = sceneFrame();
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'));
+    const clampY = (y: number) => Math.max(0, Math.min(Math.round(y), maxY()));
     stops = [];
     zones = [];
     for (const el of els) {
       const top = Math.round(docTop(el));
       const name = el.dataset.stop || '';
-      stops.push({ y: Math.min(top, maxY()), el, name });
+      const start = clampY(top - f.t);
       const h = el.offsetHeight;
-      const bottom = Math.min(top + h - vh(), maxY());
-      if (bottom - top <= EDGE) continue;
-      // Only padding below the screen: nothing to show, no end stop.
-      if (Math.min(contentBottom(el), top + h) - (top + vh()) <= EDGE) continue;
-      if (bottom - top >= minFree(vh())) zones.push({ a: top, b: bottom });
-      stops.push({ y: bottom, el, name: name + '-end', end: true });
+      // Overflow of the content area (t … t + h on the screen). Only padding
+      // below it: nothing to show, one stop.
+      const over = Math.min(contentBottom(el), top + h) - (top + f.h);
+      const end = clampY(top + h - f.h - f.t);
+      if (over <= EDGE || end - start <= EDGE) { stops.push({ y: start, el, name }); continue; }
+      if (end - start <= MAX_SHIFT) { stops.push({ y: end, el, name }); continue; }
+      stops.push({ y: start, el, name });
+      zones.push({ a: start, b: end });
+      stops.push({ y: end, el, name: name + '-end', end: true });
     }
     stops.sort((p, q) => p.y - q.y);
   }
@@ -419,12 +434,6 @@ export function installReels(): Reels | null {
       const s = stops[i];
       const z = zones.find((zz) => zz.a === s.y);
       if (Math.abs(target - s.y) <= EDGE) return;
-      // At the end stop of a slightly overflowing scene (no free zone): stay if the element is visible.
-      const end = stops.find((ss) => ss.end && ss.el === s.el);
-      if (end && !z && Math.abs(target - end.y) <= EDGE) {
-        const r = t.getBoundingClientRect();
-        if (snapping || (r.top >= 0 && r.bottom <= vh())) return;
-      }
       if (z && target >= z.a - EDGE && target <= z.b + EDGE) {
         if (snapping) return;
         // Inside the zone: just make sure the element is on screen.

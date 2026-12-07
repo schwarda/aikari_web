@@ -3,6 +3,7 @@
 // Mechanics (grail-app style): the background is pinned, a full-width card rises
 // over it, its content scrolls while the background stays, then the card leaves
 // upwards and reveals the background in its changed "time's up" state.
+import CardProgress from './CardProgress.astro';
 import { getDict, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
@@ -90,7 +91,10 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   <div class="mujo__spacer" data-stop="mujo"></div>
 
   <!-- Full-width card (not rotated) -->
-  <article class="card" data-stop="card" data-card>
+  <!-- Full-screen card: classic smooth scrolling inside (a free zone in
+       reels.ts), its reading progress on the left edge (CardProgress). -->
+  <article class="card" data-stop="card" data-card data-card-host>
+    <CardProgress />
     <div class="card__inner">
       <div class="hud card__bar">
         <span>{t.cardBar}</span>
@@ -124,15 +128,16 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 
 <style>
   .mujo { position: relative; background: var(--mujo-dark); }
-  .mujo__spacer { height: 100vh; height: 100svh; }
+  /* Scene sized like every other one (global.css): the background is pinned
+     to the content area below the top band, so it never touches the screen
+     edges and the neighbours keep peeking in above and below. */
+  .mujo__spacer { height: var(--scene-h); }
 
   .mujo__bg {
     position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    margin-bottom: -100vh;
-    margin-bottom: -100svh;
+    top: var(--peek-t);
+    height: var(--scene-h);
+    margin-bottom: calc(-1 * var(--scene-h));
     overflow: hidden;
     color: var(--mujo-pink);
   }
@@ -314,12 +319,17 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     width: 100%;
     background: var(--mujo-light);
     color: var(--mujo-dark);
+    /* Reading progress (CardProgress): Mujø colours only. */
+    --cp-track: color-mix(in srgb, var(--mujo-dark) 10%, transparent);
+    --cp-fill: var(--mujo-pink);
   }
   .card__inner { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 5.5vw, 80px) 64px; }
+  /* Not sticky: Safari 26 tints its bars with the colour of fixed / sticky
+     elements at the screen edges, and a solid card-coloured bar stuck to the
+     top is the likely source of the light bars seen on iPhone instead of the
+     peeking neighbours. The progress bar shows where the reader is instead. */
   .card__bar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
+    position: relative;
     display: flex;
     justify-content: space-between;
     padding: 24px 0 12px;
@@ -351,14 +361,14 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     /* Giant countdown behind the phone (README ch. 7), as on desktop where the
        timer is far wider than the phone. Three rows HH / MM / SS (ink ≈ 2.21em
        tall), sized to the band between the headline (bottom ≤ --bt) and the
-       status label / app row (≥ 100svh − 140 px). The gap spreads every pair
+       status label / app row (≥ scene height − 140 px). The gap spreads every pair
        of fixed digit cells to 94vw, so the phone splits it and both digits
        stand out beside it, each at a fixed place (±47vw around the centre).
        −0.054em centres the ink, which sits low in the line boxes. */
     .mujo__bg {
       --bt: 136px;
-      --cf: min(88vw, calc((100svh - 140px - var(--bt)) / 2.21));
-      --cy: calc((var(--bt) + 100svh - 140px) / 2);
+      --cf: min(88vw, calc((var(--scene-h) - 140px - var(--bt)) / 2.21));
+      --cy: calc((var(--bt) + var(--scene-h) - 140px) / 2);
     }
     .mujo__count { font-size: var(--cf); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
     .mujo__count-m { line-height: 0.74; }
@@ -400,7 +410,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 </style>
 
 <script>
-  import { onFrame, clamp01, docTop, reducedMotion } from '../scripts/scene';
+  import { onFrame, clamp01, docTop, reducedMotion, sceneFrame } from '../scripts/scene';
 
   type PetalField = { setEmitting(b: boolean): void; pause(): void; resume(): void };
   const w = window as unknown as {
@@ -456,11 +466,16 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   let bgPaused = false;
   let lastStatus = '';
 
-  function render(y: number, vh: number) {
-    const cover = clamp01(1 - (m.card - y) / vh);
-    const readP = clamp01((y - (m.card - vh)) / (m.cardH + 0.45 * vh));
+  function render(y: number) {
+    // In scene-frame terms (global.css): yy = the document position at the
+    // top of the content area, vh = its height. At the "mujo" stop the card
+    // peeks in at the bottom (cover 0); at "timesup" it has left (reveal 1).
+    const f = sceneFrame();
+    const yy = y + f.t, vh = f.h;
+    const cover = clamp01(1 - (m.card - yy) / vh);
+    const readP = clamp01((yy - (m.card - vh)) / (m.cardH + 0.45 * vh));
     const isDone = readP >= 0.999;
-    const reveal = clamp01((y - (m.card + m.cardH - vh)) / (0.6 * vh));
+    const reveal = clamp01((yy - (m.card + m.cardH - vh)) / (0.6 * vh));
     const dim = cover * (1 - reveal);
 
     const elapsed = reduce ? 0 : Math.floor((performance.now() - t0) / 1000);
@@ -499,5 +514,5 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   }
 
   onFrame(render);
-  if (!reduce) window.setInterval(() => render(window.scrollY, window.innerHeight), 1000);
+  if (!reduce) window.setInterval(() => render(window.scrollY), 1000);
 </script>

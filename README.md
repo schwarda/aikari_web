@@ -121,6 +121,21 @@ Presné znenie je v prílohe A. Štruktúra:
   4. na konci karta odíde hore a odkryje pozadie v **zmenenom stave**.
 - **Rozdiely oproti grail:** karty NIE sú natočené a karta je na **celú šírku**.
 
+### Náhľad susedných sekcií (2026-12-07)
+
+- **Vždy vidno suseda:** v každej zastávke (mobil aj PC) vykúka zhora spodok predchádzajúcej sekcie, zdola vrch nasledujúcej, alebo oboje. Je to jediný signál, že sa dá scrollovať.
+- **Rámec scény** je v `src/styles/global.css`: `--peek` (pás pre suseda, desktop 20 px, mobil 14 px), `--peek-t` / `--peek-b` (pás + safe-area inset hore / dole) a `--scene-h` (výška obsahu scény = `100svh − peek-t − peek-b`). Sekcie majú výšku `--scene-h`; prvá (Hero) navyše `--peek-t`, posledná (Footer) navyše `--peek-b`, lebo nad / pod nimi nič nie je.
+- **Zastávka** v `src/scripts/reels.ts` dá vrch scény na `peek-t` od horného okraja. Hodnoty JS číta z CSS cez sondu `sceneFrame()` (`src/scripts/scene.ts`), nikdy z `window.innerHeight`. Na PC je pás obyčajný pruh farby suseda (ladí s farebnými pruhmi vo footeri); HUD štítky sú od okraja scény ≥ 24 px, takže do pásu nezasahujú.
+- **Mobil a safe area:** `viewport-fit=cover`, obsah ide aj za stavový riadok a za spodný panel Safari. Safari tam navyše kreslí susedné sekcie. Výška scén ide podľa `svh`, ktoré sa pri zbalení lišty nemení, takže scény ani náhľady neskáču; pri väčšom okne len viac vykúka sused dole.
+- **Žiadne prvky prilepené k okraju obrazovky:** Safari 26 (podľa všetkého) farbí stavový riadok a spodný panel farbou fixed / sticky prvkov pri okraji a náhľady by zmizli (svetlé pruhy). Pripnuté pozadie Mujø je preto `sticky` až pod horným pásom (`top: var(--peek-t)`) a lišta karty Mujø nie je sticky.
+- **Žiadne malé zarážky:** dve zastávky nikdy nie sú pár px od seba. Scéna, ktorej obsah presahuje o ≤ 48 px, má jednu zastávku posunutú tak, aby bol vidno jej spodok a sused dole. Väčší presah = voľná zóna (začiatok + koniec). Studio je naladené tak, aby sa na bežných telefónoch (výška okna ≥ ~700 px) a notebookoch (1280×650 … 1536×864) zmestilo do `--scene-h` v EN aj SK.
+- **Žiadny scroll hint:** texty ako „Scroll ↓“, „Scrolluj“ alebo „One flick = one scene“ sa nepoužívajú (náhľady susedov to ukazujú samy). Ostatné HUD štítky (01 / 04, Ending 02 / 08 …) ostávajú.
+
+### Karty na celú obrazovku
+
+- Karta (Mujø, do budúcna ďalšie) je voľná zóna: v nej sa scrolluje klasicky a plynulo, susedia vykúkajú len na jej začiatku (zhora) a konci (zdola). Jedno gesto z okraja karty = jedna sekcia.
+- **Progress v karte:** komponent `src/components/CardProgress.astro` (+ `src/scripts/card-progress.ts`). Tenký zvislý pás pri ľavom okraji, zvislo v strede (nedotýka sa okrajov obrazovky), viditeľný len kým karta pokrýva obrazovku: 0 na začiatku karty, 1 na jej konci. Použitie: `<CardProgress />` dovnútra karty s atribútom `data-card-host`; farby cez `--cp-track` a `--cp-fill` na karte (Mujø: stopa `#1F121C` 10 %, výplň `#F59EB8`). Dekoratívny (`aria-hidden`), funguje aj pri reduced motion (natívny scroll).
+
 ---
 
 ## 7. Sekcie detailne
@@ -178,6 +193,13 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Notifikácia** musí mať text, ktorý reálne používa appka (`Mujo/ActivityMonitor/NotificationDelivery.swift`): pri nule title „Nothing remains.“, body „You've reached the time you chose for today.“
 - **App Store odkaz Mujø:** https://apps.apple.com/sk/app/mujø-screen-time-awareness/id6814194183
 - **Scroll:** jedno gesto = vždy len jedna sekcia, aj pri silnom ťahu (najmä z karty Mujø hore).
+
+### Spätná väzba z mobilu (2026-12-07, iPhone Safari)
+
+- Páči sa mu, že vidno susedné sekcie aj za stavovým riadkom a spodným panelom Safari. Má to tak byť **vždy**, na mobile aj PC (kap. 6, Náhľad susedných sekcií).
+- **Chyba:** zo Studio nadol prvé gesto posunulo stránku len o pár px a pri návrate hore Studio skončilo posunuté pod stavový riadok, horný a spodný okraj boli svetlé pruhy bez susedov. Príčina: JS počítal s `innerHeight`, CSS s `svh`; v Safari sa líšia, takže Studio dostalo koncovú zarážku 40–60 px pod začiatkom. Svetlé pruhy mali farbu karty Mujø (`#FFF7FA`); najpravdepodobnejšie ich spôsobila jej lišta prilepená k hornému okraju (Safari 26 farbí svoje lišty podľa fixed / sticky prvkov pri okraji). Na reálnom iPhone to zatiaľ overené nie je. Opravené rámcom scény, pravidlom bez malých zarážok a bez prvkov prilepených k okraju (kap. 6).
+- Odstránené scroll hinty (aj i18n kľúče `hero.hint`, `hero.scroll`; zo stavového štítku Mujø vypadlo „· scroll to read“ / „· čítaj ďalej“).
+- Karta Mujø má decentný progress scrollovania vo farbách Mujø (kap. 6, Karty na celú obrazovku).
 - **Footer pruhy:** bez medzier, postupne od širšieho po užší. Poradie farieb ostáva (posledná je Biela `#EAE6E1`).
 - **Zebra:** nikdy sa neprevaľuje na chrbát, nohy vyplnené farbou ako v logu. Správanie podľa kurzora: chodí doľava/doprava ku kurzoru, alebo stojí a pasie sa (žerie trávu).
 - Odstránený živý odpočet v hornej lište karty. Nadpisy sa budú upravovať neskôr. Neklikateľné odkazy vo footeri sa sprístupnia postupne.
@@ -414,7 +436,7 @@ robíme appky, ktoré pomáhajú
 / sa neustále zlepšujeme
 / sme ľudia
 
-HUD: 愛 Ai — pokoj · 怒り Ikari — hnev / Veta 01 / 08 / Jeden ťah = jedna scéna / Scrolluj
+HUD: 愛 Ai — pokoj · 怒り Ikari — hnev / Veta 01 / 08
 
 
 Aikari je štúdio postavené na láske k remeslu a odpore k ~~priemernosti~~. Všetko, čo vytvoríme, má ľudský dotyk, pretože nám záleží na kvalite a dávame do toho kus seba.
@@ -461,7 +483,7 @@ Súkromie v základe: tvoje dáta nikdy neopustia telefón
 Mujø dokáže sledovať čas pred obrazovkou na všetkých tvojich zariadeniach Apple cez tvoje Apple ID, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou možnosť Zdieľať medzi zariadeniami.
 
 Pozadie Mujø: Z dielne · iPhone / App Store badge „Stiahnuť v / App Store“
-Stavové štítky (PLACEHOLDER, neschválené ako v EN): Odpočet beží · čítaj ďalej / Čítaš — času ubúda / Čas vypršal · nič sa nezamklo · odlož telefón
+Stavové štítky (PLACEHOLDER, neschválené ako v EN): Odpočet beží / Čítaš — času ubúda / Čas vypršal · nič sa nezamklo · odlož telefón
 Telefón (UI appky, len anglicky): REMAINING / Mujø · now / Nothing remains. / You've reached the time you chose for today.
 
 

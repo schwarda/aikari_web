@@ -118,8 +118,6 @@ export const en = {
     endings,
     /** "Ending 01 / 08" — the number is filled in by the script. */
     endingLabel: 'Ending',
-    hint: 'One flick = one scene',
-    scroll: 'Scroll',
   },
   studio: {
     bar: 'Studio',
@@ -155,7 +153,7 @@ export const en = {
     store: { lead: 'Download on the', label: 'Download on the App Store' },
     /** PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1). */
     status: {
-      run: 'Counting down · scroll to read',
+      run: 'Counting down',
       read: 'Reading — time keeps shrinking',
       done: 'Time’s up · nothing locked · put the phone down',
     },

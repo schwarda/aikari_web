@@ -105,8 +105,6 @@ export const sk: Dict = {
     we: 'My',
     endings,
     endingLabel: 'Veta',
-    hint: 'Jeden ťah = jedna scéna',
-    scroll: 'Scrolluj',
   },
   studio: {
     bar: 'Štúdio',
@@ -140,7 +138,7 @@ export const sk: Dict = {
     store: { lead: 'Stiahnuť v', label: 'Stiahnuť v App Store' },
     // PLACEHOLDER (README ch. 8, Q1), translated like the English placeholders.
     status: {
-      run: 'Odpočet beží · čítaj ďalej',
+      run: 'Odpočet beží',
       read: 'Čítaš — času ubúda',
       done: 'Čas vypršal · nič sa nezamklo · odlož telefón',
     },

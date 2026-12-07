@@ -68,8 +68,9 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     --zebra-size: 96px;
     --bottle-h: min(720px, 80svh);
     position: relative;
-    height: 100vh;
-    height: 100svh;
+    /* Last scene: nothing below it, so it also fills the bottom band
+       (the bands run behind Safari's toolbar on phones). */
+    height: calc(var(--scene-h) + var(--peek-b));
     min-height: 560px;
     background: var(--black);
     color: var(--white);
@@ -154,7 +155,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
 </style>
 
 <script>
-  import { onFrame, clamp01, docTop, reducedMotion } from '../scripts/scene';
+  import { onFrame, clamp01, docTop, reducedMotion, sceneFrame } from '../scripts/scene';
 
   const foot = document.querySelector<HTMLElement>('[data-foot]')!;
   const bottle = foot.querySelector<HTMLElement>('[data-bottle]')!;
@@ -165,8 +166,9 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     window.addEventListener('load', measure);
     document.fonts?.ready.then(measure);
     // The bottle rises from behind the bands as the footer arrives.
-    onFrame((y, vh) => {
-      const p = clamp01((y - (top - vh)) / vh);
+    onFrame((y) => {
+      const f = sceneFrame();
+      const p = clamp01((y + f.t - (top - f.h)) / f.h);
       if (p <= 0) return;
       bottle.style.translate = `0 ${Math.round((1 - p) * 120)}px`;
     });

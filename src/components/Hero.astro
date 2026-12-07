@@ -35,18 +35,18 @@ const copies = [0, 1, 2];
     </div>
   </div>
 
+  <!-- No scroll hint: the peeking Studio below shows the page goes on (README ch. 6). -->
   <div class="hud hero__bar hero__bar--bottom">
     <span>{t.endingLabel} <span data-reel-no>01</span> / 08</span>
-    <span class="only-d">{t.hint}</span>
-    <span>{t.scroll}</span>
   </div>
 </section>
 
 <style>
+  /* First scene: no section above it, so it also fills the top band (the
+     next one, Studio, peeks in below it). */
   .hero {
     position: relative;
-    height: 100vh;
-    height: 100svh;
+    height: calc(var(--scene-h) + var(--peek-t));
     min-height: 520px;
     background: var(--orange);
     color: var(--black);
@@ -61,7 +61,7 @@ const copies = [0, 1, 2];
     align-items: center;
     gap: 16px;
   }
-  .hero__bar--top { top: 24px; }
+  .hero__bar--top { top: calc(24px + env(safe-area-inset-top, 0px)); }
   .hero__bar--bottom { bottom: 24px; }
   .hero__brand { display: flex; align-items: center; gap: 10px; }
   /* The switcher hangs to the left of "01 / 04" without taking space in the
@@ -134,6 +134,13 @@ const copies = [0, 1, 2];
     .reel__n { width: 20px; align-self: center; }
   }
 
+  /* Phones in landscape: the 520 px floor would make the hero taller than
+     the screen, hiding the peeking Studio (README ch. 6); WE (44vh) and the
+     reel still fit the shorter scene. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .hero { min-height: 0; }
+  }
+
   /* Reduced motion: no rotation, all endings listed. */
   .reel.is-static { height: auto; -webkit-mask-image: none; mask-image: none; }
   .reel.is-static .reel__row { opacity: 1; height: auto; padding: 0.12em 0; }
@@ -199,7 +206,9 @@ const copies = [0, 1, 2];
     onFrame((y, vh) => {
       if (y > vh * 1.2) return;
       we.style.transform = `translate3d(0, ${(y * 0.4).toFixed(1)}px, 0)`;
-      we.style.opacity = (1 - clamp01(y / vh) * 0.7).toFixed(3);
+      // Fully faded before it can drift into the band where the hero peeks
+      // in above Studio (README ch. 6): only the plain orange shows there.
+      we.style.opacity = (1 - clamp01(y / (vh * 0.8))).toFixed(3);
     });
   }
 </script>
