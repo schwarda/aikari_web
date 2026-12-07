@@ -34,12 +34,13 @@ window.addEventListener('resize', () => { frameCache = null; requestFrame(); });
  *   t – band at the top where the previous section peeks in (--peek-t),
  *   b – the same at the bottom for the next section (--peek-b),
  *   h – height of a scene's content area (--scene-h),
- *   vh – t + h + b, the CSS viewport the scenes are laid out for (svh).
+ *   vh – t + h + b, the CSS viewport the scenes are laid out for (svh),
+ *   p – the peek band itself (--peek, without the safe-area insets).
  * A scene's stop puts its top at y = t on the screen. Read from a hidden
  * probe so it always matches the CSS (window.innerHeight can differ from
  * svh, e.g. in Safari on iOS, where it changed tiny overflows into stops).
  */
-export interface SceneFrame { t: number; b: number; h: number; vh: number }
+export interface SceneFrame { t: number; b: number; h: number; vh: number; p: number }
 let frameCache: SceneFrame | null = null;
 let probe: HTMLElement | null = null;
 export function sceneFrame(): SceneFrame {
@@ -47,7 +48,7 @@ export function sceneFrame(): SceneFrame {
   if (!probe) {
     probe = document.createElement('div');
     probe.setAttribute('aria-hidden', 'true');
-    probe.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;'
+    probe.style.cssText = 'position:absolute;left:0;top:0;width:0;min-width:var(--peek);visibility:hidden;pointer-events:none;'
       + 'box-sizing:content-box;height:var(--scene-h);padding:var(--peek-t) 0 var(--peek-b);';
     document.body.appendChild(probe);
   }
@@ -55,7 +56,8 @@ export function sceneFrame(): SceneFrame {
   const t = parseFloat(cs.paddingTop) || 0;
   const b = parseFloat(cs.paddingBottom) || 0;
   const h = parseFloat(cs.height) || Math.max(0, window.innerHeight - t - b);
-  frameCache = { t, b, h, vh: t + h + b };
+  const p = parseFloat(cs.width) || 0;
+  frameCache = { t, b, h, vh: t + h + b, p };
   return frameCache;
 }
 /** Forget the measured frame (the scripts call it on resize; safe-area insets may change too). */

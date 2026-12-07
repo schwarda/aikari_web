@@ -3,10 +3,11 @@
  *
  * One gesture (wheel flick, swipe, arrow / PageUp / PageDown / Space key)
  * moves the page to the next or previous scene. Every element marked with
- * [data-stop] is a scene. A scene taller than the viewport (the Mujo card,
- * or Studio on small phones) becomes a "free zone": inside it the page
- * scrolls normally (smoothed), and only at its edge does the next gesture
- * snap to the neighbouring scene.
+ * [data-stop] is a scene. A scene whose content needs more than two screens
+ * (the Mujø card) becomes a "free zone": inside it the page scrolls
+ * normally (smoothed), and only at its edge does the next gesture snap to
+ * the neighbouring scene. A scene that overflows less gets two stops (see
+ * below).
  *
  * One gesture never moves more than one scene. A trackpad flick keeps
  * sending decaying "momentum" wheel events for a second or more, so input is
@@ -29,13 +30,23 @@
  * Whether a scene overflows is decided by its content, not its box: only
  * when the bottom of its last visible element (text, image, band …) lies
  * below the content area does it overflow. If just the bottom padding does,
- * the next gesture goes straight to the neighbouring scene. Two stops are
- * never a few pixels apart (one gesture would move the page by a few pixels
- * only, and going back up would land there, the scene's top under the
- * status bar): a scene that overflows by at most MAX_SHIFT (48 px, about its
- * top padding and HUD bar) gets one stop with its bottom at t + h, its top
- * sliding up under the top edge and the next section peeking. A larger
- * overflow makes it a free zone (start + end stop).
+ * the next gesture goes straight to the neighbouring scene. Every gesture
+ * moves by a meaningful part of the screen, and a neighbour always peeks in
+ * outside the safe areas, so an overflow of `over` px is handled like this:
+ *   - over ≤ half the peek band (f.p / 2): one stop, shifted up by `over`
+ *     so the content's bottom is on screen. The section above keeps at
+ *     least half of its band (it used to lose all of it, and more: on a
+ *     390×844 phone Studio's top and HUD slid under the status bar).
+ *   - up to one content height: two stops, the scene's start and its end
+ *     (`name-end`), so every part of it is seen at one of them. They are at
+ *     least MIN_STEP of the content height apart: when the scene would end
+ *     closer, its min-height is raised (blank space at its bottom) instead
+ *     of letting one gesture move the page by a few dozen px. Only scenes
+ *     marked [data-stop-stretch] (content at the top of the box: Studio).
+ *   - more: a free zone (start + end stop, smooth scrolling in between),
+ *     e.g. the Mujø card.
+ * Studio is fitted to its content area on phones (Studio.astro), so on
+ * common screens it has a single stop.
  *
  * Free scrolling (wheel, keys, the glide after a swipe) that would stop less
  * than settleDist() from the zone's edge it is heading for goes all the way
@@ -74,8 +85,8 @@ export interface Reels {
 const GESTURE_GAP = 200;      // ms of silence that ends a wheel gesture
 const SNAP_DURATION = 0.95;   // s
 const EDGE = 2;               // px tolerance
-/** Overflow up to which a scene keeps one stop, shifted up so its bottom shows. */
-const MAX_SHIFT = 48;      // px
+/** Shortest move between a scene's start and end stop, as a part of the content height. */
+const MIN_STEP = 0.4;
 /** Free scrolling that would stop closer than this to the zone edge goes to the edge. */
 const settleDist = (vh: number) => Math.max(48, vh * 0.08);
 const POINTER_FOCUS_MS = 800; // focusin this soon after a pointer press counts as set by a click
@@ -127,15 +138,45 @@ export function installReels(): Reels | null {
       const top = Math.round(docTop(el));
       const name = el.dataset.stop || '';
       const start = clampY(top - f.t);
-      const h = el.offsetHeight;
-      // Overflow of the content area (t … t + h on the screen). Only padding
-      // below it: nothing to show, one stop.
-      const over = Math.min(contentBottom(el), top + h) - (top + f.h);
-      const end = clampY(top + h - f.h - f.t);
+      // Overflow of the content area (t … t + h on the screen) by the content.
+      // Only padding below it: nothing to show, one stop.
+      const cb = contentBottom(el);
+      const over = Math.min(cb, top + el.offsetHeight) - (top + f.h);
+      // The scene's natural height. A scene this controller made taller
+      // (below) is measured from its content, so the min-height is changed
+      // only when the decision changes (toggling it could clamp the scroll).
+      const stretched = el.dataset.reelsStretch !== undefined;
+      const natH = stretched
+        ? Math.max(f.h, cb - top + parseFloat(getComputedStyle(el).paddingBottom))
+        : el.offsetHeight;
+      let end = clampY(top + natH - f.h - f.t);
+      // Start and end closer than MIN_STEP: the scene is made taller (blank
+      // space at its bottom, the content does not move), so the gesture
+      // between them still moves the page by a good part of the screen.
+      const minStep = Math.round(MIN_STEP * f.h);
+      // Only scenes that opt in ([data-stop-stretch]): their content must sit
+      // at the top of the box (Studio), not be anchored to its bottom (Footer).
+      const stretch = el.hasAttribute('data-stop-stretch') && over > f.p / 2 && end - start > EDGE && end - start < minStep;
+      if (stretch) {
+        // An end clamped to the page bottom (last scene): add what that ate.
+        // A height found for the same frame is kept (no toggling).
+        const key = String(Math.round(f.h));
+        let want = el.dataset.reelsStretch === key ? parseFloat(el.style.minHeight) : Math.round(f.h) + minStep;
+        for (let k = 0; k < 2; k++) {
+          if (el.style.minHeight !== `${want}px`) el.style.minHeight = `${want}px`;
+          el.dataset.reelsStretch = key;
+          end = clampY(top + el.offsetHeight - f.h - f.t);
+          if (end - start >= minStep - EDGE) break;
+          want += minStep - (end - start);
+        }
+      } else if (stretched) {
+        el.style.minHeight = '';
+        delete el.dataset.reelsStretch;
+      }
       if (over <= EDGE || end - start <= EDGE) { stops.push({ y: start, el, name }); continue; }
-      if (end - start <= MAX_SHIFT) { stops.push({ y: end, el, name }); continue; }
+      if (over <= f.p / 2) { stops.push({ y: clampY(top - f.t + over), el, name }); continue; }
       stops.push({ y: start, el, name });
-      zones.push({ a: start, b: end });
+      if (end - start > f.h + EDGE) zones.push({ a: start, b: end });
       stops.push({ y: end, el, name: name + '-end', end: true });
     }
     stops.sort((p, q) => p.y - q.y);
@@ -424,7 +465,8 @@ export function installReels(): Reels | null {
       const names = (scope.dataset.stopScope || '').split(/\s+/);
       candidates = stops.map((s, i) => (names.includes(s.name) ? i : -1)).filter((i) => i >= 0);
     } else {
-      candidates = stops.map((s, i) => (!s.end && s.el.contains(t) ? i : -1)).filter((i) => i >= 0);
+      // A zone's end stop is reached through the zone; a two-stop scene's end is a scene view too.
+      candidates = stops.map((s, i) => ((!s.end || !zones.some((z) => z.b === s.y)) && s.el.contains(t) ? i : -1)).filter((i) => i >= 0);
     }
     if (!candidates.length) return;
     const y = window.scrollY;

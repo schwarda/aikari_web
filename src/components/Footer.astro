@@ -157,6 +157,23 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     .foot__bottle { left: 60%; }
     .foot__zebra { right: calc(40% + 10px); }
   }
+
+  /* Phones in landscape (as in Hero): the 560 px floor would make the footer
+     taller than the screen, so its last stop would hide the peeking Mujø
+     scene (README ch. 6). Thinner bands, a smaller zebra and the columns in
+     one row fit the content into the scene. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .foot {
+      min-height: 0;
+      --b1: 34px; --b2: 26px; --b3: 20px; --b4: 15px; --b5: 11px;
+      --zebra-size: 56px;
+      --bottle-h: min(400px, 74svh);
+    }
+    .foot__grid { grid-template-columns: minmax(0, 3fr) repeat(4, minmax(0, 2fr)); gap: 16px; padding-top: 24px; }
+    .foot__logo { font-size: 34px; }
+    .foot__copy { bottom: calc(var(--bands) + var(--zebra-size) + 14px); }
+    .foot__copy :global(.foot__lang) { display: inline-flex; margin: 0 0 0 28px; }
+  }
 </style>
 
 <script>

@@ -16,7 +16,10 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 ---
 <section class="mujo" data-mujo aria-labelledby="mujo-title">
   <!-- Pinned background. It is visible in the "mujo" and "timesup" scenes
-       (data-stop-scope tells reels.ts where to go when focus lands here). -->
+       (data-stop-scope tells reels.ts where to go when focus lands here).
+       The track spans the whole section, so the sticky background stops
+       with the section's end instead of running on under the footer. -->
+  <div class="mujo__track">
   <div class="mujo__bg" data-mujo-bg data-stop-scope="mujo timesup">
     <!-- Every digit sits in its own fixed-width cell (Acumin Pro has no
          tabular figures, so plain text would shift as the digits change). -->
@@ -86,8 +89,15 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     <!-- PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1) -->
     <div class="hud mujo__status" data-status data-st-run={t.status.run} data-st-read={t.status.read} data-st-done={t.status.done} aria-hidden="true">{t.status.run}</div>
   </div>
+  </div>
 
-  <div class="mujo__spacer" data-stop="mujo"></div>
+  <!-- Rails at the card's edges: they lie under the pinned background (z-index)
+       and show only in the peek band above the card at its first stop, and
+       below it at its last stop (README ch. 6), so the Mujø scene peeks in
+       there with its HUD instead of a plain dark strip. -->
+  <div class="mujo__spacer" data-stop="mujo">
+    <div class="hud mujo__rail mujo__rail--above" aria-hidden="true"><span>{t.bar}</span><span>{t.count}</span></div>
+  </div>
 
   <!-- Full-width card (not rotated) -->
   <!-- Full-screen card: classic smooth scrolling inside (a free zone in
@@ -117,28 +127,71 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
           </div>
         </div>
       ))}
+      <!-- The card's bottom edge: what peeks in above the time's-up scene. -->
+      <div class="hud card__end" aria-hidden="true"><span>{t.cardBar}</span><span>{pad(features.length)} / {pad(features.length)}</span></div>
     </div>
   </article>
 
-  <div class="mujo__spacer" data-stop="timesup"></div>
+  <div class="mujo__spacer" data-stop="timesup">
+    <div class="hud mujo__rail mujo__rail--below" aria-hidden="true"><span>{t.bar}</span><span>{t.count}</span></div>
+  </div>
 </section>
 
 <script is:inline src="/vendor/petals/petals.js"></script>
 
 <style>
-  .mujo { position: relative; background: var(--mujo-dark); }
+  .mujo { position: relative; isolation: isolate; background: var(--mujo-dark); }
   /* Scene sized like every other one (global.css): the background is pinned
      to the content area below the top band, so it never touches the screen
      edges and the neighbours keep peeking in above and below. */
-  .mujo__spacer { height: var(--scene-h); }
+  .mujo__spacer { position: relative; height: var(--scene-h); }
+  .mujo__rail {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    right: 0;
+    height: var(--peek);
+    padding: 0 var(--pad);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    line-height: 1;
+    color: var(--mujo-pink);
+  }
+  .mujo__rail--above { bottom: 0; border-bottom: 2px solid var(--mujo-pink); }
+  .mujo__rail--below { top: 0; border-top: 2px solid var(--mujo-pink); }
 
+  /* The pinned background used to sit in the flow with margin-bottom:
+     −scene-h; a sticky box is held back by its margin box, which was then
+     0 px tall, so at the footer stop the background stayed pinned behind the
+     footer and the band above the footer showed only the plain section
+     colour. In this track it ends with the section (bottom edge with its
+     pink line in the band above the footer). */
+  .mujo__track {
+    position: absolute;
+    inset: 0;
+    z-index: 1;                /* above the rails (.mujo__rail), below the card */
+    pointer-events: none;
+  }
   .mujo__bg {
     position: sticky;
     top: var(--peek-t);
     height: var(--scene-h);
-    margin-bottom: calc(-1 * var(--scene-h));
+    pointer-events: auto;
     overflow: hidden;
+    background: var(--mujo-dark);  /* hides the rails beneath */
     color: var(--mujo-pink);
+  }
+  /* Bottom edge of the scene: a Mujø pink line, what peeks in above the footer. */
+  .mujo__bg::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--mujo-pink);
   }
 
   .mujo__count {
@@ -306,7 +359,14 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     --cp-track: color-mix(in srgb, var(--mujo-dark) 10%, transparent);
     --cp-fill: var(--mujo-pink);
   }
-  .card__inner { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 5.5vw, 80px) 64px; }
+  /* Clear of the notch / rounded corners in landscape (safe-area insets) and
+     of the progress bar (CardProgress) in the gutter. No bottom padding: the
+     card ends with its edge rail (.card__end). */
+  .card__inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-right, 0px) + 24px)) 0 max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-left, 0px) + 24px));
+  }
   /* Not sticky: Safari 26 tints its bars with the colour of fixed / sticky
      elements at the screen edges, and a solid card-coloured bar stuck to the
      top is the likely source of the light bars seen on iPhone instead of the
@@ -317,6 +377,20 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     justify-content: space-between;
     padding: 24px 0 12px;
     background: var(--mujo-light);
+    color: color-mix(in srgb, var(--mujo-dark) 62%, var(--mujo-light));
+  }
+  /* Last line of the card, set in the peek band: at the time's-up stop its
+     HUD text is what shows of the card above the scene (README ch. 6). */
+  .card__end {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    height: calc(var(--peek) + 14px);
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, var(--mujo-dark) 16%, transparent);
+    align-items: center;
+    font-size: 10px;
+    line-height: 1;
     color: color-mix(in srgb, var(--mujo-dark) 62%, var(--mujo-light));
   }
   .card__head { display: flex; align-items: center; gap: clamp(20px, 4.4vw, 64px); margin: 40px 0 56px; }
@@ -365,7 +439,6 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     .mujo__app-name { font-size: 17px; }
     /* Sits on the row of the app icon, above the App Store link. */
     .mujo__status { max-width: 40%; font-size: 10px; bottom: 80px; }
-    .card__inner { padding-bottom: 40px; }
     .card__head { margin: 24px 0 32px; }
     .card__head img { width: 48px; height: 48px; }
     .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px 0; }
@@ -428,8 +501,8 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   // reading the card shrinks it further, and it reaches zero after the card.
   const START = 5076;
   const t0 = performance.now();
-  let m = { card: 0, cardH: 1 };
-  const measure = () => { m = { card: docTop(card), cardH: card.offsetHeight }; };
+  let m = { card: 0, cardH: 1, end: 0 };
+  const measure = () => { m = { card: docTop(card), cardH: card.offsetHeight, end: docTop(sec) + sec.offsetHeight }; };
   measure();
   window.addEventListener('resize', measure);
   window.addEventListener('load', measure);
@@ -460,6 +533,10 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     const isDone = readP >= 0.999;
     const reveal = clamp01((yy - (m.card + m.cardH - vh)) / (0.6 * vh));
     const dim = cover * (1 - reveal);
+    // Leaving upwards (the footer arrives): the texts fade out, gone when the
+    // scene's bottom reaches the top band, so only its edge (pink line,
+    // petals) peeks in above the footer, no text under the status bar.
+    const leave = clamp01((m.end - y - f.t) / (0.5 * vh));
 
     const elapsed = reduce ? 0 : Math.floor((performance.now() - t0) / 1000);
     const base = START - (elapsed % START);
@@ -471,7 +548,8 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 
     count.style.opacity = (1 - dim * 0.65).toFixed(3);
     count.style.scale = (1 - dim * 0.06).toFixed(4);
-    soft.forEach((el) => { el.style.opacity = (1 - dim * 0.8).toFixed(3); });
+    soft.forEach((el) => { el.style.opacity = ((1 - dim * 0.8) * leave).toFixed(3); });
+    status.style.opacity = leave.toFixed(3);
     phone.style.translate = `0 ${Math.round(dim * 30)}px`;
 
     if (isDone !== done) {

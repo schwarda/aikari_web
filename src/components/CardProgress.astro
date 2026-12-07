@@ -20,7 +20,9 @@
        touch them, which would hide the neighbouring sections' peeks). */
     position: fixed;
     z-index: 3;
-    left: max(7px, calc(env(safe-area-inset-left, 0px) + 4px));
+    /* In the card's gutter (Mujo.astro, .card__inner keeps its text ≥ inset
+       + 24 px from the edge), clear of the notch in landscape. */
+    left: max(7px, calc(env(safe-area-inset-left, 0px) + 7px));
     top: 50%;
     width: 3px;
     height: min(34vh, 260px);
@@ -41,7 +43,7 @@
     transform: scaleY(var(--cp, 0));
   }
   @media (min-width: 761px) {
-    .cprog { left: max(22px, calc(env(safe-area-inset-left, 0px) + 12px)); }
+    .cprog { left: max(22px, calc(env(safe-area-inset-left, 0px) + 10px)); }
   }
 </style>
 

@@ -32,7 +32,8 @@
   --font-hud: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --font-app: 'Nunito', ui-rounded, 'SF Pro Rounded', sans-serif; /* phone mock-up only */
 
-  --pad: 64px;
+  /* Side padding, clear of the notch / rounded corners in landscape. */
+  --pad: max(64px, calc(env(safe-area-inset-left, 0px) + 16px), calc(env(safe-area-inset-right, 0px) + 16px));
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
 
   /* Scene frame (README ch. 6). Every scene leaves a band of the screen to
@@ -55,7 +56,10 @@
 }
 
 @media (max-width: 760px) {
-  :root { --pad: 16px; --peek: 14px; }
+  :root {
+    --pad: max(16px, calc(env(safe-area-inset-left, 0px) + 16px), calc(env(safe-area-inset-right, 0px) + 16px));
+    --peek: 14px;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }

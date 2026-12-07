@@ -53,7 +53,10 @@ const alternates = path
   <meta property="og:url" content={canonical}>
   <meta property="og:locale" content={ogLocale}>
   {ogAlternates.map((l) => <meta property="og:locale:alternate" content={l}>)}
-  <meta name="theme-color" content="#FF4E1B">
+  <!-- Neutral page colour (html background, footer), not the hero's orange:
+       browsers that tint their bars with it (Chrome on Android) would show
+       orange over every section and blur the peeking neighbour (README ch. 6). -->
+  <meta name="theme-color" content="#101010">
   <link rel="icon" type="image/png" href="/img/favicon.png">
 
   <!-- Google Tag Manager (same snippet as the previous site) -->
