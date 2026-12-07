@@ -31,11 +31,16 @@
  * Free scrolling (wheel, keys, the glide after a swipe) that would stop less
  * than settleDist() from the zone's edge it is heading for goes all the way
  * to the edge, so the next gesture changes the scene instead of crawling the
- * last few pixels.
+ * last few pixels. For keys the distance is at least half a key step, so the
+ * last key press lands right on the edge instead of moving a few pixels.
  *
- * Keyboard focus (Tab) moving into another scene brings that scene in. On
- * resize / rotation, or when the page height changes (late images, fonts),
- * the controller stays on the scene it was on before.
+ * Focus moving into another scene (Tab, or a script calling .focus()) brings
+ * that scene in; focus set by a click or coming back with the window does
+ * not move the page. On resize / rotation, or when the page height changes
+ * (late images, fonts), the controller stays on the scene it was on before.
+ * As a safety net, a page left between scenes (outside every stop and free
+ * zone) by anything else — find in page, a scrollbar drag … — is aligned to
+ * the nearest scene once scrolling has been idle for IDLE_MS.
  *
  * With prefers-reduced-motion the controller is not installed at all and
  * the page scrolls natively.
@@ -64,7 +69,9 @@ const EDGE = 2;               // px tolerance
 const minFree = (vh: number) => Math.max(120, vh * 0.15);
 /** Free scrolling that would stop closer than this to the zone edge goes to the edge. */
 const settleDist = (vh: number) => Math.max(48, vh * 0.08);
-const TAB_FOCUS_MS = 300;     // focusin this soon after Tab counts as keyboard navigation
+const POINTER_FOCUS_MS = 800; // focusin this soon after a pointer press counts as set by a click
+const RETURN_FOCUS_MS = 300;  // focusin this soon after the window came back is focus restoration
+const IDLE_MS = 200;          // scroll idle time before a page left between scenes is aligned
 
 /** Document-relative bottom of the scene's last visible content: elements
  *  without child elements (or with text of their own) that have a box.
@@ -223,20 +230,23 @@ export function installReels(): Reels | null {
     if (target >= 0) goTo(target);
   }
 
-  /** Position y moving in `dir` inside zone z, pulled to the edge it heads for when close to it. */
-  function settle(z: Zone, y: number, dir: number): number {
+  /** Position y moving in `dir` inside zone z, pulled to the edge it heads for
+   *  when closer to it than `dist` (default settleDist()). */
+  function settle(z: Zone, y: number, dir: number, dist = settleDist(vh())): number {
     y = Math.max(z.a, Math.min(z.b, y));
-    if (dir > 0 && z.b - y < settleDist(vh())) return z.b;
-    if (dir < 0 && y - z.a < settleDist(vh())) return z.a;
+    if (dir > 0 && z.b - y < dist) return z.b;
+    if (dir < 0 && y - z.a < dist) return z.a;
     return y;
   }
 
-  /** Smoothed scrolling inside a free zone. Returns true if it consumed the input. */
-  function freeScroll(delta: number, smooth = true): boolean {
+  /** Smoothed scrolling inside a free zone. Returns true if it consumed the input.
+   *  `keyStep`: discrete key steps settle on the edge within half a step. */
+  function freeScroll(delta: number, smooth = true, keyStep = false): boolean {
     const base = freeTarget ?? window.scrollY;
     const z = zoneWithRoom(base, Math.sign(delta));
     if (!z) return false;
-    freeTarget = settle(z, base + delta, Math.sign(delta));
+    const dist = keyStep ? Math.max(settleDist(vh()), 0.5 * Math.abs(delta)) : settleDist(vh());
+    freeTarget = settle(z, base + delta, Math.sign(delta), dist);
     if (smooth) scrollTo(freeTarget, 0.55, 'power2.out', () => { freeTarget = null; emit(); });
     else { tween?.kill(); tween = null; window.scrollTo(0, freeTarget); freeTarget = null; }
     return true;
@@ -295,7 +305,7 @@ export function installReels(): Reels | null {
     }
     e.preventDefault();
     if (snapping) return;
-    if (freeScroll(dir * amount)) return;
+    if (freeScroll(dir * amount, true, true)) return;
     if (e.repeat) return;
     step(dir);
   }
@@ -366,17 +376,32 @@ export function installReels(): Reels | null {
   }
 
   /* ------------------------------ focus ------------------------------ */
-  // Tab into another scene brings that scene in. Elements outside every
-  // [data-stop] (the pinned Mujø background) name their scenes in
-  // [data-stop-scope]; the nearest of them is used. Only focus moved by
-  // Tab / Shift+Tab counts: focus coming back with the window (switching
-  // apps or tabs) or set by a click must not move the page.
-  let lastTabT = -Infinity;
-  function onKeyCapture(e: KeyboardEvent) { if (e.key === 'Tab') lastTabT = performance.now(); }
+  // Focus moving into another scene (Tab, a script's .focus()) brings that
+  // scene in. Elements outside every [data-stop] (the pinned Mujø
+  // background) name their scenes in [data-stop-scope]; the nearest of them
+  // is used. Focus set by a click (pointer press just before) or coming back
+  // with the window (switching apps or tabs) must not move the page.
+  let pointerDown = false, lastPointerT = -Infinity;
+  let away = false, awayTimer = 0;
+  function onPointer(e: Event) {
+    pointerDown = e.type === 'pointerdown' || e.type === 'mousedown';
+    lastPointerT = performance.now();
+  }
+  // A button released outside the window may never report pointerup: leaving resets it.
+  function leave() { clearTimeout(awayTimer); away = true; pointerDown = false; }
+  function back() { clearTimeout(awayTimer); awayTimer = window.setTimeout(() => { away = false; }, RETURN_FOCUS_MS); }
+  function onWindowBlur(e: Event) { if (e.target === window) leave(); }
+  function onWindowFocus(e: Event) { if (e.target === window) back(); }
+  function onVisibility() { if (document.visibilityState === 'hidden') leave(); else back(); }
   function onFocusIn(e: FocusEvent) {
-    if (performance.now() - lastTabT > TAB_FOCUS_MS) return;
+    if (away || pointerDown || performance.now() - lastPointerT < POINTER_FOCUS_MS) return;
     const t = e.target as HTMLElement | null;
     if (!t || t === document.body || !(t instanceof HTMLElement)) return;
+    // Decide after the browser has scrolled the element into view (focus()
+    // scrolls synchronously after the focus events), from where it really is.
+    requestAnimationFrame(() => { if (document.activeElement === t) followFocus(t); });
+  }
+  function followFocus(t: HTMLElement) {
     measure();
     let candidates: number[] = [];
     const scope = t.closest<HTMLElement>('[data-stop-scope]');
@@ -413,7 +438,37 @@ export function installReels(): Reels | null {
     }
     let best = candidates[0];
     for (const i of candidates) if (Math.abs(stops[i].y - y) < Math.abs(stops[best].y - y)) best = i;
+    // Entering a free zone: go to where the element is on screen, not to the zone's top.
+    const zb = zones.find((zz) => zz.a === stops[best].y);
+    if (zb && stops[best].el.contains(t)) {
+      const want = Math.round(Math.max(zb.a, Math.min(zb.b, y + t.getBoundingClientRect().top - vh() * 0.3)));
+      if (want - zb.a > EDGE) {
+        freeTarget = null;
+        scrollTo(want, SNAP_DURATION, 'power3.inOut', emit);
+        return;
+      }
+    }
     goTo(best);
+  }
+
+  /* --------------------------- safety net ---------------------------- */
+  // Once scrolling has been idle for IDLE_MS, a page that is neither on a
+  // stop nor inside a free zone is aligned to the nearest scene. Never while
+  // a snap / glide runs, a finger or the mouse button is down, or a resize
+  // is settling (relayout() restores the scene then).
+  let idleTimer = 0;
+  function armIdle() { clearTimeout(idleTimer); idleTimer = window.setTimeout(onIdle, IDLE_MS); }
+  function onIdle() {
+    if (snapping || tween || tracking || pointerDown || settling || !stops.length) {
+      if (!snapping && !tween) armIdle();          // still held / settling: check again later
+      return;
+    }
+    const y = window.scrollY;
+    if (stops.some((s) => Math.abs(s.y - y) <= EDGE)) return;
+    if (zones.some((z) => y >= z.a - EDGE && y <= z.b + EDGE)) return;
+    measure();
+    if (stops.some((s) => Math.abs(s.y - y) <= EDGE) || zones.some((z) => y >= z.a - EDGE && y <= z.b + EDGE)) return;
+    goTo(nearest(y));
   }
 
   /* ------------------------------ resize ----------------------------- */
@@ -451,7 +506,6 @@ export function installReels(): Reels | null {
   ro?.observe(document.body);
 
   window.addEventListener('wheel', onWheel, { passive: false });
-  window.addEventListener('keydown', onKeyCapture, true);
   window.addEventListener('keydown', onKey);
   window.addEventListener('touchstart', onTouchStart, { passive: true });
   window.addEventListener('touchmove', onTouchMove, { passive: false });
@@ -459,7 +513,15 @@ export function installReels(): Reels | null {
   window.addEventListener('touchcancel', onTouchEnd, { passive: true });
   window.addEventListener('resize', onResize);
   window.addEventListener('focusin', onFocusIn);
-  window.addEventListener('scroll', () => { if (!snapping && !settling) emit(); }, { passive: true });
+  window.addEventListener('pointerdown', onPointer, true);
+  window.addEventListener('pointerup', onPointer, true);
+  window.addEventListener('pointercancel', onPointer, true);
+  window.addEventListener('mousedown', onPointer, true);
+  window.addEventListener('mouseup', onPointer, true);
+  window.addEventListener('blur', onWindowBlur);
+  window.addEventListener('focus', onWindowFocus);
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('scroll', () => { if (!snapping && !settling) emit(); armIdle(); }, { passive: true });
   window.addEventListener('load', () => measure());
   document.fonts?.ready.then(() => measure());
 
