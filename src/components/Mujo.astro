@@ -50,14 +50,25 @@ const features: { title: string; body: string[]; media?: boolean }[] = [
 ];
 const pad = (n: number) => String(n).padStart(2, '0');
 const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
+const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 ---
 <section class="mujo" data-mujo aria-labelledby="mujo-title">
   <!-- Pinned background. It is visible in the "mujo" and "timesup" scenes
        (data-stop-scope tells reels.ts where to go when focus lands here). -->
   <div class="mujo__bg" data-mujo-bg data-stop-scope="mujo timesup">
+    <!-- Every digit sits in its own fixed-width cell (Acumin Pro has no
+         tabular figures, so plain text would shift as the digits change). -->
     <div class="mujo__count" data-dim="count" aria-hidden="true">
-      <div class="only-d"><span data-hh>01</span>:<span data-mm>24</span>:<span data-ss>36</span></div>
-      <div class="only-m mujo__count-m"><div data-hh>01</div><div data-mm>24</div><div data-ss>36</div></div>
+      <div class="only-d mujo__row">{START_DIGITS.map((d, k) => (<>
+        {k === 2 || k === 4 ? <span class="mujo__c" data-c>:</span> : null}
+        <span class="mujo__d" data-d={k}>{d}</span>
+      </>))}</div>
+      <div class="only-m mujo__count-m">{[0, 2, 4].map((k) => (
+        <div class="mujo__row mujo__pair">
+          <span class="mujo__d" data-d={k}>{START_DIGITS[k]}</span>
+          <span class="mujo__d" data-d={k + 1}>{START_DIGITS[k + 1]}</span>
+        </div>
+      ))}</div>
     </div>
 
     <div class="mujo__petals" data-petals="bg" aria-hidden="true"></div>
@@ -179,7 +190,15 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     font-size: min(21vw, 34svh);
     line-height: 1;
     will-change: opacity, transform;
+    /* Cell widths: the widest Acumin Pro 200 digit ("3") advances 0.545em,
+       the colon 0.222em. tabular-nums alone does nothing in this font. */
+    --dw: 0.55em;
+    --cw: 0.222em;
   }
+  .mujo__row { display: flex; justify-content: center; }
+  .mujo__d, .mujo__c { flex: none; text-align: center; }
+  .mujo__d { width: var(--dw); }
+  .mujo__c { width: var(--cw); }
   .mujo__count-m { text-align: center; line-height: 0.86; }
 
   .mujo__petals, .phone__petals { position: absolute; inset: 0; pointer-events: none; }
@@ -363,9 +382,9 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     /* Giant countdown behind the phone (README ch. 7), as on desktop where the
        timer is far wider than the phone. Three rows HH / MM / SS (ink ≈ 2.21em
        tall), sized to the band between the headline (bottom ≤ --bt) and the
-       status label / app row (≥ 100svh − 140 px). Tracking spreads every pair
-       to 94vw (a digit advances 0.539em), so the phone splits it and both
-       digits stand out beside it; text-indent balances the trailing gap.
+       status label / app row (≥ 100svh − 140 px). The gap spreads every pair
+       of fixed digit cells to 94vw, so the phone splits it and both digits
+       stand out beside it, each at a fixed place (±47vw around the centre).
        −0.054em centres the ink, which sits low in the line boxes. */
     .mujo__bg {
       --bt: 136px;
@@ -374,10 +393,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     }
     .mujo__count { font-size: var(--cf); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
     .mujo__count-m { line-height: 0.74; }
-    .mujo__count-m > div {
-      letter-spacing: max(0px, calc(94vw - 1.078em));
-      text-indent: max(0px, calc(94vw - 1.078em));
-    }
+    .mujo__pair { gap: max(0px, calc(94vw - 2 * var(--dw))); }
     .mujo__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
     .mujo__hl-2 { margin-left: 0; }
     .phone { --ph: min(390px, 46svh, calc(var(--cf) * 1.5)); top: var(--cy); }
@@ -406,7 +422,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   /* Phones in landscape (and other very short screens): one-line countdown,
      a slightly smaller phone, and the status label kept clear of the phone. */
   @media (max-height: 500px) and (orientation: landscape) {
-    .mujo__count .only-d { display: block !important; }
+    .mujo__count .only-d { display: flex !important; }
     .mujo__count .only-m { display: none !important; }
     .mujo__count { font-size: min(19vw, 30svh); top: 50%; transform: translateY(-42%); }
     .phone { --ph: min(580px, 60svh); top: calc(50% + 48px); }
@@ -429,9 +445,10 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   const phone = sec.querySelector<HTMLElement>('[data-phone]')!;
   const status = sec.querySelector<HTMLElement>('[data-status]')!;
   const store = sec.querySelector<HTMLAnchorElement>('[data-store]')!;
-  const hh = sec.querySelectorAll<HTMLElement>('[data-hh]');
-  const mm = sec.querySelectorAll<HTMLElement>('[data-mm]');
-  const ss = sec.querySelectorAll<HTMLElement>('[data-ss]');
+  // digits[k] = the cells (desktop row + phone rows) showing digit k of HHMMSS.
+  const digits: HTMLElement[][] = [[], [], [], [], [], []];
+  sec.querySelectorAll<HTMLElement>('[data-d]').forEach((el) => digits[Number(el.dataset.d)].push(el));
+  const shown = ['', '', '', '', '', ''];
   const phoneTime = sec.querySelector<HTMLElement>('[data-phone-time]')!;
   const reduce = reducedMotion();
 
@@ -455,7 +472,14 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   document.fonts?.ready.then(measure);
 
   const p2 = (n: number) => String(n).padStart(2, '0');
-  const setAll = (list: NodeListOf<HTMLElement>, v: string) => list.forEach((el) => { if (el.textContent !== v) el.textContent = v; });
+  /** Writes only the digits that changed, each into its own fixed cell. */
+  const setDigits = (v: string) => {
+    for (let k = 0; k < 6; k++) {
+      if (shown[k] === v[k]) continue;
+      shown[k] = v[k];
+      for (const el of digits[k]) el.textContent = v[k];
+    }
+  };
 
   let done: boolean | null = null;
   let bgPaused = false;
@@ -472,7 +496,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     const base = START - (elapsed % START);
     const secs = isDone ? 0 : Math.round(base * (1 - readP));
     const H = p2(Math.floor(secs / 3600)), M = p2(Math.floor(secs / 60) % 60), S = p2(secs % 60);
-    setAll(hh, H); setAll(mm, M); setAll(ss, S);
+    setDigits(H + M + S);
     const pt = secs >= 60 ? `${Math.floor(secs / 3600)}:${M}` : `0:${S}`;
     if (phoneTime.textContent !== pt) phoneTime.textContent = pt;
 
