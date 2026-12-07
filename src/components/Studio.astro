@@ -176,9 +176,11 @@ const { desktopLines, mobileLines } = t;
     .studio__text p:last-of-type { margin-bottom: calc(16px - 6px * var(--fit)); }
   }
 
-  /* Phones in landscape: the height bound above would shrink the heading
-     below the lead (19 px). Keep it clearly the larger type (≥ 1.6× the
-     lead); the scene then overflows and gets a content-based end stop. */
+  /* Narrow landscape windows (desktop windows ≤ 760 px wide and ≥ 540 px
+     tall; phones in landscape get the "not enough room" screen, NoRoom.astro):
+     the height bound above would shrink the heading towards the lead (19 px).
+     Keep it clearly the larger type (≥ 1.6× the lead); the scene then
+     overflows and gets a content-based end stop. */
   @media (max-width: 760px) and (orientation: landscape) {
     .studio__head { font-size: clamp(31px, 8.2svh, 41px); }
   }
@@ -191,7 +193,8 @@ const { desktopLines, mobileLines } = t;
     .studio__text p { margin-bottom: 10px; }
   }
 
-  /* Very low windows (below ~575 px, where 16svh − 46 px drops under 46 px):
+  /* Low windows (540 … ~575 px, where 16svh − 46 px drops under 46 px; lower
+     ones get the "not enough room" screen):
      the floor follows the lead instead of a fixed 46 px, so the heading keeps
      shrinking with the height but stays ≥ 1.6× the lead. Taller windows
      (laptops 1280×720 … 1536×864) are not affected. */

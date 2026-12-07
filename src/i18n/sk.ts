@@ -161,6 +161,10 @@ export const sk: Dict = {
     privacy: 'Ochrana súkromia',
     terms: 'Podmienky používania',
   },
+  // Obrazovka „málo miesta“ (NoRoom.astro).
+  noRoom: {
+    lines: ['Niet tu miesta,', 'tak sa pasieme.'] as Pair,
+  },
   nav: {
     label: 'Scény',
     // "Prejsť na scénu <label>": the accessible name keeps the visible label

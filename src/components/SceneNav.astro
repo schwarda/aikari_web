@@ -47,8 +47,8 @@ const items = stops.map((stop) => ({ stop, ...t[stop] }));
   .snav button.is-active .snav__label { opacity: 1; }
   .snav button.is-active .snav__bar { width: 28px; }
 
-  /* Below 1260px (and on touch screens, e.g. a phone in landscape) the rail
-     would sit on top of the text; those screens navigate by swipe / keys. */
+  /* Below 1260px (and on touch screens, e.g. a large tablet) the rail would
+     sit on top of the text; those screens navigate by swipe / keys. */
   @media (max-width: 1259px), (pointer: coarse) {
     .snav { display: none !important; }
   }

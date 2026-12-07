@@ -174,6 +174,10 @@ export const en = {
     privacy: 'Privacy Policy',
     terms: 'Terms of Use',
   },
+  /** "Not enough room" screen (NoRoom.astro): the only text shown when the window is too small. */
+  noRoom: {
+    lines: ['Not enough room,', 'so we graze.'] as Pair,
+  },
   nav: {
     label: 'Scenes',
     hero: { label: '01 Hero', aria: 'Go to Hero' },

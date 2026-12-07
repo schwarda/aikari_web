@@ -481,16 +481,6 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     /* The time's-up headline takes four lines here. */
     .mujo__bg { --bt: 160px; }
   }
-
-  /* Phones in landscape (and other very short screens): one-line countdown,
-     a slightly smaller phone, and the status label kept clear of the phone. */
-  @media (max-height: 500px) and (orientation: landscape) {
-    .mujo__count .only-d { display: flex !important; }
-    .mujo__count .only-m { display: none !important; }
-    .mujo__count { font-size: min(19vw, 30svh); top: 50%; transform: translateY(-42%); }
-    .phone { --ph: min(580px, 60svh); top: calc(50% + 48px); }
-    .mujo__status { bottom: 30px; max-width: calc(50% - var(--pad) - 14.5svh - 16px); }
-  }
 </style>
 
 <script>
@@ -550,7 +540,16 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   let bgPaused = false;
   let lastStatus = '';
 
+  // Behind the "not enough room" screen (NoRoom.astro) the countdown and the
+  // petals stand still; render() picks up again when the page is back.
+  const noRoom = () => document.documentElement.classList.contains('no-room');
+  const pauseForNoRoom = () => { bgPaused = true; fields.bg?.pause(); fields.phone?.pause(); };
+  if (noRoom()) pauseForNoRoom();
+  window.addEventListener('noroom:enter', pauseForNoRoom);
+  window.addEventListener('noroom:leave', () => requestAnimationFrame(() => render(window.scrollY)));
+
   function render(y: number) {
+    if (noRoom()) return;
     // In scene-frame terms (global.css): yy = the document position at the
     // top of the content area, vh = its height. At the "mujo" stop the card
     // peeks in at the bottom (cover 0); at "timesup" it has left (reveal 1).

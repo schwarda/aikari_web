@@ -10,11 +10,12 @@
  * scenes that overflow get two stops (see below).
  *
  * Inside a free zone the input behaves like native scrolling:
- *   - trackpad (a gesture that starts with small pixel deltas, incl. its
- *     momentum): every delta is applied 1:1 at once, nothing is added;
- *   - mouse wheel (a gesture that starts with a big delta, or line / page
- *     deltas): each notch moves by its delta (~100 px; a Firefox line is
- *     100 / 3 px) with a short ease, like the browser's smooth scrolling;
+ *   - trackpad (a pixel gesture that starts with a small or a non-round
+ *     delta, incl. its momentum; or one that turns out to be a fast stream,
+ *     see onWheel()): every delta is applied 1:1 at once, nothing is added;
+ *   - mouse wheel (a gesture that starts with a big round delta, 100 / 120 px,
+ *     or line / page deltas): each notch moves by its delta (a Firefox line
+ *     is 100 / 3 px) with a short ease, like the browser's smooth scrolling;
  *   - keys: arrows by ARROW_STEP, PageUp / PageDown / Space by
  *     PAGE_FRACTION of the window, with a short ease.
  *
@@ -75,6 +76,10 @@
  * zone) by anything else — find in page, a scrollbar drag … — is aligned to
  * the nearest scene once scrolling has been idle for IDLE_MS.
  *
+ * While the "not enough room" screen is shown (NoRoom.astro) the controller
+ * is suspended (suspend() / resume(), driven by Home.astro): no input, no
+ * re-measuring, and afterwards back to the same scene / card position.
+ *
  * With prefers-reduced-motion the controller is not installed at all and
  * the page scrolls natively.
  */
@@ -93,6 +98,11 @@ export interface Reels {
   stops(): Stop[];
   current(): number;
   onChange(fn: (index: number, stops: Stop[]) => void): void;
+  /** Stop reacting (the "not enough room" screen hides the page): remembers
+   *  the scene / position in the card, ignores all input and layout changes. */
+  suspend(): void;
+  /** Back from suspend(): re-measures and returns to the remembered place. */
+  resume(): void;
 }
 
 const GESTURE_GAP = 200;      // ms of silence that ends a wheel gesture
@@ -102,8 +112,11 @@ const EDGE = 2;               // px tolerance
 const MIN_STEP = 0.4;
 /** A trackpad gesture / swipe glide that stops closer than this to the zone edge goes to the edge. */
 const settleDist = (vh: number) => Math.max(48, vh * 0.08);
-/** A wheel gesture whose first delta is at least this (px) is a mouse wheel, smaller = trackpad. */
+/** A wheel gesture whose first delta is at least this (px) and round (roundDelta())
+ *  may be a mouse wheel; smaller or not round = trackpad. */
 const NOTCH_MIN = 50;
+/** Wheel events this close together (ms), three in a row, come from a trackpad's flick. */
+const FAST_EVENT_MS = 25;
 const LINE_PX = 100 / 3;      // px per line of a line-mode wheel delta (Firefox): 3 lines = 100 px
 const ARROW_STEP = 48;        // px per arrow key inside a free zone (browsers: 40 … 57)
 const PAGE_FRACTION = 0.875;  // PageUp / PageDown / Space inside a free zone (as Chrome)
@@ -112,6 +125,13 @@ const KEY_EASE_S = 0.3;       // s, ease of one key step
 const POINTER_FOCUS_MS = 800; // focusin this soon after a pointer press counts as set by a click
 const RETURN_FOCUS_MS = 300;  // focusin this soon after the window came back is focus restoration
 const IDLE_MS = 200;          // scroll idle time before a page left between scenes is aligned
+
+/** A mouse wheel notch moves by a round number of px: a multiple of 100
+ *  (Chrome, Edge, Safari) or 120 (some drivers / Safari). Trackpad deltas
+ *  (incl. their momentum) are arbitrary: 57, 83.5, 96 … */
+function roundDelta(abs: number): boolean {
+  return [100, 120].some((u) => { const r = abs % u; return Math.min(r, u - r) <= 0.5; });
+}
 
 /** Document-relative bottom of the scene's last visible content: elements
  *  without child elements (or with text of their own) that have a box.
@@ -141,6 +161,7 @@ export function installReels(): Reels | null {
   let snapping = false;
   let tween: gsap.core.Tween | null = null;
   let freeTarget: number | null = null;
+  let suspended = false;                           // the "not enough room" screen is shown (suspend())
   const changeFns: ((i: number, s: Stop[]) => void)[] = [];
   let lastIndex = -1;
 
@@ -211,6 +232,7 @@ export function installReels(): Reels | null {
   }
 
   function emit() {
+    if (suspended) return;
     const i = nearest();
     if (i !== lastIndex) { lastIndex = i; changeFns.forEach((fn) => fn(i, stops)); }
     record();
@@ -263,6 +285,7 @@ export function installReels(): Reels | null {
   let snapName = '';
   let relayoutDuringSnap = false;
   function goTo(index: number) {
+    if (suspended) return;
     measure();
     const s = stops[Math.max(0, Math.min(stops.length - 1, index))];
     if (!s) return;
@@ -300,8 +323,13 @@ export function installReels(): Reels | null {
   }
 
   function step(dir: 1 | -1) {
+    if (suspended) return;
     measure();
-    const y = window.scrollY;
+    // From where a running wheel notch / key glide is heading, not from
+    // where it is now: a second press while the first one glides to the
+    // card's edge would otherwise snap to that same edge (card-end) and a
+    // third press was needed to leave the card.
+    const y = freeTarget ?? window.scrollY;
     let target = -1;
     if (dir > 0) target = stops.findIndex((s) => s.y > y + EDGE);
     else for (let i = stops.length - 1; i >= 0; i--) if (stops[i].y < y - EDGE) { target = i; break; }
@@ -317,14 +345,18 @@ export function installReels(): Reels | null {
     return y;
   }
 
+  let directY: number | null = null;               // unrounded position of 1:1 scrolling (sub-pixel deltas add up)
   /** Scrolling inside a free zone. Returns true if it consumed the input.
    *  `ease` > 0: a discrete step (wheel notch, key) eased over `ease` s, added
    *  to the step still running and pulled to the edge within half a step.
-   *  `ease` = 0: applied 1:1 at once (trackpad), clamped to the zone. */
-  let directY: number | null = null;               // unrounded position of 1:1 scrolling (sub-pixel deltas add up)
+   *  `ease` = 0: applied 1:1 at once (trackpad), clamped to the zone; a
+   *  notch glide still running (a gesture just recognised as a trackpad)
+   *  is finished at once, so no delta is lost. */
   function freeScroll(delta: number, ease: number): boolean {
     const sy = window.scrollY;
-    const base = ease > 0 ? (freeTarget ?? sy) : (directY !== null && Math.abs(directY - sy) < 1.5 ? directY : sy);
+    const base = ease > 0 || freeTarget !== null
+      ? (freeTarget ?? sy)
+      : (directY !== null && Math.abs(directY - sy) < 1.5 ? directY : sy);
     const z = zoneWithRoom(base, Math.sign(delta));
     if (!z) return false;
     if (ease > 0) {
@@ -341,7 +373,7 @@ export function installReels(): Reels | null {
   /** After a trackpad gesture inside a zone has ended: stopped just short of
    *  the edge it was heading for → glide to the edge (see settleDist()). */
   function settleAfterGesture(dir: number) {
-    if (snapping || tween || tracking || settling) return;
+    if (suspended || snapping || tween || tracking || settling) return;
     const y = window.scrollY;
     const z = zones.find((zz) => y >= zz.a - EDGE && y <= zz.b + EDGE);
     if (!z) return;
@@ -358,9 +390,10 @@ export function installReels(): Reels | null {
   let mode: GestureMode = 'idle';
   let lastWheelT = -Infinity, peak = 0, trough = Infinity;
   let notchy = false;                              // this gesture is a mouse wheel (eased notches), not a trackpad
+  let fastRun = 0;                                 // wheel events in a row less than FAST_EVENT_MS apart
   let wheelSettleTimer = 0;
   function onWheel(e: WheelEvent) {
-    if (e.ctrlKey) return;                         // pinch-zoom on trackpads
+    if (e.ctrlKey || suspended) return;            // pinch-zoom on trackpads; "not enough room" screen
     const unit = e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? vh() * PAGE_FRACTION : 1;
     const dy = e.deltaY * unit;
     if (Math.abs(dy) < Math.abs(e.deltaX * unit)) return;  // horizontal gesture, leave it
@@ -370,13 +403,23 @@ export function installReels(): Reels | null {
     let fresh = now - lastWheelT > GESTURE_GAP;
     // Inertia that has died down (trough) and then clearly rises again is a new flick.
     if (!fresh && peak >= 12 && trough <= 4 && abs >= 30 && abs >= trough * 8) fresh = true;
+    fastRun = !fresh && now - lastWheelT < FAST_EVENT_MS ? fastRun + 1 : 0;
     lastWheelT = now;
     if (fresh) {
       mode = 'idle'; peak = abs; trough = abs;
-      notchy = e.deltaMode !== 0 || abs >= NOTCH_MIN;
+      // Mouse wheel: line / page deltas (Firefox), or a big round pixel delta.
+      // A fast trackpad flick also starts big (≥ 50 px), but not round.
+      notchy = e.deltaMode !== 0 || (abs >= NOTCH_MIN && roundDelta(abs));
     }
-    else if (abs > peak) { peak = abs; trough = abs; }
-    else trough = Math.min(trough, abs);
+    else {
+      if (abs > peak) { peak = abs; trough = abs; }
+      else trough = Math.min(trough, abs);
+      // A pixel gesture taken for a wheel turns out to be a trackpad flick
+      // (its first delta just happened to be round): a delta that is not
+      // round, or three events in a row less than FAST_EVENT_MS apart (the
+      // trackpad's ~60–120 Hz stream). From now on 1:1, like the trackpad.
+      if (notchy && e.deltaMode === 0 && abs >= 1 && (!roundDelta(abs) || fastRun >= 2)) notchy = false;
+    }
 
     if (snapping) { mode = 'blocked'; return; }
     if (mode === 'blocked') return;
@@ -397,7 +440,7 @@ export function installReels(): Reels | null {
 
   /* ------------------------------ keys ------------------------------- */
   function onKey(e: KeyboardEvent) {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (suspended || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     // Space keeps its native meaning (press) on controls. On links it has
@@ -426,7 +469,7 @@ export function installReels(): Reels | null {
   let touchBlocked = false, edgeTop = false, edgeBottom = false;
   let samples: { t: number; y: number }[] = [];
   function onTouchStart(e: TouchEvent) {
-    if (e.touches.length !== 1) { tracking = false; return; }
+    if (suspended || e.touches.length !== 1) { tracking = false; return; }
     tracking = true;
     startY = lastY = e.touches[0].clientY;
     overflow = 0;
@@ -513,6 +556,7 @@ export function installReels(): Reels | null {
     requestAnimationFrame(() => { if (document.activeElement === t) followFocus(t); });
   }
   function followFocus(t: HTMLElement) {
+    if (suspended) return;
     measure();
     let candidates: number[] = [];
     const scope = t.closest<HTMLElement>('[data-stop-scope]');
@@ -565,6 +609,7 @@ export function installReels(): Reels | null {
   let idleTimer = 0;
   function armIdle() { clearTimeout(idleTimer); idleTimer = window.setTimeout(onIdle, IDLE_MS); }
   function onIdle() {
+    if (suspended) return;
     if (snapping || tween || tracking || pointerDown || settling || !stops.length) {
       if (!snapping && !tween) armIdle();          // still held / settling: check again later
       return;
@@ -582,6 +627,7 @@ export function installReels(): Reels | null {
   // re-measure and keep the page on the scene it was on.
   let relayoutTimer = 0;
   function relayout() {
+    if (suspended) return;                         // resume() re-measures and restores the place
     const viewportChanged = settling;
     settling = false;
     measure();
@@ -594,6 +640,7 @@ export function installReels(): Reels | null {
     emit();
   }
   function onResize() {
+    if (suspended) return;
     settling = true;                               // keep `place` from before the resize
     if (snapping) relayoutDuringSnap = true;
     clearTimeout(relayoutTimer);
@@ -628,8 +675,40 @@ export function installReels(): Reels | null {
   window.addEventListener('focus', onWindowFocus);
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('scroll', () => { if (!snapping && !settling) emit(); armIdle(); }, { passive: true });
-  window.addEventListener('load', () => measure());
-  document.fonts?.ready.then(() => measure());
+  window.addEventListener('load', () => { if (!suspended) measure(); });
+  document.fonts?.ready.then(() => { if (!suspended) measure(); });
+
+  /* ------------------------- suspend / resume ------------------------ */
+  // The "not enough room" screen (src/components/NoRoom.astro) hides the page
+  // (display: none), so the document collapses to one screen and scrollY
+  // drops to 0. Before that, the place is remembered in layout-independent
+  // terms (scene name, or the fraction of the card read); meanwhile nothing
+  // reacts (input, resize, idle alignment); afterwards the page goes back
+  // to that place in the new layout (e.g. landscape → portrait).
+  function suspend() {
+    if (suspended) return;
+    // `place` is kept up to date on every scroll (emit → record) and frozen
+    // while a resize settles. It is not recorded here: suspend() runs in the
+    // resize event that crossed the limit, when the browser has already
+    // re-laid the page out for the new viewport and moved scrollY. Mid-snap:
+    // the scene the snap was heading for.
+    if (snapping) place = { name: snapName };
+    tween?.kill(); tween = null; freeTarget = null; directY = null;
+    snapping = false; relayoutDuringSnap = false; tracking = false;
+    clearTimeout(relayoutTimer); clearTimeout(idleTimer); clearTimeout(wheelSettleTimer);
+    suspended = true;
+  }
+  function resume() {
+    if (!suspended) return;
+    suspended = false;
+    settling = false;
+    mode = 'idle'; lastWheelT = -Infinity;
+    measure();
+    lastBodyH = document.documentElement.scrollHeight;
+    const y = place ? placeY(place) : null;
+    if (y !== null && Math.abs(y - window.scrollY) > EDGE) window.scrollTo(0, y);
+    emit();
+  }
 
   measure();
   // Start on the closest scene (e.g. after a reload in the middle of the page).
@@ -645,5 +724,7 @@ export function installReels(): Reels | null {
     stops: () => stops,
     current: () => nearest(),
     onChange: (fn) => { changeFns.push(fn); fn(nearest(), stops); },
+    suspend,
+    resume,
   };
 }

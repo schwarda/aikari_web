@@ -139,13 +139,6 @@ const copies = [0, 1, 2];
     .reel__n { width: 20px; align-self: center; }
   }
 
-  /* Phones in landscape: the 520 px floor would make the hero taller than
-     the screen, hiding the peeking Studio (README ch. 6); WE (44vh) and the
-     reel still fit the shorter scene. */
-  @media (max-height: 500px) and (orientation: landscape) {
-    .hero { min-height: 0; }
-  }
-
   /* Reduced motion: no rotation, all endings listed. */
   .reel.is-static { height: auto; -webkit-mask-image: none; mask-image: none; }
   .reel.is-static .reel__row { opacity: 1; height: auto; padding: 0.12em 0; }
@@ -198,8 +191,10 @@ const copies = [0, 1, 2];
     };
 
     let visible = true;
+    // Paused while off screen, in a background tab, or behind the "not enough
+    // room" screen (NoRoom.astro).
     const next = () => {
-      if (!visible || document.hidden) { gsap.delayedCall(0.5, next); return; }
+      if (!visible || document.hidden || root.classList.contains('no-room')) { gsap.delayedCall(0.5, next); return; }
       gsap.to(state, {
         pos: Math.round(state.pos) + 1,
         duration: 0.8,

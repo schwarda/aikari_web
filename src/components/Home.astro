@@ -9,6 +9,7 @@ import Studio from './Studio.astro';
 import Mujo from './Mujo.astro';
 import Footer from './Footer.astro';
 import SceneNav from './SceneNav.astro';
+import NoRoom from './NoRoom.astro';
 import { getDict, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
@@ -17,6 +18,9 @@ const { meta } = getDict(lang);
 ---
 <Base title={meta.title} description={meta.description} lang={lang} path="/" htmlClass="at-top">
   <link slot="head" rel="stylesheet" href="/vendor/zebra/zebra.css">
+  <!-- First in <body>: its inline script hides the page before it is painted
+       when the window is too small (README ch. 6). -->
+  <NoRoom lang={lang} />
   <main>
     <Hero lang={lang} />
     <Studio lang={lang} />
@@ -45,6 +49,49 @@ const { meta } = getDict(lang);
       nav.dataset.tone = ['hero', 'studio', 'card'].includes(name) ? 'dark' : 'light';
     });
   }
+
+  // "Not enough room" screen (NoRoom.astro): while it is shown the page is
+  // hidden (display: none) and inert, the reels controller ignores all input
+  // and remembers the scene / card position, which is restored afterwards.
+  // Without the controller (reduced motion, native scrolling) the scene and
+  // the part of it read are remembered here instead.
+  const root = document.documentElement;
+  const page = [document.querySelector<HTMLElement>('main'), document.querySelector<HTMLElement>('body > footer'), nav];
+  // Recorded on scroll, not on entering: by the time the resize event that
+  // crosses the limit arrives, the browser has already moved scrollY.
+  let anchor: { el: HTMLElement; f: number } | null = null;
+  let anchorQueued = false;
+  function recordAnchor() {
+    anchorQueued = false;
+    if (root.classList.contains('no-room')) return;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-stop]')) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 1 && r.height > 0) { anchor = { el, f: Math.max(0, -r.top) / r.height }; return; }
+    }
+  }
+  if (!reels) {
+    recordAnchor();
+    window.addEventListener('scroll', () => {
+      if (!anchorQueued) { anchorQueued = true; requestAnimationFrame(recordAnchor); }
+    }, { passive: true });
+  }
+  function enterNoRoom() {
+    page.forEach((el) => { if (el) el.inert = true; });
+    if (reels) reels.suspend();
+  }
+  function leaveNoRoom() {
+    page.forEach((el) => { if (el) el.inert = false; });
+    if (reels) { reels.resume(); return; }
+    const a = anchor;
+    if (!a) return;
+    const restore = () => window.scrollTo(0, a.el.getBoundingClientRect().top + window.scrollY + a.f * a.el.offsetHeight);
+    restore();
+    requestAnimationFrame(() => { anchor = a; restore(); });  // after the components have re-measured
+  }
+  if (root.classList.contains('no-room')) enterNoRoom();
+  window.addEventListener('noroom:enter', enterNoRoom);
+  window.addEventListener('noroom:leave', leaveNoRoom);
+
   // Exposed for debugging / automated checks.
   (window as unknown as { __reels?: unknown }).__reels = reels;
 </script>

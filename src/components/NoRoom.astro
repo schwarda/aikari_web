@@ -1,0 +1,130 @@
+---
+/**
+ * "Not enough room" screen (README ch. 6). When the window is too small for
+ * the reels layout, the page shows nothing but this: the grazing zebra of the
+ * footer (public/vendor/zebra, same module and stylesheet) and one heading.
+ *
+ * When (decided by the inline script below, live on resize / rotation):
+ *   - landscape (width > height) lower than LOW_H = 540 px: every phone in
+ *     landscape (≤ ~440 px tall) and desktop windows below the layout's
+ *     floor (Hero's 520 px minimum + the 20 px peek band; below it Hero and
+ *     the footer outgrow their scene and Studio needs two stops even at
+ *     1280 px). iPads in landscape (≥ 744 px tall) never. Leaving needs
+ *     LOW_H + HYST px, so a window dragged around the limit does not flicker.
+ *   - narrower than MIN_W = 320 px in any orientation: the narrowest width
+ *     the layout is verified for (below it the footer logo runs into the
+ *     link columns and the hero bar's labels collide).
+ *   Portrait windows (phones, narrow desktop windows) are never switched by
+ *   their height: they get the phone layout, as before.
+ *
+ * The script toggles html.no-room before the page is painted, and dispatches
+ * `noroom:enter` (before the page is hidden, so the scroll position can still
+ * be read) and `noroom:leave` (after it is shown again) on window. Home.astro
+ * suspends / resumes the reels controller (scene and card position kept) and
+ * makes the page inert; Hero and Mujø pause their animations.
+ *
+ * Copy: src/i18n (noRoom.lines). Colours: brand only (black, orange zebra,
+ * white heading). It is position: fixed over the whole screen in one colour,
+ * so Safari 26 paints its bars in the same colour (README ch. 6).
+ */
+import { getDict, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getDict(lang).noRoom;
+---
+<script is:inline>
+  (function () {
+    var LOW_H = 540, HYST = 8, MIN_W = 320;
+    var root = document.documentElement, low = false;
+    function check() {
+      var w = window.innerWidth, h = window.innerHeight;
+      var next = w < MIN_W || (w > h && h < (low ? LOW_H + HYST : LOW_H));
+      if (next === low) return;
+      low = next;
+      if (low) {
+        window.dispatchEvent(new Event('noroom:enter'));
+        root.classList.add('no-room');
+      } else {
+        root.classList.remove('no-room');
+        window.dispatchEvent(new Event('noroom:leave'));
+      }
+    }
+    check();
+    // Registered before every other resize listener (modules run later), so
+    // the page is shown / hidden before the components re-measure.
+    window.addEventListener('resize', check);
+  })();
+</script>
+
+<div class="noroom" data-noroom>
+  <div class="noroom__in">
+    <h2 class="noroom__title display"><span>{t.lines[0]}</span> <span>{t.lines[1]}</span></h2>
+    <div class="noroom__zebra" data-zebra data-zebra-speed="0.8" aria-hidden="true"></div>
+  </div>
+</div>
+
+<style>
+  /* The page itself is gone (also for screen readers: display: none, and
+     Home.astro adds inert); the root background is black even at the top,
+     where Hero would make it orange (:root beats html.at-top). */
+  :global(:root.no-room) { --page-bg: var(--black); }
+  :global(html.no-room main),
+  :global(html.no-room body > footer),
+  :global(html.no-room [data-snav]) { display: none !important; }
+
+  .noroom {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    /* Clear of the notch / camera cut-out on either side in landscape. */
+    padding:
+      max(24px, calc(env(safe-area-inset-top, 0px) + 16px))
+      max(24px, calc(env(safe-area-inset-right, 0px) + 16px))
+      max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px))
+      max(24px, calc(env(safe-area-inset-left, 0px) + 16px));
+    background: var(--black);
+    color: var(--white);
+  }
+  :global(html.no-room) .noroom { display: flex; }
+
+  /* Heading and zebra side by side, the zebra grazing on the baseline of the
+     last line; when the line is too long for that, the zebra goes below. */
+  .noroom__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(12px, 3svh, 28px) clamp(20px, 3.4vw, 48px);
+    max-width: 100%;
+  }
+  .noroom__title {
+    margin: 0;
+    /* 5.3vw: heading (~10.7em) + zebra fit side by side down to ~600 px of width. */
+    font-size: clamp(20px, min(5.3vw, 13.5svh), 104px);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .noroom__title span { display: block; }
+  /* Staggered second line, the hand-set rhythm of the Studio heading. */
+  .noroom__title span + span { margin-left: 1.5em; }
+  @media (max-width: 479px) {
+    .noroom__title span + span { margin-left: 0.4em; }
+  }
+
+  /* About as tall as the two-line heading. The host is only ~1.55 zebras
+     wide: zebra.js lets it walk only with ≥ 1.4 widths of room, so here it
+     just grazes (and now and then looks up). */
+  .noroom__zebra {
+    --zebra-size: clamp(64px, min(14vw, 27svh), 156px);
+    --zebra-color: var(--orange);
+    --zebra-gap: var(--black);
+    --zebra-grass: var(--teal);
+    flex: none;
+    width: calc(var(--zebra-size) * 1.55);
+    height: var(--zebra-size);
+  }
+</style>

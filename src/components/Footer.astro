@@ -71,7 +71,6 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     /* Last scene: nothing below it, so it also fills the bottom band
        (the bands run behind Safari's toolbar on phones). */
     height: calc(var(--scene-h) + var(--peek-b));
-    min-height: 560px;
     background: var(--black);
     color: var(--white);
     overflow: hidden;
@@ -140,8 +139,14 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     --zebra-color: var(--orange);
   }
 
+  /* Desktop: no floor. Windows lower than 540 px get the "not enough room"
+     screen (NoRoom.astro), so the footer is ≥ 520 px tall and its content
+     fits; the old 560 px floor made it taller than the scene in 540–579 px
+     windows, with an extra stop only 5–40 px below the first one.
+     Phones: the two-column grid needs 560 px. */
   @media (max-width: 760px) {
     .foot {
+      min-height: 560px;
       --b1: 40px; --b2: 31px; --b3: 24px; --b4: 18px; --b5: 13px;
       --zebra-size: 60px;
       --bottle-h: min(400px, 48svh);
@@ -158,22 +163,6 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     .foot__zebra { right: calc(40% + 10px); }
   }
 
-  /* Phones in landscape (as in Hero): the 560 px floor would make the footer
-     taller than the screen, so its last stop would hide the peeking Mujø
-     scene (README ch. 6). Thinner bands, a smaller zebra and the columns in
-     one row fit the content into the scene. */
-  @media (max-height: 500px) and (orientation: landscape) {
-    .foot {
-      min-height: 0;
-      --b1: 34px; --b2: 26px; --b3: 20px; --b4: 15px; --b5: 11px;
-      --zebra-size: 56px;
-      --bottle-h: min(400px, 74svh);
-    }
-    .foot__grid { grid-template-columns: minmax(0, 3fr) repeat(4, minmax(0, 2fr)); gap: 16px; padding-top: 24px; }
-    .foot__logo { font-size: 34px; }
-    .foot__copy { bottom: calc(var(--bands) + var(--zebra-size) + 14px); }
-    .foot__copy :global(.foot__lang) { display: inline-flex; margin: 0 0 0 28px; }
-  }
 </style>
 
 <script>
