@@ -150,6 +150,10 @@ Presné znenie je v prílohe A. Štruktúra:
     - Box 0 × 0 nikdy nie je kandidát na lištu.
   - **Hero pri scrolle 0:** kým je hero hore (`scrollY` < pol okna), má `html` triedu `at-top` a pozadie koreňa (`--page-bg` v `global.css`) je oranžové. Za stavovým riadkom je tak farba hera namiesto `#101010`. Ďalej je pozadie koreňa opäť `#101010` (overscroll pod footerom).
   - **Pravidlo do budúcna:** žiadny `fixed` ani `sticky` prvok so šírkou ≥ 90 % okna sa nesmie dotknúť horného ani dolného okraja (ani mimo prilepenia). Celoplošné pripnuté pozadia sa pripínajú cez sticky box 0 × 0. Úzke alebo odsadené prvky (progress karty, navigácia scén) nevadia. Lišta karty Mujø preto nie je sticky.
+    - Box musí byť naozaj 0 × 0, **aj `width: 0` je nutné**: box so šírkou 100 % a výškou 0 by bol opäť kandidát a lišta by dostala farbu pozadia, ktoré z neho visí (WebKit meria border box, nie obsah).
+    - Kandidátom je podľa kódu WebKitu aj úzky `fixed`/`sticky` prvok s výškou ≥ 90 % okna (sidebar) a úzky sticky prvok, ktorý susedný obsah podobnej farby doplní na 90 % šírky.
+    - WebKit si posledný nájdený prvok pamätá aj po odscrollovaní (`Page::updateFixedContainerEdges`), kým je viditeľný. Chyba sa preto môže prejaviť aj na zastávke, kde sa prvok okraja práve nedotýka.
+    - Fallback bez `cqw` je v `@supports not (width: 1cqw)`. Dvojitú deklaráciu `width` minifier pri builde zahodí.
   - **`theme-color`** ostáva `#101010` (farba footera), nie oranžová. Chrome na Androide by inak natrel lištu na oranžovo nad každou sekciou a oranžový pás hera by v nej splynul. Safari 26 ho podľa komunitných zdrojov ignoruje, Safari 15 až 18 ho používal.
   - **Overené iba v emulácii** (Playwright WebKit, safe area 59 / 34 px, port WebKit logiky). Na reálnom iPhone (iOS 26 aj 17 / 18) to treba overiť.
 - **Žiadne malé kroky:** každé gesto posunie o zmysluplnú časť obrazovky a mimo safe area vždy vidno suseda. Podľa presahu obsahu scény (`reels.ts`, `measure()`):

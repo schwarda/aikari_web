@@ -164,6 +164,10 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     line-height: 1;
     color: var(--mujo-pink);
   }
+  /* Fallback without container units (kept separate: the minifier drops a duplicate width). */
+  @supports not (width: 1cqw) {
+    .mujo__bg { width: 100vw; }
+  }
   .mujo__rail--above { bottom: 0; border-bottom: 2px solid var(--mujo-pink); }
   .mujo__rail--below { top: 0; border-top: 2px solid var(--mujo-pink); }
 
@@ -200,7 +204,6 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     position: absolute;
     top: 0;
     left: 0;
-    width: 100vw;              /* fallback without container units */
     width: 100cqw;
     height: var(--scene-h);
     pointer-events: auto;
