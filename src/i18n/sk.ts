@@ -14,7 +14,7 @@ import type { Dict, Eight, Feature, HeadLine, Pair } from './en';
 // "My …" + verb phrase in the 1st person plural. Clitics ("sa") follow "My".
 const endings: Eight = [
   'robíme parádne apky, čo pomáhajú',
-  'navrhujeme tak, aby sme vynikli',
+  'robíme dizajn, ktorý vynikne',
   'tvoríme skvelé weby',
   'filozofujeme o tom, čo je správne',
   'nevieme prestať vylepšovať',
@@ -57,21 +57,21 @@ const features: Feature[] = [
   },
   {
     title: 'Ktoré apky a weby sa počítajú, rozhoduješ ty',
-    body: ['Telefón ti slúži aj ako pracovný nástroj, mapa či banka a čas strávený takto by sa ti do limitu nemal počítať. V Mujø si presne vyberieš, ktoré apky a weby sa majú sledovať: sociálne siete, hry, videá, skrátka čokoľvek, čoho chceš mať menej. Všetko ostatné zostane bokom, takže limit stráži len ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.'],
+    body: ['Telefón ti slúži aj ako pracovný nástroj, mapa či banka a ten čas by sa ti do limitu nemal počítať. V Mujø si presne vyberieš, ktoré apky a weby sa majú sledovať: sociálne siete, hry, videá, skrátka čokoľvek, čoho chceš mať menej. Všetko ostatné zostane bokom, takže limit stráži len ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.'],
   },
   {
     title: 'Limit na apky, ktorý ťa nezablokuje',
     body: [
       'Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme si tým prešli a s Mujø sa ti to nestane.',
-      'Zamykanie má aj ďalší háčik. Veľa podobných apiek ti pri limite ponúkne tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a visia na telefóne dlhšie, než chceli.',
+      'Zamykanie má aj ďalší háčik. Veľa takýchto apiek ti pri limite ponúkne tlačidlo „ešte 15 minút“, a keď naň ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a visia na telefóne dlhšie, než chceli.',
       'Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Nie si dieťa a telefón sa ťa nemá čo vypytovať, prečo chceš otvoriť apku.',
     ],
   },
   {
     title: 'Vlastné pripomienky, koľko len chceš',
     body: [
-      'Si práve uprostred výskumu, keď ti blokovač apiek oznámi, že máš už len 5 minút. Na dokončenie to nestačí a prispôsobiť sa už nestihneš, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.',
-      'V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Tak, aby sa ti dobre plánovalo. Vždy budeš včas vedieť, koľko ti zostáva, a veci dokončíš po svojom.',
+      'Si práve uprostred výskumu, keď ti blokovač apiek oznámi, že máš už len 5 minút. Na dokončenie to nestačí a prispôsobiť plány už nestihneš, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.',
+      'V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Nastav ich tak, aby sa ti dobre plánovalo. Vždy budeš včas vedieť, koľko ti zostáva, a veci dokončíš po svojom.',
     ],
   },
   {
@@ -169,7 +169,7 @@ export const sk: Dict = {
     studio: { label: '02 Štúdio', aria: 'Prejsť na scénu Štúdio' },
     mujo: { label: '03 Mujø', aria: 'Prejsť na scénu Mujø' },
     card: { label: '— karta', aria: 'Prejsť na scénu karta' },
-    timesup: { label: '— čas vypršal', aria: 'Prejsť na scénu čas vypršal' },
+    timesup: { label: '— koniec', aria: 'Prejsť na scénu koniec' },
     footer: { label: '04 Pätička', aria: 'Prejsť na scénu Pätička' },
   },
 };
