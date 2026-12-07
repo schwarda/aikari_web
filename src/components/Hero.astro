@@ -159,11 +159,12 @@ const copies = [0, 1, 2];
     // passes N it is reduced by N — the picture is identical, so the loop
     // never shows a jump from the last ending back to the first.
     const state = { pos: 0 };
-    let rowH = rows[0].offsetHeight;
 
     const draw = () => {
       const p = state.pos + N;
-      track.style.transform = `translate3d(0, ${(-(p - 2) * rowH).toFixed(2)}px, 0)`;
+      // In units of --row (fractional px): the same unit the rows are laid out
+      // in, so the wrap from copy 3 back to copy 2 lands on the exact same pixel.
+      track.style.transform = `translate3d(0, calc(var(--row) * ${(-(p - 2)).toFixed(4)}), 0)`;
       for (let i = 0; i < rows.length; i++) {
         const d = Math.abs(i - p);
         if (d > 3) { rows[i].style.opacity = '0'; continue; }
@@ -190,8 +191,6 @@ const copies = [0, 1, 2];
     };
 
     new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }).observe(hero);
-    window.addEventListener('resize', () => { rowH = rows[0].offsetHeight; draw(); });
-    document.fonts?.ready.then(() => { rowH = rows[0].offsetHeight; draw(); });
     draw();
     gsap.delayedCall(1.6, next);
 
