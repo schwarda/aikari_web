@@ -100,9 +100,9 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   </div>
 
   <!-- Full-width card (not rotated) -->
-  <!-- Full-screen card: classic smooth scrolling inside (a free zone in
-       reels.ts), its reading progress on the left edge (CardProgress). -->
-  <article class="card" data-stop="card" data-card data-card-host>
+  <!-- Full-screen card: classic scrolling inside (data-stop-free = always a
+       free zone in reels.ts), its reading progress on the left edge (CardProgress). -->
+  <article class="card" data-stop="card" data-stop-free data-card data-card-host>
     <CardProgress />
     <div class="card__inner">
       <div class="hud card__bar">

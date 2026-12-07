@@ -3,11 +3,20 @@
  *
  * One gesture (wheel flick, swipe, arrow / PageUp / PageDown / Space key)
  * moves the page to the next or previous scene. Every element marked with
- * [data-stop] is a scene. A scene whose content needs more than two screens
- * (the Mujø card) becomes a "free zone": inside it the page scrolls
- * normally (smoothed), and only at its edge does the next gesture snap to
- * the neighbouring scene. A scene that overflows less gets two stops (see
- * below).
+ * [data-stop] is a scene. A full-screen card ([data-stop-free], the Mujø
+ * card), and any scene whose content needs more than two screens, is a
+ * "free zone": inside it the page scrolls like an ordinary page, and only at
+ * its edge does the next gesture snap to the neighbouring scene. Other
+ * scenes that overflow get two stops (see below).
+ *
+ * Inside a free zone the input behaves like native scrolling:
+ *   - trackpad (a gesture that starts with small pixel deltas, incl. its
+ *     momentum): every delta is applied 1:1 at once, nothing is added;
+ *   - mouse wheel (a gesture that starts with a big delta, or line / page
+ *     deltas): each notch moves by its delta (~100 px; a Firefox line is
+ *     100 / 3 px) with a short ease, like the browser's smooth scrolling;
+ *   - keys: arrows by ARROW_STEP, PageUp / PageDown / Space by
+ *     PAGE_FRACTION of the window, with a short ease.
  *
  * One gesture never moves more than one scene. A trackpad flick keeps
  * sending decaying "momentum" wheel events for a second or more, so input is
@@ -43,16 +52,20 @@
  *     closer, its min-height is raised (blank space at its bottom) instead
  *     of letting one gesture move the page by a few dozen px. Only scenes
  *     marked [data-stop-stretch] (content at the top of the box: Studio).
- *   - more: a free zone (start + end stop, smooth scrolling in between),
- *     e.g. the Mujø card.
+ *   - more: a free zone (start + end stop, free scrolling in between).
+ * A scene with [data-stop-free] (a card) skips the first two rules: any
+ * overflow beyond EDGE makes it a free zone. It used to need more than one
+ * content height too, so on a large window (2560×1440, or a zoomed-out
+ * browser) the Mujø card got two stops and one notch jumped to its end.
  * Studio is fitted to its content area on phones (Studio.astro), so on
  * common screens it has a single stop.
  *
- * Free scrolling (wheel, keys, the glide after a swipe) that would stop less
- * than settleDist() from the zone's edge it is heading for goes all the way
- * to the edge, so the next gesture changes the scene instead of crawling the
- * last few pixels. For keys the distance is at least half a key step, so the
- * last key press lands right on the edge instead of moving a few pixels.
+ * Free scrolling that would stop just short of the zone's edge it is heading
+ * for goes all the way to the edge, so the next gesture changes the scene
+ * instead of crawling the last few pixels: a wheel notch or key press within
+ * half of its step (so one notch never moves more than 1.5 notches), a
+ * trackpad gesture (once it has ended) or the glide after a swipe within
+ * settleDist().
  *
  * Focus moving into another scene (Tab, or a script calling .focus()) brings
  * that scene in; focus set by a click or coming back with the window does
@@ -87,8 +100,15 @@ const SNAP_DURATION = 0.95;   // s
 const EDGE = 2;               // px tolerance
 /** Shortest move between a scene's start and end stop, as a part of the content height. */
 const MIN_STEP = 0.4;
-/** Free scrolling that would stop closer than this to the zone edge goes to the edge. */
+/** A trackpad gesture / swipe glide that stops closer than this to the zone edge goes to the edge. */
 const settleDist = (vh: number) => Math.max(48, vh * 0.08);
+/** A wheel gesture whose first delta is at least this (px) is a mouse wheel, smaller = trackpad. */
+const NOTCH_MIN = 50;
+const LINE_PX = 100 / 3;      // px per line of a line-mode wheel delta (Firefox): 3 lines = 100 px
+const ARROW_STEP = 48;        // px per arrow key inside a free zone (browsers: 40 … 57)
+const PAGE_FRACTION = 0.875;  // PageUp / PageDown / Space inside a free zone (as Chrome)
+const WHEEL_EASE_S = 0.28;    // s, ease of one wheel notch
+const KEY_EASE_S = 0.3;       // s, ease of one key step
 const POINTER_FOCUS_MS = 800; // focusin this soon after a pointer press counts as set by a click
 const RETURN_FOCUS_MS = 300;  // focusin this soon after the window came back is focus restoration
 const IDLE_MS = 200;          // scroll idle time before a page left between scenes is aligned
@@ -173,10 +193,12 @@ export function installReels(): Reels | null {
         el.style.minHeight = '';
         delete el.dataset.reelsStretch;
       }
+      // A card ([data-stop-free]) is a free zone whenever it overflows at all.
+      const free = el.hasAttribute('data-stop-free');
       if (over <= EDGE || end - start <= EDGE) { stops.push({ y: start, el, name }); continue; }
-      if (over <= f.p / 2) { stops.push({ y: clampY(top - f.t + over), el, name }); continue; }
+      if (!free && over <= f.p / 2) { stops.push({ y: clampY(top - f.t + over), el, name }); continue; }
       stops.push({ y: start, el, name });
-      if (end - start > f.h + EDGE) zones.push({ a: start, b: end });
+      if (free || end - start > f.h + EDGE) zones.push({ a: start, b: end });
       stops.push({ y: end, el, name: name + '-end', end: true });
     }
     stops.sort((p, q) => p.y - q.y);
@@ -295,17 +317,36 @@ export function installReels(): Reels | null {
     return y;
   }
 
-  /** Smoothed scrolling inside a free zone. Returns true if it consumed the input.
-   *  `keyStep`: discrete key steps settle on the edge within half a step. */
-  function freeScroll(delta: number, smooth = true, keyStep = false): boolean {
-    const base = freeTarget ?? window.scrollY;
+  /** Scrolling inside a free zone. Returns true if it consumed the input.
+   *  `ease` > 0: a discrete step (wheel notch, key) eased over `ease` s, added
+   *  to the step still running and pulled to the edge within half a step.
+   *  `ease` = 0: applied 1:1 at once (trackpad), clamped to the zone. */
+  let directY: number | null = null;               // unrounded position of 1:1 scrolling (sub-pixel deltas add up)
+  function freeScroll(delta: number, ease: number): boolean {
+    const sy = window.scrollY;
+    const base = ease > 0 ? (freeTarget ?? sy) : (directY !== null && Math.abs(directY - sy) < 1.5 ? directY : sy);
     const z = zoneWithRoom(base, Math.sign(delta));
     if (!z) return false;
-    const dist = keyStep ? Math.max(settleDist(vh()), 0.5 * Math.abs(delta)) : settleDist(vh());
-    freeTarget = settle(z, base + delta, Math.sign(delta), dist);
-    if (smooth) scrollTo(freeTarget, 0.55, 'power2.out', () => { freeTarget = null; emit(); });
-    else { tween?.kill(); tween = null; window.scrollTo(0, freeTarget); freeTarget = null; }
+    if (ease > 0) {
+      freeTarget = settle(z, base + delta, Math.sign(delta), 0.5 * Math.abs(delta));
+      scrollTo(freeTarget, ease, 'power2.out', () => { freeTarget = null; emit(); });
+    } else {
+      tween?.kill(); tween = null; freeTarget = null;
+      directY = Math.max(z.a, Math.min(z.b, base + delta));
+      window.scrollTo(0, directY);
+    }
     return true;
+  }
+
+  /** After a trackpad gesture inside a zone has ended: stopped just short of
+   *  the edge it was heading for → glide to the edge (see settleDist()). */
+  function settleAfterGesture(dir: number) {
+    if (snapping || tween || tracking || settling) return;
+    const y = window.scrollY;
+    const z = zones.find((zz) => y >= zz.a - EDGE && y <= zz.b + EDGE);
+    if (!z) return;
+    const target = settle(z, y, dir);
+    if (Math.abs(target - y) > EDGE) scrollTo(target, 0.35, 'power2.out', emit);
   }
 
   /* ------------------------------ wheel ------------------------------ */
@@ -316,11 +357,13 @@ export function installReels(): Reels | null {
   type GestureMode = 'idle' | 'free' | 'blocked';
   let mode: GestureMode = 'idle';
   let lastWheelT = -Infinity, peak = 0, trough = Infinity;
+  let notchy = false;                              // this gesture is a mouse wheel (eased notches), not a trackpad
+  let wheelSettleTimer = 0;
   function onWheel(e: WheelEvent) {
     if (e.ctrlKey) return;                         // pinch-zoom on trackpads
-    let dy = e.deltaY;
-    if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= vh();
-    if (Math.abs(dy) < Math.abs(e.deltaX)) return;  // horizontal gesture, leave it
+    const unit = e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? vh() * PAGE_FRACTION : 1;
+    const dy = e.deltaY * unit;
+    if (Math.abs(dy) < Math.abs(e.deltaX * unit)) return;  // horizontal gesture, leave it
     e.preventDefault();
     const now = e.timeStamp || performance.now();
     const abs = Math.abs(dy);
@@ -328,14 +371,26 @@ export function installReels(): Reels | null {
     // Inertia that has died down (trough) and then clearly rises again is a new flick.
     if (!fresh && peak >= 12 && trough <= 4 && abs >= 30 && abs >= trough * 8) fresh = true;
     lastWheelT = now;
-    if (fresh) { mode = 'idle'; peak = abs; trough = abs; }
+    if (fresh) {
+      mode = 'idle'; peak = abs; trough = abs;
+      notchy = e.deltaMode !== 0 || abs >= NOTCH_MIN;
+    }
     else if (abs > peak) { peak = abs; trough = abs; }
     else trough = Math.min(trough, abs);
 
     if (snapping) { mode = 'blocked'; return; }
-    if (mode === 'blocked' || abs < 1) return;
-    if (freeScroll(dy)) { mode = 'free'; return; }
+    if (mode === 'blocked') return;
+    if (freeScroll(dy, notchy ? WHEEL_EASE_S : 0)) {
+      mode = 'free';
+      if (!notchy) {
+        const dir = Math.sign(dy);
+        clearTimeout(wheelSettleTimer);
+        wheelSettleTimer = window.setTimeout(() => settleAfterGesture(dir), GESTURE_GAP + 20);
+      }
+      return;
+    }
     if (mode === 'free') return;                   // inertia reached the zone edge: wait for a new gesture
+    if (abs < 1) return;                           // sub-pixel jitter never changes the scene
     mode = 'blocked';
     step(dy > 0 ? 1 : -1);
   }
@@ -350,18 +405,18 @@ export function installReels(): Reels | null {
     if ((e.key === ' ' || e.key === 'Spacebar') && t && t.closest('button, [role="button"], summary, input, textarea, select, [contenteditable]')) return;
     let dir: 0 | 1 | -1 = 0, amount = 0;
     switch (e.key) {
-      case 'ArrowDown': dir = 1; amount = 140; break;
-      case 'ArrowUp': dir = -1; amount = 140; break;
-      case 'PageDown': dir = 1; amount = vh() * 0.85; break;
-      case 'PageUp': dir = -1; amount = vh() * 0.85; break;
-      case ' ': case 'Spacebar': dir = e.shiftKey ? -1 : 1; amount = vh() * 0.85; break;
+      case 'ArrowDown': dir = 1; amount = ARROW_STEP; break;
+      case 'ArrowUp': dir = -1; amount = ARROW_STEP; break;
+      case 'PageDown': dir = 1; amount = vh() * PAGE_FRACTION; break;
+      case 'PageUp': dir = -1; amount = vh() * PAGE_FRACTION; break;
+      case ' ': case 'Spacebar': dir = e.shiftKey ? -1 : 1; amount = vh() * PAGE_FRACTION; break;
       case 'Home': e.preventDefault(); goTo(0); return;
       case 'End': e.preventDefault(); goTo(stops.length - 1); return;
       default: return;
     }
     e.preventDefault();
     if (snapping) return;
-    if (freeScroll(dir * amount, true, true)) return;
+    if (freeScroll(dir * amount, KEY_EASE_S)) return;
     if (e.repeat) return;
     step(dir);
   }
