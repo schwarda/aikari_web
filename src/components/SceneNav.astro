@@ -1,18 +1,17 @@
 ---
 // Small HUD navigation on the right edge: one entry per scene.
 // `stop` matches a [data-stop] name (see src/scripts/reels.ts).
-const items = [
-  { label: '01 Hero', stop: 'hero' },
-  { label: '02 Studio', stop: 'studio' },
-  { label: '03 Mujø', stop: 'mujo' },
-  { label: '— card', stop: 'card' },
-  { label: '— time’s up', stop: 'timesup' },
-  { label: '04 Footer', stop: 'footer' },
-];
+import { getDict, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getDict(lang).nav;
+const stops = ['hero', 'studio', 'mujo', 'card', 'timesup', 'footer'] as const;
+const items = stops.map((stop) => ({ stop, ...t[stop] }));
 ---
-<nav class="snav hud" aria-label="Scenes" data-snav hidden>
+<nav class="snav hud" aria-label={t.label} data-snav hidden>
   {items.map((it) => (
-    <button type="button" data-go={it.stop} aria-label={`Go to ${it.label.replace(/^[—\d\s]+/, '')}`}>
+    <button type="button" data-go={it.stop} aria-label={it.aria}>
       <span class="snav__label">{it.label}</span><span class="snav__bar"></span>
     </button>
   ))}

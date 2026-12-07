@@ -1,32 +1,24 @@
 ---
-// Copy: website.pages (README appendix A), verbatim. Split as in the approved design:
-// heading = first sentence, lead = second sentence, then the two paragraphs.
-const desktopLines = [
-  { t: 'Aikari is a studio', indent: 0 },
-  { t: 'built on love for', indent: 14.6, ja: '愛 Ai' },
-  { t: 'the craft and a', indent: 4.2 },
-  { t: 'refusal to settle', indent: 11.8, ja: '怒り Ikari' },
-  { t: 'for', indent: 27.8, strike: true },
-];
-const mobileLines = [
-  { t: 'Aikari is a', indent: 0 },
-  { t: 'studio built', indent: 11.3 },
-  { t: 'on love for', indent: 3.1, ja: '愛' },
-  { t: 'the craft and', indent: 7.7 },
-  { t: 'a refusal to', indent: 0, ja: '怒り' },
-  { t: 'settle for', indent: 14.4 },
-  { t: '', indent: 5.1, strike: true },
-];
+// Copy: src/i18n (English = website.pages, README appendix A, verbatim). Split as in
+// the approved design: heading = first sentence, lead = second sentence, then
+// the two paragraphs. The heading lines (breaks + vw indents) are hand-set per
+// locale and per layout (desktopLines / mobileLines in the dictionary).
+import { getDict, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getDict(lang).studio;
+const { desktopLines, mobileLines } = t;
 ---
 <section class="studio" data-stop="studio" aria-labelledby="studio-title">
-  <div class="hud studio__bar"><span>Studio</span><span>02 / 04</span></div>
+  <div class="hud studio__bar"><span>{t.bar}</span><span>{t.count}</span></div>
 
-  <h2 id="studio-title" class="sr-only">Aikari is a studio built on love for the craft and a refusal to settle for average.</h2>
+  <h2 id="studio-title" class="sr-only">{t.heading}</h2>
 
   <div class="studio__head display only-d" aria-hidden="true">
     {desktopLines.map((l, k) => (
       <span class="studio__line" data-line={k} style={`margin-left:${l.indent}vw`}>
-        {l.t}{l.strike && <>{' '}<span class="strike">average.<span class="strike__bar" /></span></>}
+        {l.t}{l.strike && <>{l.t ? ' ' : ''}<span class="strike">{l.strike}<span class="strike__bar" /></span></>}
         {l.ja && <span class="hud studio__ja" lang="ja">{l.ja}</span>}
       </span>
     ))}
@@ -34,21 +26,20 @@ const mobileLines = [
   <div class="studio__head studio__head--m display only-m" aria-hidden="true">
     {mobileLines.map((l, k) => (
       <span class="studio__line" data-line={k % 5} style={`margin-left:${l.indent}vw`}>
-        {l.t}{l.strike && <span class="strike">average.<span class="strike__bar" /></span>}
+        {l.t}{l.strike && <>{l.t ? ' ' : ''}<span class="strike">{l.strike}<span class="strike__bar" /></span></>}
         {l.ja && <span class="hud studio__ja" lang="ja">{l.ja}</span>}
       </span>
     ))}
   </div>
 
   <div class="studio__body">
-    <p class="studio__lead">Everything we create has a human touch, because we care about quality and put a piece of ourselves into it.</p>
+    <p class="studio__lead">{t.lead}</p>
     <div class="studio__text">
-      <p>We make software, apps and websites that help people, and we love making them. It's our passion. We design and build every detail with care, so you can see and feel the human touch and effort behind it.</p>
-      <p>We also know how much uncertainty the job market is currently causing, as artificial intelligence is changing everything so quickly. We support human effort and help people integrate artificial intelligence into their work, because those who don't learn to work with it properly risk falling behind. People help people.</p>
+      {t.paragraphs.map((p) => <p>{p}</p>)}
       <div class="studio__more">
         <!-- Not a link yet: the philosophy page does not exist. -->
-        <span class="studio__more-label" aria-disabled="true">More about our philosophy &gt;</span>
-        <span class="hud studio__soon">Soon</span>
+        <span class="studio__more-label" aria-disabled="true">{t.more}</span>
+        <span class="hud studio__soon">{t.soon}</span>
       </div>
     </div>
   </div>
@@ -80,6 +71,17 @@ const mobileLines = [
     line-height: 0.84;
     letter-spacing: 0.075em;
     white-space: nowrap;
+  }
+  /* Slovak caps carry accents (É, Í, Á, Š …) that rise to 0.91em: at 0.84 they
+     would touch the line above, so SK sets 1.0 (phones: see the 760 px rule).
+     The taller leading is paid back by a 0.9× height bound (9svh,
+     0.9 × (16svh − 46.08px)), so the five lines take about as much height
+     as the English heading and laptops keep the scene on one screen. */
+  @media (min-width: 761px) {
+    .studio__head:lang(sk) {
+      font-size: clamp(46px, min(5.9vw, 9svh, 14.4svh - 41.47px), 106px);
+      line-height: 1;
+    }
   }
   .studio__line {
     position: relative;
@@ -139,6 +141,8 @@ const mobileLines = [
     .studio__bar { margin-bottom: clamp(24px, 10svh - 32px, 52px); }
     /* Height-bound in portrait only (see the landscape rule below). */
     .studio__head { font-size: min(9.4vw, 41px, 4.9svh); line-height: 0.95; }
+    /* Thin strokes at phone sizes need a little more air between accented caps. */
+    .studio__head:lang(sk) { line-height: 1.02; }
     .studio__ja { font-size: 10px; top: 0.4em; }
     .studio__body { grid-template-columns: minmax(0, 1fr); margin-top: clamp(18px, 6svh - 22px, 28px); }
     .studio__lead { font-size: 19px; }
@@ -163,6 +167,9 @@ const mobileLines = [
   @media (min-width: 761px) and (max-height: 575px) {
     .studio__head {
       font-size: clamp(calc(1.6 * clamp(20px, 1.8vw, 28px)), min(5.9vw, 10svh, 16svh - 46.08px), 106px);
+    }
+    .studio__head:lang(sk) {
+      font-size: clamp(calc(1.6 * clamp(20px, 1.8vw, 28px)), min(5.9vw, 9svh, 14.4svh - 41.47px), 106px);
     }
   }
 </style>

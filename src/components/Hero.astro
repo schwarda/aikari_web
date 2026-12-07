@@ -1,29 +1,26 @@
 ---
-// Copy: website.pages (README appendix A), verbatim.
-const endings = [
-  'build great apps that help',
-  'design to stand out',
-  'create amazing websites',
-  'philosophise about what is right',
-  'are obsessed with improvement',
-  'sweat the details',
-  'are constantly improving',
-  'are humans',
-];
+// Copy: src/i18n (English = website.pages, README appendix A, verbatim).
+import LangSwitch from './LangSwitch.astro';
+import { getDict, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getDict(lang).hero;
+const endings = t.endings;
 const pad = (n: number) => String(n).padStart(2, '0');
 // The reel renders the list three times so the loop can wrap invisibly.
 const copies = [0, 1, 2];
 ---
 <section class="hero" id="top" data-stop="hero" aria-labelledby="hero-title">
   <div class="hud hero__bar hero__bar--top">
-    <span class="hero__brand"><span class="hero__mark" aria-hidden="true"></span>Aikari Studio</span>
-    <span class="only-d" lang="ja">愛 Ai — calm · 怒り Ikari — anger</span>
-    <span>01 / 04</span>
+    <span class="hero__brand"><span class="hero__mark" aria-hidden="true"></span>{t.brand}</span>
+    <span class="only-d" lang="ja">{t.ja}</span>
+    <span class="hero__right">{t.count}<LangSwitch lang={lang} class="hero__lang" /></span>
   </div>
 
   <div class="hero__stage" data-hero-stage>
     <h1 id="hero-title" class="hero__title">
-      <span class="hero__we display" data-hero-we>We</span>
+      <span class="hero__we display" data-hero-we>{t.we}</span>
       <span class="sr-only">{endings.join(', ')}.</span>
     </h1>
     <div class="reel" data-reel aria-hidden="true">
@@ -39,9 +36,9 @@ const copies = [0, 1, 2];
   </div>
 
   <div class="hud hero__bar hero__bar--bottom">
-    <span>Ending <span data-reel-no>01</span> / 08</span>
-    <span class="only-d">One flick = one scene</span>
-    <span>Scroll</span>
+    <span>{t.endingLabel} <span data-reel-no>01</span> / 08</span>
+    <span class="only-d">{t.hint}</span>
+    <span>{t.scroll}</span>
   </div>
 </section>
 
@@ -67,6 +64,10 @@ const copies = [0, 1, 2];
   .hero__bar--top { top: 24px; }
   .hero__bar--bottom { bottom: 24px; }
   .hero__brand { display: flex; align-items: center; gap: 10px; }
+  /* The switcher hangs to the left of "01 / 04" without taking space in the
+     bar, so the other labels keep their places. */
+  .hero__right { position: relative; }
+  .hero__right :global(.hero__lang) { position: absolute; right: 100%; top: 50%; margin-right: 28px; transform: translateY(-50%); }
   .hero__mark {
     display: block;
     width: 12px;

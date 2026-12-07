@@ -4,6 +4,12 @@
 // zebra (public/vendor/zebra) walking on the top band.
 // Privacy Policy, Support, Terms of Use and Mujø (App Store) are real links;
 // the other entries are shown but not clickable until their pages exist.
+import LangSwitch from './LangSwitch.astro';
+import { getDict, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getDict(lang).footer;
 const year = 2026;
 const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
 ---
@@ -11,33 +17,33 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   <div class="foot__grid">
     <div class="foot__brand">
       <div class="display foot__logo">Aikari<br>studio</div>
-      <div class="hud foot__ja" lang="ja">愛 calm + 怒り anger</div>
+      <div class="hud foot__ja" lang="ja">{t.ja}</div>
     </div>
-    <nav aria-label="Studio">
-      <div class="hud foot__h">Studio</div>
+    <nav aria-label={t.cols.studio}>
+      <div class="hud foot__h">{t.cols.studio}</div>
       <ul>
-        <li><span class="foot__off">Home</span></li>
-        <li><span class="foot__off">Philosophy · soon</span></li>
+        <li><span class="foot__off">{t.home}</span></li>
+        <li><span class="foot__off">{t.philosophy}</span></li>
       </ul>
     </nav>
-    <nav aria-label="Apps">
-      <div class="hud foot__h">Apps</div>
+    <nav aria-label={t.cols.apps}>
+      <div class="hud foot__h">{t.cols.apps}</div>
       <ul><li><a href={APP_STORE} target="_blank" rel="noopener">Mujø</a></li></ul>
     </nav>
-    <nav aria-label="Help">
-      <div class="hud foot__h">Help</div>
-      <ul><li><a href="/support/">Support</a></li></ul>
+    <nav aria-label={t.cols.help}>
+      <div class="hud foot__h">{t.cols.help}</div>
+      <ul><li><a href="/support/">{t.support}</a></li></ul>
     </nav>
-    <nav aria-label="Legal">
-      <div class="hud foot__h">Legal</div>
+    <nav aria-label={t.cols.legal}>
+      <div class="hud foot__h">{t.cols.legal}</div>
       <ul>
-        <li><a href="/privacy/">Privacy Policy</a></li>
-        <li><a href="/terms/">Terms of Use</a></li>
+        <li><a href="/privacy/">{t.privacy}</a></li>
+        <li><a href="/terms/">{t.terms}</a></li>
       </ul>
     </nav>
   </div>
 
-  <div class="hud foot__copy">© {year} Aikari Studio</div>
+  <div class="hud foot__copy">© {year} Aikari Studio<LangSwitch lang={lang} class="foot__lang" /></div>
 
   <img class="foot__bottle" data-bottle src="/img/bottle-1100.webp" alt="" width="339" height="1100" loading="lazy">
 
@@ -93,6 +99,8 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     opacity: 0.65;
   }
 
+  .foot__copy :global(.foot__lang) { margin-left: 28px; }
+
   .foot__bottle {
     position: absolute;
     z-index: 1;
@@ -138,7 +146,9 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
       --bottle-h: min(400px, 48svh);
     }
     .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; padding-top: 48px; }
-    .foot__bottle { left: 60%; }
+    .foot__copy :global(.foot__lang) { margin-left: 28px; }
+
+  .foot__bottle { left: 60%; }
     .foot__zebra { right: calc(40% + 10px); }
   }
 </style>

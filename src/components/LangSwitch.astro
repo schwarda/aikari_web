@@ -1,0 +1,52 @@
+---
+// EN / SK switcher in the HUD style. Each entry links to the same page in
+// that language; the current one is full strength, the other dimmed.
+// No automatic redirect by browser language anywhere on the site.
+import { LANGS, LANG_NAMES, getDict, localizedPath, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Unprefixed path of the current page, e.g. "/". */
+  path?: string;
+  class?: string;
+}
+const { lang, path = '/', class: cls = '' } = Astro.props;
+const t = getDict(lang);
+---
+<nav class:list={['lang', 'hud', cls]} aria-label={t.lang.label}>
+  {LANGS.map((l, i) => (
+    <>
+      {i > 0 && <span class="lang__sep" aria-hidden="true">/</span>}
+      <a
+        class="lang__a"
+        href={localizedPath(l, path)}
+        hreflang={l}
+        lang={l}
+        aria-label={LANG_NAMES[l]}
+        aria-current={l === lang ? 'page' : undefined}
+      >{l.toUpperCase()}</a>
+    </>
+  ))}
+</nav>
+
+<style>
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .lang__sep { opacity: 0.4; }
+  .lang .lang__a {
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.55;
+    /* Bigger hit area without moving anything. */
+    padding: 8px 4px;
+    margin: -8px -4px;
+    transition: opacity 0.25s;
+  }
+  .lang .lang__a[aria-current='page'] { opacity: 1; }
+  .lang .lang__a:hover { opacity: 1; }
+  .lang .lang__a:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: -2px; }
+</style>

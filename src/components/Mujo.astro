@@ -1,53 +1,14 @@
 ---
-// Highlights → Mujø. Copy: website.pages (README appendix A), verbatim.
+// Highlights → Mujø. Copy: src/i18n (English = website.pages, README appendix A, verbatim).
 // Mechanics (grail-app style): the background is pinned, a full-width card rises
 // over it, its content scrolls while the background stays, then the card leaves
 // upwards and reveals the background in its changed "time's up" state.
-const features: { title: string; body: string[]; media?: boolean }[] = [
-  {
-    title: 'A countdown with a clear finish line',
-    body: ['Most screen time apps count up. Mujø counts down. Each day starts with the time you\'ve set for the apps you choose, and you watch it shrink. Endless feeds are built with no natural place to stop. A countdown gives you one. When it hits zero, you know exactly where the line is. Counting up has no end: there\'s always room for "just five more minutes”. A countdown gives you a clear finish line, and a clear finish line is much easier to respect.'],
-  },
-  {
-    title: 'You choose which apps and websites count',
-    body: ['Your phone is also your work tool, your map and your bank, and that time shouldn\'t count against you. With Mujø, you pick exactly which apps and websites are tracked: social media, games, video, whatever you want to cut back on. Everything else stays out of the count, so your limit covers only the screen time you actually want to reduce.'],
-  },
-  {
-    title: 'An app limit that doesn\'t lock you out',
-    body: [
-      'You\'re halfway through a long message to a friend when the app locks. By the time you get back in, the message is gone, not even saved as a draft. We\'ve been there, and we never want Mujø to do that to you.',
-      'Lockouts have another catch. Many screen time apps offer a "15 more minutes" button when you hit your limit, and once you tap it, nothing reminds you again. Researchers at the University of Michigan point out that this is exactly when people lose track of the limit and stay on their phones longer than they meant to.',
-      'Mujø doesn\'t lock anything. When your time is up, you get a notification, finish what you were doing, and put the phone down. Forgot to send something? Just open the app. No unlock screens, no passcodes, no being asked to explain yourself. You\'re an adult, and your phone has no business asking why you want to open an app.',
-    ],
-  },
-  {
-    title: 'Custom screen time reminders, as many as you want',
-    body: [
-      'You\'re deep in research when your app blocker announces you have 5 minutes left. That\'s not enough to finish and too late to plan around, so you end up fighting your own phone just to keep working.',
-      'In Mujø, you set your own reminders, as many as you like: at 10% of your limit, 25%, a third, halfway. Whatever helps you plan. You\'ll always hear about it in time to wrap up on your own terms.',
-    ],
-  },
-  {
-    title: 'Screen time widgets: see your time without unlocking',
-    body: ['Many screen time apps make you open them just to check how much time is left. Mujø shows it where you already look: Lock Screen widgets, Home Screen widgets, and a badge on the app icon with the minutes remaining. You can see how much time you have left, and how much you\'ve already used, without even unlocking your phone.'],
-    media: true,
-  },
-  {
-    title: 'No account. No subscription. Pay once.',
-    body: [
-      'You know the drill. You download an app, create an account, sit through onboarding, and then hit a paywall. From there you either pay every month or put up with a stripped-down free version.',
-      'Mujø skips all of it: no sign-up, no profile, no monthly fee. A subscription just to manage your screen time? No thanks. You pay once, less than a cup of coffee, and unlike coffee, you won\'t have to buy it again tomorrow.',
-    ],
-  },
-  {
-    title: 'Private by design: your data never leaves your phone',
-    body: ['Your screen time data says a lot about you. That\'s why we built Mujø to run entirely on your device and send nothing to any server, ours or anyone else\'s. We had ideas for more features, but none of them were worth trading away your privacy.'],
-  },
-  {
-    title: 'Screen Time across all your Apple devices, still no account',
-    body: ['Mujø can track screen time across all your Apple devices through your Apple ID, with no extra profile and no third-party servers. Just turn on Share Across Devices in Screen Time settings on each device you want included.'],
-  },
-];
+import { getDict, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getDict(lang).mujo;
+const features = t.features;
 const pad = (n: number) => String(n).padStart(2, '0');
 const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
 const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
@@ -73,16 +34,16 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 
     <div class="mujo__petals" data-petals="bg" aria-hidden="true"></div>
 
-    <div class="hud mujo__bar"><span>Highlights</span><span>03 / 04</span></div>
+    <div class="hud mujo__bar"><span>{t.bar}</span><span>{t.count}</span></div>
 
     <div class="mujo__headline display" data-dim="soft">
       <p class="mujo__hl mujo__hl--run">
-        <span>Most screen time apps count up.</span>
-        <span class="mujo__hl-2">Mujø counts down.</span>
+        <span>{t.headlineRun[0]}</span>
+        <span class="mujo__hl-2">{t.headlineRun[1]}</span>
       </p>
       <p class="mujo__hl mujo__hl--done" aria-hidden="true">
-        <span>When it hits zero, you know</span>
-        <span class="mujo__hl-2">exactly where the line is.</span>
+        <span>{t.headlineDone[0]}</span>
+        <span class="mujo__hl-2">{t.headlineDone[1]}</span>
       </p>
     </div>
 
@@ -100,13 +61,13 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
         <div class="phone__noti">
           <img src="/img/mujo-icon.webp" alt="" width="30" height="30">
           <div class="phone__noti-text">
-            <div class="phone__noti-head"><span>Mujø</span><span class="phone__noti-now">now</span></div>
-            <div class="phone__noti-title">Nothing remains.</div>
-            <div>You've reached the time you chose for today.</div>
+            <div class="phone__noti-head"><span>{t.phone.notiApp}</span><span class="phone__noti-now">{t.phone.notiNow}</span></div>
+            <div class="phone__noti-title">{t.phone.notiTitle}</div>
+            <div>{t.phone.notiBody}</div>
           </div>
         </div>
         <div class="phone__time">
-          <div class="phone__rem">REMAINING</div>
+          <div class="phone__rem">{t.phone.remaining}</div>
           <div class="phone__digits" data-phone-time>1:24</div>
         </div>
       </div>
@@ -114,16 +75,16 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 
     <div class="mujo__app" data-dim="soft">
       <div class="mujo__app-id">
-        <img src="/img/mujo-icon.webp" alt="Mujø app icon" width="52" height="52">
-        <div><div class="mujo__app-name">Mujø</div><div class="hud mujo__app-sub">Highlights · iPhone</div></div>
+        <img src="/img/mujo-icon.webp" alt={t.appIconAlt} width="52" height="52">
+        <div><div class="mujo__app-name">Mujø</div><div class="hud mujo__app-sub">{t.appSub}</div></div>
       </div>
-      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" aria-label="Download on the App Store" data-store>
+      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" aria-label={t.store.label} data-store>
         <svg class="mujo__store-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-        <span class="mujo__store-text" aria-hidden="true"><span class="mujo__store-lead">Download on the</span><span class="mujo__store-name">App Store</span></span>
+        <span class="mujo__store-text" aria-hidden="true"><span class="mujo__store-lead">{t.store.lead}</span><span class="mujo__store-name">App Store</span></span>
       </a>
     </div>
     <!-- PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1) -->
-    <div class="hud mujo__status" data-status aria-hidden="true">Counting down · scroll to read</div>
+    <div class="hud mujo__status" data-status data-st-run={t.status.run} data-st-read={t.status.read} data-st-done={t.status.done} aria-hidden="true">{t.status.run}</div>
   </div>
 
   <div class="mujo__spacer" data-stop="mujo"></div>
@@ -132,7 +93,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   <article class="card" data-stop="card" data-card>
     <div class="card__inner">
       <div class="hud card__bar">
-        <span>Highlights — Mujø</span>
+        <span>{t.cardBar}</span>
       </div>
       <div class="card__head">
         <img src="/img/mujo-icon.webp" alt="" width="72" height="72">
@@ -146,8 +107,8 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
             {f.body.map((p) => <p>{p}</p>)}
             {f.media && (
               <div class="row__media">
-                <img class="row__widget" src="/img/mujo-widget.webp" alt="Mujø Home Screen widget showing 1:30 remaining" width="720" height="771" loading="lazy">
-                <img class="row__badge" src="/img/mujo-badge.webp" alt="Mujø app icon with a badge showing 90 minutes" width="480" height="480" loading="lazy">
+                <img class="row__widget" src="/img/mujo-widget.webp" alt={t.widgetAlt} width="720" height="771" loading="lazy">
+                <img class="row__badge" src="/img/mujo-badge.webp" alt={t.badgeAlt} width="480" height="480" loading="lazy">
               </div>
             )}
           </div>
@@ -452,6 +413,8 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   const soft = Array.from(sec.querySelectorAll<HTMLElement>('[data-dim="soft"]'));
   const phone = sec.querySelector<HTMLElement>('[data-phone]')!;
   const status = sec.querySelector<HTMLElement>('[data-status]')!;
+  // Localized labels come from the markup (src/i18n, mujo.status).
+  const statusText = { run: status.dataset.stRun!, read: status.dataset.stRead!, done: status.dataset.stDone! };
   const store = sec.querySelector<HTMLAnchorElement>('[data-store]')!;
   // digits[k] = the cells (desktop row + phone rows) showing digit k of HHMMSS.
   const digits: HTMLElement[][] = [[], [], [], [], [], []];
@@ -531,8 +494,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
       store.inert = covered;
       if (covered) store.setAttribute('tabindex', '-1'); else store.removeAttribute('tabindex');
     }
-    const st = isDone ? 'Time’s up · nothing locked · put the phone down'
-      : cover > 0.2 ? 'Reading — time keeps shrinking' : 'Counting down · scroll to read';
+    const st = isDone ? statusText.done : cover > 0.2 ? statusText.read : statusText.run;
     if (st !== lastStatus) { lastStatus = st; status.textContent = st; }
   }
 
