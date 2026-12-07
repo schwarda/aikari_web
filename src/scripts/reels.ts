@@ -19,10 +19,19 @@
  * Touch works the same way: one swipe = at most one scene, and a swipe only
  * leaves a free zone if it started at the zone's edge.
  *
- * A scene that is taller than the viewport only by a little (less than
- * minFree(), max(120 px, 15 % of the viewport)) is not a free zone: a gesture there would move the page just a
- * few pixels and the next scene would need another one, so it snaps straight
- * to the neighbouring scene instead.
+ * Whether a scene overflows is decided by its content, not its box: only
+ * when the bottom of its last visible element (text, image, band …) lies
+ * below the screen does it get an end stop. If just the bottom padding is
+ * cut off, the next gesture goes straight to the neighbouring scene. A scene
+ * whose overflow is smaller than minFree() (max(120 px, 15 % of the
+ * viewport)) gets an end stop but no free zone: one gesture snaps to its end,
+ * the next one to the neighbouring scene — never a gesture that moves the
+ * page by a few pixels only.
+ *
+ * Free scrolling (wheel, keys, the glide after a swipe) that would stop less
+ * than settleDist() from the zone's edge it is heading for goes all the way
+ * to the edge, so the next gesture changes the scene instead of crawling the
+ * last few pixels.
  *
  * Keyboard focus (Tab) moving into another scene brings that scene in. On
  * resize / rotation, or when the page height changes (late images, fonts),
@@ -51,8 +60,29 @@ export interface Reels {
 const GESTURE_GAP = 200;      // ms of silence that ends a wheel gesture
 const SNAP_DURATION = 0.95;   // s
 const EDGE = 2;               // px tolerance
-/** Smallest overflow that makes a scene a free zone. */
+/** Smallest overflow that makes a scene a free zone (smaller ones only get an end stop). */
 const minFree = (vh: number) => Math.max(120, vh * 0.15);
+/** Free scrolling that would stop closer than this to the zone edge goes to the edge. */
+const settleDist = (vh: number) => Math.max(48, vh * 0.08);
+const TAB_FOCUS_MS = 300;     // focusin this soon after Tab counts as keyboard navigation
+
+/** Document-relative bottom of the scene's last visible content: elements
+ *  without child elements (or with text of their own) that have a box.
+ *  Padding of containers does not count; display:none / sr-only do not either. */
+function contentBottom(el: HTMLElement): number {
+  let max = -Infinity;
+  for (const c of el.querySelectorAll('*')) {
+    if (c.childElementCount) {
+      let text = false;
+      for (const n of c.childNodes) if (n.nodeType === 3 && n.textContent!.trim()) { text = true; break; }
+      if (!text) continue;
+    }
+    const r = c.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    if (r.bottom > max) max = r.bottom;
+  }
+  return max + window.scrollY;
+}
 
 export function installReels(): Reels | null {
   if (reducedMotion()) return null;
@@ -78,11 +108,13 @@ export function installReels(): Reels | null {
       const top = Math.round(docTop(el));
       const name = el.dataset.stop || '';
       stops.push({ y: Math.min(top, maxY()), el, name });
-      const bottom = Math.min(top + el.offsetHeight - vh(), maxY());
-      if (bottom - top >= minFree(vh())) {
-        zones.push({ a: top, b: bottom });
-        stops.push({ y: bottom, el, name: name + '-end', end: true });
-      }
+      const h = el.offsetHeight;
+      const bottom = Math.min(top + h - vh(), maxY());
+      if (bottom - top <= EDGE) continue;
+      // Only padding below the screen: nothing to show, no end stop.
+      if (Math.min(contentBottom(el), top + h) - (top + vh()) <= EDGE) continue;
+      if (bottom - top >= minFree(vh())) zones.push({ a: top, b: bottom });
+      stops.push({ y: bottom, el, name: name + '-end', end: true });
     }
     stops.sort((p, q) => p.y - q.y);
   }
@@ -191,12 +223,20 @@ export function installReels(): Reels | null {
     if (target >= 0) goTo(target);
   }
 
+  /** Position y moving in `dir` inside zone z, pulled to the edge it heads for when close to it. */
+  function settle(z: Zone, y: number, dir: number): number {
+    y = Math.max(z.a, Math.min(z.b, y));
+    if (dir > 0 && z.b - y < settleDist(vh())) return z.b;
+    if (dir < 0 && y - z.a < settleDist(vh())) return z.a;
+    return y;
+  }
+
   /** Smoothed scrolling inside a free zone. Returns true if it consumed the input. */
   function freeScroll(delta: number, smooth = true): boolean {
     const base = freeTarget ?? window.scrollY;
     const z = zoneWithRoom(base, Math.sign(delta));
     if (!z) return false;
-    freeTarget = Math.max(z.a, Math.min(z.b, base + delta));
+    freeTarget = settle(z, base + delta, Math.sign(delta));
     if (smooth) scrollTo(freeTarget, 0.55, 'power2.out', () => { freeTarget = null; emit(); });
     else { tween?.kill(); tween = null; window.scrollTo(0, freeTarget); freeTarget = null; }
     return true;
@@ -239,8 +279,9 @@ export function installReels(): Reels | null {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    // Space and Enter keep their native meaning on buttons and links.
-    if ((e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') && t && t.closest('button, a, [role="button"], [contenteditable]')) return;
+    // Space keeps its native meaning (press) on controls. On links it has
+    // none besides scrolling the page, so there it moves one scene like elsewhere.
+    if ((e.key === ' ' || e.key === 'Spacebar') && t && t.closest('button, [role="button"], summary, input, textarea, select, [contenteditable]')) return;
     let dir: 0 | 1 | -1 = 0, amount = 0;
     switch (e.key) {
       case 'ArrowDown': dir = 1; amount = 140; break;
@@ -305,15 +346,19 @@ export function installReels(): Reels | null {
     const s0 = samples[0], s1 = samples[samples.length - 1];
     const v = s1 && s0 && s1.t > s0.t ? (s0.y - s1.y) / (s1.t - s0.t) : 0; // px/ms, > 0 = down
     if (freeMode) {
-      if (overflow > 56 && edgeBottom) { step(1); return; }
-      if (overflow < -56 && edgeTop) { step(-1); return; }
-      if (Math.abs(v) > 0.05) {
-        const y = window.scrollY;
-        const z = zones.find((zz) => y >= zz.a - EDGE && y <= zz.b + EDGE);
-        if (z) {
-          const target = Math.max(z.a, Math.min(z.b, y + v * 420));
-          scrollTo(target, 0.9, 'power3.out', emit);
-        }
+      // A swipe that started at the zone's edge and pushes past it leaves the zone
+      // (same thresholds as a swipe between scenes).
+      const pushed = (o: number) => o > 36 || (o > 6 && Math.abs(v) > 0.35);
+      if (edgeBottom && pushed(overflow)) { step(1); return; }
+      if (edgeTop && pushed(-overflow)) { step(-1); return; }
+      const y = window.scrollY;
+      const z = zones.find((zz) => y >= zz.a - EDGE && y <= zz.b + EDGE);
+      if (z) {
+        const fling = Math.abs(v) > 0.05;
+        const dir = fling ? Math.sign(v) : Math.sign(total);
+        // Glide on, and finish at the edge when the glide would stop just short of it.
+        const target = settle(z, fling ? y + v * 420 : y, dir);
+        if (Math.abs(target - y) > 0.5) scrollTo(target, fling ? 0.9 : 0.45, 'power3.out', emit);
       }
       return;
     }
@@ -323,8 +368,13 @@ export function installReels(): Reels | null {
   /* ------------------------------ focus ------------------------------ */
   // Tab into another scene brings that scene in. Elements outside every
   // [data-stop] (the pinned Mujø background) name their scenes in
-  // [data-stop-scope]; the nearest of them is used.
+  // [data-stop-scope]; the nearest of them is used. Only focus moved by
+  // Tab / Shift+Tab counts: focus coming back with the window (switching
+  // apps or tabs) or set by a click must not move the page.
+  let lastTabT = -Infinity;
+  function onKeyCapture(e: KeyboardEvent) { if (e.key === 'Tab') lastTabT = performance.now(); }
   function onFocusIn(e: FocusEvent) {
+    if (performance.now() - lastTabT > TAB_FOCUS_MS) return;
     const t = e.target as HTMLElement | null;
     if (!t || t === document.body || !(t instanceof HTMLElement)) return;
     measure();
@@ -344,6 +394,12 @@ export function installReels(): Reels | null {
       const s = stops[i];
       const z = zones.find((zz) => zz.a === s.y);
       if (Math.abs(target - s.y) <= EDGE) return;
+      // At the end stop of a slightly overflowing scene (no free zone): stay if the element is visible.
+      const end = stops.find((ss) => ss.end && ss.el === s.el);
+      if (end && !z && Math.abs(target - end.y) <= EDGE) {
+        const r = t.getBoundingClientRect();
+        if (snapping || (r.top >= 0 && r.bottom <= vh())) return;
+      }
       if (z && target >= z.a - EDGE && target <= z.b + EDGE) {
         if (snapping) return;
         // Inside the zone: just make sure the element is on screen.
@@ -395,6 +451,7 @@ export function installReels(): Reels | null {
   ro?.observe(document.body);
 
   window.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('keydown', onKeyCapture, true);
   window.addEventListener('keydown', onKey);
   window.addEventListener('touchstart', onTouchStart, { passive: true });
   window.addEventListener('touchmove', onTouchMove, { passive: false });
