@@ -1,7 +1,7 @@
 ---
 // Copy: src/i18n (English = website.pages, README appendix A, verbatim).
 import LangSwitch from './LangSwitch.astro';
-import { getDict, type Lang } from '../i18n';
+import { getDict, jaParts, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,8 +14,8 @@ const copies = [0, 1, 2];
 <section class="hero" id="top" data-stop="hero" aria-labelledby="hero-title">
   <div class="hud hero__bar hero__bar--top">
     <span class="hero__brand"><span class="hero__mark" aria-hidden="true"></span>{t.brand}</span>
-    <span class="only-d" lang="ja">{t.ja}</span>
-    <span class="hero__right">{t.count}<LangSwitch lang={lang} class="hero__lang" /></span>
+    <span class="only-d">{jaParts(t.ja).map((p) => p.ja ? <span lang="ja">{p.text}</span> : p.text)}</span>
+    <div class="hero__right">{t.count}<LangSwitch lang={lang} class="hero__lang" /></div>
   </div>
 
   <div class="hero__stage" data-hero-stage>

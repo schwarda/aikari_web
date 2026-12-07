@@ -286,7 +286,7 @@ Presné znenie je v prílohe A. Štruktúra:
   - Štruktúru postaviť správne hneď, nie prerábať neskôr.
 - **Moduly** zebra a lupene sú bez závislostí a vkladajú sa ako statické súbory.
 - Stránky privacy, support a terms sa pri prechode len prenesú (kap. 1).
-- **Lokálne:** `npm install`, potom `npm run dev` (vývoj) alebo `npm run build && npm run preview` (statický výstup v `dist/`). Nasadenie: `.github/workflows/deploy.yml` pri pushi do `main`.
+- **Lokálne:** `npm install`, potom `npm run dev` (vývoj) alebo `npm run build && npm run preview` (statický výstup v `dist/`). `npm run build` = `astro check && astro build`: typová chyba zastaví build. Nasadenie: `.github/workflows/deploy.yml` pri pushi do `main`.
 
 ---
 
@@ -328,10 +328,14 @@ Presné znenie je v prílohe A. Štruktúra:
 
 - **Routing:** vstavané Astro i18n v `astro.config.mjs` (`locales: ['en', 'sk']`, `defaultLocale: 'en'`, `prefixDefaultLocale: false`). Angličtina je na `/`, slovenčina na `/sk/`. `/privacy/`, `/support/`, `/terms/` sú statické súbory v `public/` a ich URL sa nemenia (odkazy z App Store).
 - **Kde sú texty:** všetky viditeľné texty hlavnej stránky (aj aria-labely, sr-only texty, alt texty, HUD štítky, stavové texty Mujø a meta title/description) sú v `src/i18n/en.ts` a `src/i18n/sk.ts`. Komponenty texty nemajú, dostávajú prop `lang` a berú si slovník cez `getDict(lang)` zo `src/i18n/index.ts`.
-- **Typová kontrola:** `sk.ts` je typovaný ako `Dict` (= tvar `en.ts`). Chýbajúci alebo nadbytočný kľúč neprejde cez `tsc` / `astro check`. Hero má presne 8 koncoviek (typ `Eight`).
+- **Typová kontrola:** `sk.ts` je typovaný ako `Dict` (= tvar `en.ts`). Chýbajúci alebo nadbytočný kľúč neprejde cez `astro check`, ktorý beží v `npm run build` (devDependencies `@astrojs/check` + `typescript`). Hero má presne 8 koncoviek (typ `Eight`), dvojriadkové titulky Mujø (`headlineRun`, `headlineDone`) sú dvojice (typ `Pair`).
 - **Stránka:** obsah je v `src/components/Home.astro` (sekcie + skript reels). `src/pages/index.astro` a `src/pages/sk/index.astro` ho len vykreslia s `lang="en"` / `lang="sk"`.
 - **Hlavička (`Base.astro`):** `<html lang>`, `og:locale` (`en_US` / `sk_SK`) + `og:locale:alternate`, canonical pre každý jazyk a `<link rel="alternate" hreflang="en|sk|x-default">` na oboch verziách (zapne ich prop `path`).
-- **Prepínač EN / SK** (`src/components/LangSwitch.astro`): v hornej HUD lište hera, zavesený naľavo od „01 / 04“ (nezaberá miesto, ostatné štítky sa neposunú), a vo footeri vedľa „© 2026 Aikari Studio“. Odkazuje na tú istú stránku v druhom jazyku. Farby len dedí (`currentColor`). Žiadne automatické presmerovanie podľa jazyka prehliadača.
+- **Prepínač EN / SK** (`src/components/LangSwitch.astro`): v hornej HUD lište hera, zavesený naľavo od „01 / 04“ (nezaberá miesto, ostatné štítky sa neposunú), a vo footeri vedľa „© 2026 Aikari Studio“ (na mobile ≤ 760 px na vlastnom riadku pod ním, aby nezasahoval do fľaše). Odkazuje na tú istú stránku v druhom jazyku. Farby len dedí (`currentColor`), obe skratky sú v plnej sile (na oranžovom hero kontrast ≈ 5,8 : 1); aktuálny jazyk je podčiarknutý, druhý pri hoveri bodkovane. Dotyková plocha každej skratky je ≥ 24 × 24 px (27 × 31 px). Prístupný názov obsahuje viditeľný text: „EN – English“, „SK – Slovenčina“.
+- **Angličtina je vždy predvolená.** Do SK sa prechádza len ručne prepínačom: žiadne automatické presmerovanie ani detekcia jazyka prehliadača. `hreflang` ostáva (informuje len vyhľadávače).
+- **Japonské značky:** `lang="ja"` majú len samotné znaky 愛 / 怒り (helper `jaParts()` v `src/i18n/index.ts`), nie celé štítky („愛 Ai — calm …“), v hero, Studio aj footeri, v EN aj SK.
+- **Navigácia scén:** prístupný názov tlačidla obsahuje viditeľný štítok slovo za slovom (WCAG 2.5.3): EN „Go to Hero“ …, SK „Prejsť na scénu Úvod“, „Prejsť na scénu karta“, „Prejsť na scénu čas vypršal“ … (štítok v 1. páde, takže sedí aj „Pätička“, nie „pätičku“).
+- **Slovenská typografia (automaticky):** `getDict('sk')` prejde všetky reťazce slovníka (rekurzívne, raz pri builde) funkciou `slovakTypography()` v `src/i18n/index.ts`. Za jednopísmenové slová (a, i, k, o, s, u, v, z, aj veľké) a medzi číslo a jednotku / slovo („10 %“, „15 minút“, „90 minút“) vloží nezlomiteľnú medzeru U+00A0, takže jednopísmenové slovo nikdy nezostane na konci riadku. V `sk.ts` sa preto píšu obyčajné medzery. Funkcia je idempotentná a písmeno na úplnom konci reťazca (ručne zalomené riadky nadpisu) nemení. Angličtina sa nespracúva.
 - **Telefón v sekcii Mujø** ukazuje skutočné UI appky. Appka je len anglická, preto „REMAINING“, „now“ a text notifikácie ostávajú po anglicky aj v SK verzii.
 
 ### Pridanie ďalšieho jazyka
@@ -345,12 +349,15 @@ Presné znenie je v prílohe A. Štruktúra:
 ### Ladenie nadpisu Studio v slovenčine
 
 - Riadky a odsadenia (vw) sú v slovníku zvlášť pre desktop (`desktopLines`) a mobil (`mobileLines`). Každý riadok: `t` text, `indent` odsadenie vo vw, voliteľne `ja` (japonská značka za riadkom) a `strike` (preškrtnuté slovo na konci riadku).
-- **Text:** „Aikari je štúdio postavené na láske k remeslu a odpore k priemernosti.“ Preškrtnuté je „priemernosti.“ (slovo z identity značky: Ikari = nespokojnosť s priemernosťou). 愛 Ai je pri riadku „láske k remeslu“, 怒り Ikari pri „a odpore“.
+- **Text (2026-12-07):** „Aikari je štúdio postavené na láske k remeslu a odmietaní ~~priemernosti.~~“ Preškrtnuté je „priemernosti.“ (slovo z identity značky: Ikari = nespokojnosť s priemernosťou). 愛 Ai je pri riadku so slovom „láske“, 怒り Ikari pri „a odmietaní“. Rovnako znie aj `meta.description`.
+- **Žiadny riadok nekončí jednopísmenovým slovom** (k, a, v, s, z, o, u, i): zlomy sú tak, že „k remeslu“ a „a odmietaní“ riadok začínajú.
 - **Bez čiarky schválne:** pri tesnom riadkovaní by čiarka na konci riadku pri niektorých pomeroch okna narazila do dĺžňov riadku pod ňou (napr. „ŠTÚDIO,“ nad „KTORÉ“).
-- **Desktop (5 riadkov):** odsadenia 0 / 17 / 4 / 12 / 22 vw. Najdlhší riadok má 9,8 em (EN 10,75 em), pravý okraj textu nepresahuje anglický (pri 1440 px ≈ 1160 px), aby ostalo miesto pre japonské značky a navigáciu scén.
-- **Mobil (7 riadkov ako EN):** odsadenia 0 / 11 / 3 / 14 / 2 / 16 / 6 vw. Overené na 360 px (najširší riadok končí ≥ 8 px pred okrajom aj so značkou 怒り).
+- **Desktop (5 riadkov ako EN):** „Aikari je štúdio“ 0 / „postavené na“ 22 / „láske k remeslu“ + 愛 4 / „a odmietaní“ + 怒り 23 / „~~priemernosti.~~“ 30 vw. Krátke párne riadky sú odsadené viac ako v EN (14,6 / 11,8 vw), aby ich pravé okraje striedavo siahali ďaleko vpravo ako v angličtine. Pravý okraj textu nepresahuje anglický (pri 1440 × 900: SK 1157 px, EN 1167 px; značka 怒り končí na 1046 px, navigácia scén začína na 1305 px).
+- **Mobil (7 riadkov ako EN):** „Aikari je“ 0 / „štúdio“ 14 / „postavené“ 3 / „na láske“ + 愛 17 / „k remeslu“ 4 / „a odmietaní“ + 怒り 12 / „~~priemernosti.~~“ 6 vw. Overené na 320, 360 a 390 px: najširší prvok (značka 怒り) končí pri 320 px na 293 px (okraj obsahu 304 px).
+- **Zastávky scrollu** sú v SK rovnaké ako v EN na všetkých testovaných veľkostiach (1440×900, 1280×720, 1024×768, 390×844, 360×740: jedna zastávka Studio; 320×640 a 844×390: Studio + koniec Studio, ako v EN).
 - **Riadkovanie:** slovenské verzálky s diakritikou (É, Í, Á, Š …) siahajú do 0,91 em, pri anglickom 0,84 by sa dotýkali riadku nad sebou. SK má preto `line-height: 1` (desktop) a `1.02` (mobil, pravidlá `:lang(sk)` v `Studio.astro`). Vyšší riadok vyvažuje SK výškový limit písma 0,9× (`9svh`, `14.4svh − 41.47px` namiesto `10svh`, `16svh − 46.08px`), takže blok nadpisu je vysoký zhruba ako anglický a scéna sa na bežných notebookoch (1280×720 … 1536×864) zmestí na jednu obrazovku. Anglické pravidlá sa nezmenili.
-- **Hero:** najdlhšia SK koncovka („filozofujeme o tom, čo je správne“, 14,9 em) je rovnako dlhá ako anglická (14,7 em). Na mobile sa frázy môžu zalomiť na 2 riadky (výška riadka valca 60 px to unesie, rovnako ako v EN na 360 px).
+- **Hero:** koncovka 1 je „robíme parádne apky, čo pomáhajú“ (prídavné meno predáva nadšenie ako „great“ v EN). V plnom reze je najširšia zo SK koncoviek, no od navigácie scén ostáva rovnako ďaleko ako najdlhšia anglická (1280×720: SK 30 px, EN 28 px; 1440×900: SK 43 px, EN 40 px). Na mobile sa frázy môžu zalomiť na 2 riadky (pri 360 px koncovky 1 a 4, pri 320 px 1, 2, 4 a 5; výška riadka valca 60 px to unesie, rovnako ako v EN).
+- **Kontrola koncov riadkov:** detektor v prehliadači (každé slovo cez `Range.getClientRects()`, koniec riadku = ďalšie slovo v tom istom bloku je nižšie alebo blok končí) nenašiel v SK žiadny riadok končiaci jednopísmenovým slovom pri 1440×900, 1280×720, 1024×768, 390×844, 360×740, 320×640 ani 844×390, vo všetkých zastávkach.
 
 ### Otvorené
 
@@ -423,12 +430,12 @@ Funny footer (odložené)
 
 ## Príloha B: slovenská copy hlavnej stránky (`/sk/`)
 
-Zdroj pravdy je `src/i18n/sk.ts`. Tón: hravý, sebavedomý, ľudský; tykanie. Vety sú napísané tak, aby nepotrebovali rod čitateľa (žiadne „zabudol si / zabudla si“) ani rod appky Mujø. Názvy Aikari Studio a Mujø sa neprekladajú, japonské znaky ostávajú.
+Zdroj pravdy je `src/i18n/sk.ts`. Tón: hravý, sebavedomý, ľudský; tykanie. Vety sú napísané tak, aby nepotrebovali rod čitateľa (žiadne „zabudol si / zabudla si“). Mujø je mužského rodu tam, kde veta potrebuje zámeno („Mujø si zaplatíš raz … ho zajtra nemusíš kupovať znova“). Píše sa „apka / apky / apiek / apkách“, nikdy „appka“. Za jednopísmenovými slovami a medzi číslom a jednotkou je nezlomiteľná medzera, ktorú vkladá kód (kap. 12), nie text. Názvy Aikari Studio a Mujø sa neprekladajú, japonské znaky ostávajú.
 
 ```
 My …
-robíme appky, ktoré pomáhajú
-/ navrhujeme tak, aby to vyniklo
+robíme parádne apky, čo pomáhajú
+/ navrhujeme, aby to vynikalo
 / tvoríme úžasné weby
 / filozofujeme o tom, čo je správne
 / sme posadnutí zlepšovaním
@@ -439,10 +446,10 @@ robíme appky, ktoré pomáhajú
 HUD: 愛 Ai — pokoj · 怒り Ikari — hnev / Veta 01 / 08
 
 
-Aikari je štúdio postavené na láske k remeslu a odpore k ~~priemernosti~~. Všetko, čo vytvoríme, má ľudský dotyk, pretože nám záleží na kvalite a dávame do toho kus seba.
+Aikari je štúdio postavené na láske k remeslu a odmietaní ~~priemernosti~~. Všetko, čo vytvárame, má ľudský dotyk, pretože nám záleží na kvalite a dávame do toho kus seba.
 
-Robíme softvér, appky a weby, ktoré pomáhajú ľuďom, a robíme ich radi. Je to naša vášeň. Každý detail navrhujeme a staviame s citom, aby bolo za ním vidieť aj cítiť ľudský dotyk a úsilie.
-Vieme aj to, koľko neistoty dnes prináša trh práce, keď umelá inteligencia všetko tak rýchlo mení. Podporujeme ľudské úsilie a pomáhame ľuďom zapojiť umelú inteligenciu do ich práce, pretože kto sa s ňou nenaučí poriadne pracovať, riskuje, že zaostane. Ľudia pomáhajú ľuďom.
+Robíme softvér, apky a weby, ktoré pomáhajú ľuďom, a robíme ich radi. Je to naša vášeň. Každý detail navrhujeme a staviame s citom, aby bolo vidieť aj cítiť ľudský dotyk a úsilie, ktoré za tým stoja.
+Vieme aj to, koľko neistoty dnes prináša trh práce, keďže umelá inteligencia všetko tak rýchlo mení. Podporujeme ľudské úsilie a pomáhame ľuďom začleniť umelú inteligenciu do ich práce, pretože kto sa s ňou nenaučí poriadne pracovať, riskuje, že zaostane. Ľudia pomáhajú ľuďom.
 
 Viac o našej filozofii >   [Čoskoro]
 
@@ -451,45 +458,47 @@ Z našej dielne
 
 Mujø
 
-Väčšina appiek čas pripočítava. / Mujø ho odpočítava.
+Väčšina apiek čas pripočítava. / Mujø ho odpočítava.
 (po karte) Keď dobehne na nulu, vieš / presne, kde je hranica.
 
-Odpočet s jasnou cieľovou čiarou
-Väčšina appiek na čas pred obrazovkou počíta nahor. Mujø odpočítava. Každý deň začína časom, ktorý si nastavíš pre vybrané appky, a ty sleduješ, ako sa zmenšuje. Nekonečné feedy sú postavené bez prirodzeného miesta na zastavenie. Odpočet ti ho dá. Keď dobehne na nulu, vieš presne, kde je hranica. Počítanie nahor nemá koniec: vždy sa nájde priestor na „ešte päť minút“. Odpočet ti dá jasnú cieľovú čiaru a jasnú cieľovú čiaru je oveľa ľahšie rešpektovať.
+Odpočítavanie s jasnou cieľovou čiarou
+Väčšina apiek na sledovanie času pred obrazovkou počíta nahor. Mujø odpočítava. Každý deň začína časom, ktorý si nastavíš pre vybrané apky, a ty sleduješ, ako sa zmenšuje. Nekonečné feedy sú navrhnuté bez prirodzeného miesta, kde sa dá zastaviť. Odpočítavanie ti ho dá. Keď dobehne na nulu, vieš presne, kde je hranica. Počítanie nahor nemá koniec: vždy sa nájde priestor na „ešte päť minút“. Odpočítavanie ti dá jasnú cieľovú čiaru a jasnú cieľovú čiaru je oveľa ľahšie rešpektovať.
 
-Ty rozhoduješ, ktoré appky a weby sa rátajú
-Telefón je aj tvoj pracovný nástroj, mapa a banka. Tento čas by sa ti nemal rátať. V Mujø si presne vyberieš, ktoré appky a weby sa sledujú: sociálne siete, hry, videá, čokoľvek, čoho chceš mať menej. Všetko ostatné zostáva mimo, takže tvoj limit pokrýva len ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.
+Ty rozhoduješ, ktoré apky a weby sa počítajú
+Telefón je aj tvoj pracovný nástroj, mapa a banka. Tento čas by sa ti nemal počítať. V Mujø si presne vyberieš, ktoré apky a weby sa sledujú: sociálne siete, hry, videá, čokoľvek, čoho chceš mať menej. Všetko ostatné zostáva mimo, takže sa tvoj limit vzťahuje len na ten čas pred obrazovkou, ktorý naozaj chceš skrátiť.
 
-Limit na appky, ktorý ťa nevymkne
-Máš rozpísanú dlhú správu kamarátovi a appka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme to zažili a nechceme, aby sa ti to s Mujø niekedy stalo.
-Zamykanie má aj ďalší háčik. Veľa appiek na čas pred obrazovkou ponúkne po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď ho ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.
-Mujø nič nezamyká. Keď ti vyprší čas, príde notifikácia, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť appku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Si dospelá osoba a tvoj telefón sa nemá čo vypytovať, prečo chceš otvoriť appku.
+Limit na apky, ktorý ťa nezablokuje
+Máš rozpísanú dlhú správu kamarátovi a apka sa zrazu zamkne. Kým sa do nej znova dostaneš, správa je preč a nezostane ani ako koncept. Aj my sme to zažili a nechceme, aby sa ti to s Mujø niekedy stalo.
+Zamykanie má aj ďalší háčik. Veľa apiek na sledovanie času pred obrazovkou ponúka po dosiahnutí limitu tlačidlo „ešte 15 minút“, a keď ho ťukneš, už ti nič nepripomenie. Výskumníci z Michiganskej univerzity upozorňujú, že práve vtedy ľudia strácajú prehľad o limite a zostávajú na telefóne dlhšie, než chceli.
+Mujø nič nezamyká. Keď ti vyprší čas, príde hlásenie, dokončíš, čo máš rozrobené, a odložíš telefón. Treba ešte niečo poslať? Stačí otvoriť apku. Žiadne odomykacie obrazovky, žiadne kódy, nikto ťa nenúti vysvetľovať sa. Si dospelá osoba a telefón sa nemá čo vypytovať, prečo chceš otvoriť apku.
 
 Vlastné pripomienky, koľko len chceš
-Práve sa naplno venuješ výskumu, keď ti blokovač appiek oznámi, že ti zostáva 5 minút. Na dokončenie to nestačí a na plánovanie je neskoro, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.
+Práve sa naplno venuješ výskumu, keď ti blokovač apiek oznámi, že ti zostáva 5 minút. Na dokončenie to nestačí a na plánovanie je neskoro, takže nakoniec bojuješ s vlastným telefónom o každú minútu práce.
 V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Čokoľvek, čo ti pomôže plánovať. Vždy sa to dozvieš včas a veci dokončíš po svojom.
 
 Widgety: čas uvidíš bez odomknutia
-Pri mnohých appkách na čas pred obrazovkou zistíš, koľko času ti zostáva, až keď ich otvoríš. Mujø ho ukazuje tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone appky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.
+Pri mnohých apkách na sledovanie času pred obrazovkou zistíš, koľko času ti zostáva, až keď ich otvoríš. Mujø ho ukazuje tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.
 
 Bez účtu. Bez predplatného. Zaplatíš raz.
-Poznáš to. Stiahneš appku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a narazíš na paywall. Odtiaľ už buď platíš každý mesiac, alebo si vystačíš s osekanou bezplatnou verziou.
-Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Zaplatíš raz, menej ako za šálku kávy, a na rozdiel od kávy ju zajtra nemusíš kupovať znova.
+Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a narazíš na paywall. Odtiaľ už buď platíš každý mesiac, alebo si vystačíš s osekanou bezplatnou verziou.
+Mujø toto všetko vynecháva: žiadna registrácia, žiadny profil, žiadny mesačný poplatok. Predplatné len na správu času pred obrazovkou? Nie, ďakujeme. Mujø si zaplatíš raz, menej ako za šálku kávy. Na rozdiel od kávy ho zajtra nemusíš kupovať znova.
 
-Súkromie v základe: tvoje dáta nikdy neopustia telefón
-Údaje o čase pred obrazovkou o tebe veľa prezradia. Preto Mujø beží výhradne v tvojom zariadení a nič neposiela na žiadny server, náš ani cudzí. Mali sme nápady na ďalšie funkcie, ale žiadny z nich nestál za to, aby sme obetovali tvoje súkromie.
+Súkromie od základu: tvoje údaje nikdy neopustia telefón
+Údaje o čase pred obrazovkou o tebe veľa prezradia. Preto Mujø beží výhradne na tvojom zariadení a nič neposiela na žiadny server, náš ani cudzí. Mali sme nápady na ďalšie funkcie, ale žiadny z nich nestál za to, aby sme obetovali tvoje súkromie.
 
-Čas pred obrazovkou na všetkých tvojich zariadeniach Apple, stále bez účtu
-Mujø dokáže sledovať čas pred obrazovkou na všetkých tvojich zariadeniach Apple cez tvoje Apple ID, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou možnosť Zdieľať medzi zariadeniami.
+Čas pred obrazovkou na všetkých zariadeniach Apple, stále bez účtu
+Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj Apple účet, bez ďalšieho profilu a bez serverov tretích strán. Stačí na každom zariadení, ktoré chceš zahrnúť, zapnúť v nastaveniach Času pred obrazovkou „Zdieľať medzi zariadeniami“.
 
 Pozadie Mujø: Z dielne · iPhone / App Store badge „Stiahnuť v / App Store“
-Stavové štítky (PLACEHOLDER, neschválené ako v EN): Odpočet beží / Čítaš — času ubúda / Čas vypršal · nič sa nezamklo · odlož telefón
-Telefón (UI appky, len anglicky): REMAINING / Mujø · now / Nothing remains. / You've reached the time you chose for today.
+Stavové štítky (PLACEHOLDER, neschválené ako v EN): Odpočítavanie beží / Čítaš — času ubúda / Čas vypršal · nič sa nezamklo · odlož telefón
+Telefón (UI apky, len anglicky): REMAINING / Mujø · now / Nothing remains. / You've reached the time you chose for today.
 
 
 Footer: Aikari studio · 愛 pokoj + 怒り hnev
-Štúdio: Domov, Filozofia · čoskoro / Appky: Mujø / Pomoc: Podpora / Právne info: Ochrana súkromia, Podmienky používania / © 2026 Aikari Studio · EN / SK
+Štúdio: Domov, Filozofia · čoskoro / Apky: Mujø / Pomoc: Podpora / Právne: Ochrana súkromia, Podmienky používania / © 2026 Aikari Studio · EN / SK
 
 Navigácia scén: 01 Úvod / 02 Štúdio / 03 Mujø / — karta / — čas vypršal / 04 Pätička
-Meta description: Aikari je štúdio postavené na láske k remeslu a odpore k priemernosti. Softvér, appky a weby s ľudským dotykom.
+  (aria: Prejsť na scénu Úvod / … Štúdio / … Mujø / … karta / … čas vypršal / … Pätička)
+Alt texty: Ikona apky Mujø / Ikona apky Mujø s odznakom 90 minút / Widget Mujø na ploche ukazuje zostávajúci čas 1:30
+Meta description: Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby s ľudským dotykom.
 ```

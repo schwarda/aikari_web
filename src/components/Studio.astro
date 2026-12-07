@@ -3,7 +3,7 @@
 // the approved design: heading = first sentence, lead = second sentence, then
 // the two paragraphs. The heading lines (breaks + vw indents) are hand-set per
 // locale and per layout (desktopLines / mobileLines in the dictionary).
-import { getDict, type Lang } from '../i18n';
+import { getDict, jaParts, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -19,7 +19,7 @@ const { desktopLines, mobileLines } = t;
     {desktopLines.map((l, k) => (
       <span class="studio__line" data-line={k} style={`margin-left:${l.indent}vw`}>
         {l.t}{l.strike && <>{l.t ? ' ' : ''}<span class="strike">{l.strike}<span class="strike__bar" /></span></>}
-        {l.ja && <span class="hud studio__ja" lang="ja">{l.ja}</span>}
+        {l.ja && <span class="hud studio__ja">{jaParts(l.ja).map((p) => p.ja ? <span lang="ja">{p.text}</span> : p.text)}</span>}
       </span>
     ))}
   </div>
@@ -27,7 +27,7 @@ const { desktopLines, mobileLines } = t;
     {mobileLines.map((l, k) => (
       <span class="studio__line" data-line={k % 5} style={`margin-left:${l.indent}vw`}>
         {l.t}{l.strike && <>{l.t ? ' ' : ''}<span class="strike">{l.strike}<span class="strike__bar" /></span></>}
-        {l.ja && <span class="hud studio__ja" lang="ja">{l.ja}</span>}
+        {l.ja && <span class="hud studio__ja">{jaParts(l.ja).map((p) => p.ja ? <span lang="ja">{p.text}</span> : p.text)}</span>}
       </span>
     ))}
   </div>

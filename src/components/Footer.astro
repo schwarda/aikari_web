@@ -5,7 +5,7 @@
 // Privacy Policy, Support, Terms of Use and Mujø (App Store) are real links;
 // the other entries are shown but not clickable until their pages exist.
 import LangSwitch from './LangSwitch.astro';
-import { getDict, type Lang } from '../i18n';
+import { getDict, jaParts, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -17,7 +17,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   <div class="foot__grid">
     <div class="foot__brand">
       <div class="display foot__logo">Aikari<br>studio</div>
-      <div class="hud foot__ja" lang="ja">{t.ja}</div>
+      <div class="hud foot__ja">{jaParts(t.ja).map((p) => p.ja ? <span lang="ja">{p.text}</span> : p.text)}</div>
     </div>
     <nav aria-label={t.cols.studio}>
       <div class="hud foot__h">{t.cols.studio}</div>
@@ -147,9 +147,10 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
       --bottle-h: min(400px, 48svh);
     }
     .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; padding-top: 48px; }
-    .foot__copy :global(.foot__lang) { margin-left: 28px; }
-
-  .foot__bottle { left: 60%; }
+    /* Narrow screens: the switcher gets its own line under "© 2026 Aikari
+       Studio", clear of the bottle (left: 60%). */
+    .foot__copy :global(.foot__lang) { display: flex; width: max-content; margin: 10px 0 0; }
+    .foot__bottle { left: 60%; }
     .foot__zebra { right: calc(40% + 10px); }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 // EN / SK switcher in the HUD style. Each entry links to the same page in
-// that language; the current one is full strength, the other dimmed.
+// that language. Both are full strength (contrast ≥ 4.5:1 on the orange hero
+// too); the current one is marked by an underline, not by dimming the other.
 // No automatic redirect by browser language anywhere on the site.
 import { LANGS, LANG_NAMES, getDict, localizedPath, type Lang } from '../i18n';
 
@@ -22,7 +23,7 @@ const t = getDict(lang);
         href={localizedPath(l, path)}
         hreflang={l}
         lang={l}
-        aria-label={LANG_NAMES[l]}
+        aria-label={`${l.toUpperCase()} – ${LANG_NAMES[l]}`}
         aria-current={l === lang ? 'page' : undefined}
       >{l.toUpperCase()}</a>
     </>
@@ -40,13 +41,13 @@ const t = getDict(lang);
   .lang .lang__a {
     color: inherit;
     text-decoration: none;
-    opacity: 0.55;
-    /* Bigger hit area without moving anything. */
-    padding: 8px 4px;
-    margin: -8px -4px;
-    transition: opacity 0.25s;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    /* Hit area ≥ 24 × 24 px (WCAG 2.5.8) without moving anything. */
+    padding: 8px 6px;
+    margin: -8px -6px;
   }
-  .lang .lang__a[aria-current='page'] { opacity: 1; }
-  .lang .lang__a:hover { opacity: 1; }
-  .lang .lang__a:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: -2px; }
+  .lang .lang__a[aria-current='page'] { text-decoration-line: underline; }
+  .lang .lang__a:not([aria-current='page']):hover { text-decoration-line: underline; text-decoration-style: dotted; }
+  .lang .lang__a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 </style>

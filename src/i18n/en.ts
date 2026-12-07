@@ -26,6 +26,9 @@ export interface Feature {
 /** The hero has exactly eight endings ("Ending 01 / 08"). */
 export type Eight = [string, string, string, string, string, string, string, string];
 
+/** A two-line headline (line 1, line 2). */
+export type Pair = [string, string];
+
 const endings: Eight = [
   'build great apps that help',
   'design to stand out',
@@ -137,8 +140,8 @@ export const en = {
   mujo: {
     bar: 'Highlights',
     count: '03 / 04',
-    headlineRun: ['Most screen time apps count up.', 'Mujø counts down.'],
-    headlineDone: ['When it hits zero, you know', 'exactly where the line is.'],
+    headlineRun: ['Most screen time apps count up.', 'Mujø counts down.'] as Pair,
+    headlineDone: ['When it hits zero, you know', 'exactly where the line is.'] as Pair,
     /** The phone mock-up shows the real app UI (Mujø NotificationDelivery.swift). */
     phone: {
       remaining: 'REMAINING',
