@@ -1,5 +1,5 @@
 /**
- * English copy of the main page — the source language and the type every
+ * English copy of the main page - the source language and the type every
  * other locale must match (see sk.ts). Copy: website.pages (README appendix A),
  * verbatim, with the app name written "Mujø".
  */
@@ -23,7 +23,7 @@ export interface Feature {
   media?: boolean;
 }
 
-/** The hero has exactly eight endings ("Ending 01 / 08"). */
+/** The hero has exactly eight endings. */
 export type Eight = [string, string, string, string, string, string, string, string];
 
 /** A two-line headline (line 1, line 2). */
@@ -84,7 +84,7 @@ const features: Feature[] = [
   },
   {
     title: 'Screen time widgets: see your time without unlocking',
-    body: ['Many screen time apps make you open them just to check how much time is left. Mujø shows it where you already look: Lock Screen widgets, Home Screen widgets, and a badge on the app icon with the minutes remaining. You can see how much time you have left, and how much you\'ve already used, without even unlocking your phone.'],
+    body: ['Many screen time apps make you open them just to check how much time is left. Mujø shows it where you already look: Lock Screen widgets, Home Screen widgets, even a badge on the app icon with the minutes remaining. You can see how much time you have left, and how much you\'ve already used, without even unlocking your phone.'],
     media: true,
   },
   {
@@ -115,16 +115,12 @@ export const en = {
   lang: { label: 'Language' },
   hero: {
     brand: 'Aikari Studio',
-    ja: '愛 Ai — calm · 怒り Ikari — anger',
-    count: '01 / 04',
+    ja: '愛 Ai - love · 怒り Ikari - anger',
     we: 'We',
     endings,
-    /** "Ending 01 / 08" — the number is filled in by the script. */
-    endingLabel: 'Ending',
   },
   studio: {
     bar: 'Studio',
-    count: '02 / 04',
     /** Full heading sentence for screen readers (the visual lines are aria-hidden). */
     heading: 'Aikari is a studio built on love for the craft and a refusal to settle for average.',
     desktopLines,
@@ -138,10 +134,9 @@ export const en = {
     soon: 'Soon',
   },
   mujo: {
-    bar: 'Highlights',
-    count: '03 / 04',
+    bar: 'Our work',
     headlineRun: ['Most screen time apps count up.', 'Mujø counts down.'] as Pair,
-    headlineDone: ['When it hits zero, you know', 'exactly where the line is.'] as Pair,
+    headlineDone: ['When your time runs out.', ' You remain in control.'] as Pair,
     /** The phone mock-up shows the real app UI (Mujø NotificationDelivery.swift). */
     phone: {
       remaining: 'REMAINING',
@@ -151,16 +146,15 @@ export const en = {
       notiBody: 'You\'ve reached the time you chose for today.',
     },
     appIconAlt: 'Mujø app icon',
-    appSub: 'Highlights · iPhone',
+    appSub: 'Screen time awareness',
     /** Official Apple badge (Apple Marketing Tools); label is its alt text. */
     store: { badge: '/img/app-store-badge-en.svg', label: 'Download on the App Store' },
     /** PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1). */
     status: {
-      run: 'Counting down',
-      read: 'Reading — time keeps shrinking',
-      done: 'Time’s up · nothing locked · put the phone down',
+      run: 'Simple. No blocks. No streaks. No scores to chase.',
+      read: 'Reading - imple. No blocks. No streaks. No scores to chase.',
+      done: 'Time’s up. Nothing locked. Just awareness, not restriction.',
     },
-    cardBar: 'Highlights — Mujø',
     features,
     widgetAlt: 'Mujø Home Screen widget showing 1:30 remaining',
     badgeAlt: 'Mujø app icon with a badge showing 90 minutes',
@@ -180,12 +174,10 @@ export const en = {
   },
   nav: {
     label: 'Scenes',
-    hero: { label: '01 Hero', aria: 'Go to Hero' },
-    studio: { label: '02 Studio', aria: 'Go to Studio' },
-    mujo: { label: '03 Mujø', aria: 'Go to Mujø' },
-    card: { label: '— card', aria: 'Go to card' },
-    timesup: { label: '— time’s up', aria: 'Go to time’s up' },
-    footer: { label: '04 Footer', aria: 'Go to Footer' },
+    hero: { label: 'Top', aria: 'Go to top' },
+    studio: { label: 'Studio', aria: 'Go to Studio' },
+    mujo: { label: 'Mujø', aria: 'Go to Mujø' },
+    footer: { label: 'Footer', aria: 'Go to Footer' },
   },
 };
 

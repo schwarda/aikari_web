@@ -1,4 +1,4 @@
-# Aikari Studio – web (handoff)
+# Aikari Studio - web (handoff)
 
 Tento dokument zhŕňa všetko, na čom sme sa dohodli pri redizajne hlavnej stránky. Slúži na nadviazanie v novej inštancii Claude bez prístupu k pôvodnej konverzácii. Obsahuje len dohodnuté veci. Čo tu nie je, nebolo rozhodnuté.
 
@@ -124,15 +124,15 @@ Presné znenie je v prílohe A. Štruktúra:
 ### Náhľad susedných sekcií (2026-12-07)
 
 - **Vždy vidno suseda:** v každej zastávke (mobil aj PC) vykúka zhora spodok predchádzajúcej sekcie, zdola vrch nasledujúcej, alebo oboje. Je to jediný signál, že sa dá scrollovať.
-- **Rámec scény** je v `src/styles/global.css`: `--peek` (pás pre suseda, desktop 20 px, mobil 14 px), `--peek-t` / `--peek-b` (pás + safe-area inset hore / dole) a `--scene-h` (výška obsahu scény = `100svh − peek-t − peek-b`). Sekcie majú výšku `--scene-h`; prvá (Hero) navyše `--peek-t`, posledná (Footer) navyše `--peek-b`, lebo nad / pod nimi nič nie je.
+- **Rámec scény** je v `src/styles/global.css`: `--peek` (pás pre suseda, desktop 20 px, mobil 14 px), `--peek-t` / `--peek-b` (pás + safe-area inset hore / dole; `--peek-b` navyše obsahuje miesto spodnej lišty navigácie scén `--snav-space`, pozri Navigácia scén) a `--scene-h` (výška obsahu scény = `100svh − peek-t − peek-b`). Sekcie majú výšku `--scene-h`; prvá (Hero) navyše `--peek-t`, posledná (Footer) navyše `--peek-b`, lebo nad / pod nimi nič nie je.
 - **Zastávka** v `src/scripts/reels.ts` dá vrch scény na `peek-t` od horného okraja. Hodnoty JS číta z CSS cez sondu `sceneFrame()` (`src/scripts/scene.ts`: `t`, `b`, `h` a samotný pás `p` = `--peek`), nikdy z `window.innerHeight`.
 - **Mobil a safe area:** `viewport-fit=cover`, obsah ide aj za stavový riadok a za spodný panel Safari. Safari tam navyše kreslí susedné sekcie. Výška scén ide podľa `svh`, ktoré sa pri zbalení lišty nemení, takže scény ani náhľady neskáču; pri väčšom okne len viac vykúka sused dole. Bočné okraje (`--pad` v `global.css`, `.card__inner`, progress karty) ostávajú ≥ safe-area inset vľavo / vpravo + 16 px ako poistka; telefón naležato však dnes dostane obrazovku „málo miesta“ (nižšie), ktorá rešpektuje výrez sama.
 - **Čo vykúka v pásoch (2026-12-07, po review):** v páse má byť rozpoznateľný kúsok suseda, nie plná plocha ani text odrezaný pod stavovým riadkom.
-  - Odchádzajúca scéna stráca text: HUD hera dole („Ending 02 / 08“) zmizne spolu s „WE“, text Studio vybledne (`--leave`), keď sa jeho spodok blíži k hornému pásu, a pri odchode Mujø k footeru vyblednú nadpis, riadok appky a stavový štítok. V hornom páse potom ostane oranžová (Hero), farba Studio, resp. spodný okraj scény Mujø.
+  - Odchádzajúca scéna stráca text: „WE“ v hero vybledne, text Studio vybledne (`--leave`), keď sa jeho spodok blíži k hornému pásu, a pri odchode Mujø k footeru vyblednú nadpis, riadok appky a stavový štítok. V hornom páse potom ostane oranžová (Hero), farba Studio, resp. spodný okraj scény Mujø.
   - Medzi Hero, Studio, Mujø a kartou je v páse farba suseda (oranžová, `#EAE6E1`, `#1F121C`, `#FFF7FA`), na mobile navyše jeho HUD štítok zdola. Každá sa jasne líši od aktuálnej scény.
   - Scéna Mujø má na spodnom okraji ružovú linku (`.mujo__bg::after`): nad footerom vykúka ona (plus spodok telefónu na šírku).
   - Nad kartou (zastávka „card“) a pod ňou (koncová zastávka karty) vykúka ružová HUD lišta Mujø s linkou (`.mujo__rail`). Lišty ležia pod pripnutým pozadím, takže inde ich nevidno.
-  - Karta končí HUD lištou (`.card__end`, „Highlights — Mujø · 08 / 08“) presne v páse, spodný padding karty je preč. Nad scénou „timesup“ tak vykúka ona, nie prázdna plocha `#FFF7FA`.
+  - Karta končí prázdnym pásom s hornou linkou (`.card__end`) presne v páse náhľadu, spodný padding karty je preč. Nad scénou „timesup“ tak vykúka okraj karty s linkou, nie prázdna plocha `#FFF7FA`.
   - Pripnuté pozadie Mujø je v stope `.mujo__track` (absolútne, končí výšku scény nad koncom sekcie, pozadie visí zo sticky boxu 0 × 0, pozri Lišty Safari 26). Predtým bolo v toku s `margin-bottom: −scene-h`, sticky ho preto nezastavil na konci sekcie a pri zastávke footer ostalo pripnuté pod footerom. V páse nad footerom bola len plná farba sekcie.
 - **Lišty Safari 26 a prilepené prvky (oprava 2026-12-07):** stránka sa má na mobile vždy kresliť aj za stavovým riadkom a za spodným panelom Safari. Lišty preto nesmú dostať plnú farbu.
   - **Ako Safari 26 farbí lišty.** Zo zdrojového kódu WebKitu (vetva main, `LocalFrameView::fixedContainerEdges` a `WKWebView _updateFixedColorExtensionViews`):
@@ -158,28 +158,44 @@ Presné znenie je v prílohe A. Štruktúra:
   - **Overené iba v emulácii** (Playwright WebKit, safe area 59 / 34 px, port WebKit logiky). Na reálnom iPhone (iOS 26 aj 17 / 18) to treba overiť.
 - **Žiadne malé kroky:** každé gesto posunie o zmysluplnú časť obrazovky a mimo safe area vždy vidno suseda. Podľa presahu obsahu scény (`reels.ts`, `measure()`):
   - presah ≤ polovica `--peek` (mobil 7 px, PC 10 px): jedna zastávka, posunutá o presah. Sused hore si nechá aspoň polovicu pásu. Predtým až 48 px, takže na 390×844 v SK zmizol Hero pod stavovým riadkom;
-  - presah do jednej výšky scény: dve zastávky (začiatok a `…-end`), každá časť scény je vidieť aspoň v jednej. Sú od seba aspoň 40 % výšky scény. Keď by boli bližšie, scéna dostane vyšší `min-height` (prázdne miesto dole), aby gesto neposúvalo len o pár desiatok px. Platí len pre scény s atribútom `data-stop-stretch` (obsah hore v boxe, teraz Studio);
+  - presah do jednej výšky scény: dve zastávky (začiatok a `…-end`), každá časť scény je vidieť aspoň v jednej. Sú od seba aspoň 40 % výšky scény. Keď by boli bližšie, scéna dostane vyšší `min-height` (prázdne miesto dole), aby gesto neposúvalo len o pár desiatok px. Platí len pre scény s atribútom `data-stop-stretch` (teraz Studio). Natiahnutá scéna dostane od `reels.ts` atribút `data-reels-stretch` a obsah má vtedy hore v boxe (Studio vtedy vypne zvislé centrovanie, kap. 7);
   - väčší presah: voľná zóna s klasickým scrollom. Karta (atribút `data-stop-free`, teraz Mujø) je voľná zóna vždy, keď presahuje, bez ohľadu na veľkosť presahu (pozri Karty na celú obrazovku).
 - **Studio sa zmestí na jednu obrazovku:** na PC vďaka typografii viazanej na výšku (1280×600 … 1920×1080). Na telefóne na výšku skript v `Studio.astro` nastaví `--fit` (0 … 1) len na toľko, koľko treba, aby sa posledný riadok („More about our philosophy“) zmestil. Pri `--fit` 0 sú rozmery zo schváleného dizajnu. Pri 1 je nadpis 25 px, lead 16 px, text 13,5 px a menšie medzery. Overené v EN aj SK so safe area 59 / 34 px: 375×667, 390×664, 393×713, 393×737, 375×812, 390×844, 430×932 = jedna zastávka. Nižšie telefóny (360×640, 320×568) dostanú dve zastávky; tam `--fit` ostáva 0. Telefóny naležato dostanú obrazovku „málo miesta“.
-- **Výška footera:** na PC bez minima (výška scény + pás, pri najnižšom povolenom okne 540 px teda 520 px, obsah sa zmestí). Predtým mal aj na PC minimum 560 px, takže v oknách 540–579 px bol vyšší ako scéna a dostal druhú zastávku len 5–40 px pod prvou. Na telefóne (≤ 760 px) minimum 560 px ostáva (stĺpce v dvoch radoch).
+- **Výška footera:** na PC bez minima (výška scény + pás, pri najnižšom povolenom okne 540 px teda 520 px, obsah sa zmestí). Predtým mal aj na PC minimum 560 px, takže v oknách 540-579 px bol vyšší ako scéna a dostal druhú zastávku len 5-40 px pod prvou. Na telefóne (≤ 760 px) minimum 560 px ostáva (stĺpce v dvoch radoch).
 - **Otvorené:** na veľmi malých telefónoch na výšku (320×568) je footer (min. 560 px) vyšší ako scéna. Dostane koncovú zastávku len ~110 px pod začiatkom a v nej nevidno suseda. Na zoznamovaných zariadeniach (od 360×640) sa to nedeje.
 - **Obrazovka „málo miesta“ (rozhodnutie používateľa 2026-12-07):** keď je okno príliš malé, nezobrazí sa nič z bežného obsahu, len animovaná zebra, ktorá sa pasie (tá istá ako vo footeri, modul `public/vendor/zebra`), a jeden nadpis: EN „Not enough room, so we graze.“, SK „Niet tu miesta, tak sa pasieme.“ (`noRoom.lines` v `src/i18n`). Žiadne logo, HUD, prepínač jazyka ani tlačidlá. Komponent `src/components/NoRoom.astro`, vložený v `Home.astro` ako prvý v `<body>` (platí pre `/` aj `/sk/`; privacy / support / terms sú statické súbory bez hlavného layoutu, netýka sa ich).
   - **Kedy:** naležato (šírka > výška) a výška < **540 px**, alebo šírka < **320 px** v akejkoľvek orientácii. Na výšku sa podľa výšky nikdy neprepína (telefón aj úzke vysoké okno na PC majú mobilný layout ako doteraz).
-  - **Prečo 540 px (merané v Playwright, 800 … 1920 px na šírku, EN aj SK):** je to spodná hranica, na ktorú je layout postavený: Hero má minimum 520 px + pás 20 px. Pod 540 px Hero aj footer prerastú scénu a dostanú druhú zastávku len 10–60 px pod prvou (presne to, čo pravidlo „žiadne malé kroky“ zakazuje), Studio potrebuje dve zastávky aj pri 1280 px a pozadie Mujø (nadpis, telefón 64 svh, riadok appky) sa tlačí cez seba. Od 540 px sa všetko zobrazí ako doteraz (1024×600, 1280×650, 1440×900 overené). Každý telefón naležato je nižší (≤ ~440 px), iPad naležato vyšší (≥ 744 px), takže telefón sa prepne vždy a iPad nikdy, bez detekcie dotyku.
-  - **Prečo 320 px:** najužšia overená šírka layoutu. Pri 300–310 px narazí logo „Aikari studio“ vo footeri do stĺpca odkazov, štítky v hornom HUD hera sa tlačia a pri 280 px (napr. vonkajší displej starších Galaxy Fold) pretečie aj preškrtnuté slovo v Studio.
+  - **Prečo 540 px (merané v Playwright, 800 … 1920 px na šírku, EN aj SK):** je to spodná hranica, na ktorú je layout postavený: Hero má minimum 520 px + pás 20 px. Pod 540 px Hero aj footer prerastú scénu a dostanú druhú zastávku len 10-60 px pod prvou (presne to, čo pravidlo „žiadne malé kroky“ zakazuje), Studio potrebuje dve zastávky aj pri 1280 px a pozadie Mujø (nadpis, telefón 64 svh, riadok appky) sa tlačí cez seba. Od 540 px sa všetko zobrazí ako doteraz (1024×600, 1280×650, 1440×900 overené). Každý telefón naležato je nižší (≤ ~440 px), iPad naležato vyšší (≥ 744 px), takže telefón sa prepne vždy a iPad nikdy, bez detekcie dotyku.
+  - **Prečo 320 px:** najužšia overená šírka layoutu. Pri 300-310 px narazí logo „Aikari studio“ vo footeri do stĺpca odkazov, štítky v hornom HUD hera sa tlačia a pri 280 px (napr. vonkajší displej starších Galaxy Fold) pretečie aj preškrtnuté slovo v Studio.
   - **Živé prepínanie bez blikania:** inline skript v `NoRoom.astro` beží pred vykreslením (žiadny záblesk obsahu pri načítaní naležato) a pri každom `resize` (aj pri otočení). Je to prvý `resize` listener na stránke, takže obsah je skrytý / zobrazený skôr, než sa komponenty premerajú. Hysteréza 8 px: späť na web až pri výške ≥ 548 px, takže okno ťahané okolo hranice neskáče tam a späť. Spätná väzba, ktorá by blikanie spôsobila, neexistuje (obrazovka výšku okna nemení, na výšku sa podľa výšky neprepína, takže zbalenie lišty Safari nič nepreklopí).
   - **Zachovanie stavu:** skript pošle na `window` udalosť `noroom:enter` (pred skrytím stránky) a `noroom:leave` (po zobrazení). `Home.astro` vtedy zavolá `reels.suspend()` / `reels.resume()`: reels si pamätá scénu (alebo časť karty Mujø v percentách), kým je obrazovka zobrazená, ignoruje všetky vstupy (koliesko, klávesy, dotyk), resize aj zarovnávanie a potom sa vráti na to isté miesto v novom layoute. Miesto sa berie z posledného scrollu, nie z okamihu prepnutia: v udalosti `resize` už prehliadač scroll posunul. Pri reduced motion (bez reels) si `Home.astro` pamätá scénu a pomer prečítanej časti sám.
   - **Kým je zobrazená:** `main`, footer a navigácia scén majú `display: none` a `inert` (skryté aj pre čítačky). Odpočet a lupene Mujø stoja, valec fráz hera tiež; zebra footera stojí sama (IntersectionObserver).
   - **Dizajn:** pozadie `#101010`, nadpis `#EAE6E1` (kontrast ≈ 15 : 1) v štýle nadpisov webu (`.display`, Acumin 200, verzálky, druhý riadok odsadený ako v Studio), oranžová zebra s tyrkysovou trávou. Zebra stojí na účiarí druhého riadku a je zhruba taká vysoká ako dvojriadkový nadpis. Hostiteľ zebry je široký len ~1,55 zebry, takže sa nikam nepresúva a len sa pasie (občas zdvihne hlavu): `zebra.js` chodí, až keď má ≥ 1,4 šírky miesta. Pri reduced motion stojí v statickej póze ako vo footeri. Padding je safe-area inset + 16 px zo všetkých strán (výrez kamery naľavo aj napravo). Na úzkych oknách (< 320 px) ide zebra pod nadpis.
   - **Lišty Safari 26:** obrazovka je `position: fixed` na celé okno v jednej farbe `#101010` a pozadie koreňa je vtedy tiež `#101010` (`:root.no-room` prebije oranžové `html.at-top`). Podľa pravidiel vyššie Safari natrie lištu farbou fixed prvku pri okraji, teda `#101010`, a bez neho by ukázal pozadie koreňa, tiež `#101010`. Celá obrazovka je tak jednofarebná. Overené portom WebKit logiky v Playwright WebKit (844×390, 932×430, 667×375, EN aj SK, prepnuté z hera, Studio aj footera): horný okraj zasiahne `.noroom`, `#101010`; dolný tiež `#101010`. Na reálnom iPhone neoverené.
   - **Upratané:** landscape pravidlá pre telefóny (`max-height: 500px` v Hero, footeri a Mujø: Hero bez minima, footer s tenšími pruhmi a stĺpcami v riadku, jednoriadkový odpočet Mujø) a minimum footera 560 px na PC. Ostáva logika dvoch zastávok (používa ju aj SK Studio pri 1024×600 a telefóny 360×640, 320×568) a pravidlo Studio pre úzke okná naležato (≤ 760 px, ≥ 540 px vysoké okná na PC).
-- **Žiadny scroll hint:** texty ako „Scroll ↓“, „Scrolluj“ alebo „One flick = one scene“ sa nepoužívajú (náhľady susedov to ukazujú samy). Ostatné HUD štítky (01 / 04, Ending 02 / 08 …) ostávajú.
+- **Žiadny scroll hint:** texty ako „Scroll ↓“, „Scrolluj“ alebo „One flick = one scene“ sa nepoužívajú (náhľady susedov to ukazujú samy). 
+- **Žiadne číslovanie:** nikde sa nepoužívajú poradové čísla typu „01 / 04“, „Ending 02 / 08“, „01 Hero“ ani čísla riadkov v karte Mujø. HUD lišty nesú len názov sekcie.
+
+### Navigácia scén (2026-12-07)
+
+- **Len hlavné sekcie:** Top / Studio / Mujø / Footer (SK Hore / Štúdio / Mujø / Pätička). Prvá položka (sekcia Hero) má štítok „Top“ / „Hore“, nie názov sekcie. Celá časť Mujø (scéna, karta, „time's up“) je jedna položka; podpoložky „- card“ / „- time's up“ (SK „- karta“ / „- koniec“) a ich i18n kľúče `nav.card`, `nav.timesup` sú preč. Klik na Mujø ide na začiatok sekcie (zastávka `mujo`), aj z karty. Položka je aktívna (`aria-current="true"`) kdekoľvek v časti Mujø, aj v strede karty. Zastávky `…-end` patria svojej scéne. Mapovanie je v `Home.astro` (`SECTION`, `markNav()`).
+- **Komponent** `src/components/SceneNav.astro`, tlačidlá s `data-go` = názov zastávky (`data-stop`). Atribút `data-scene` (skutočná zastávka pod navigáciou, karta je `card`) a `data-tone` nastavuje `Home.astro`.
+- **Desktop (≥ 1260 px a jemný ukazovateľ):** HUD lišta vpravo v strede ako doteraz, aktívna položka má plný štítok a dlhšiu čiarku. Text tmavý na svetlých scénach (hero, Studio, karta Mujø), inak svetlý.
+- **Úzke a dotykové obrazovky (`max-width: 1259px` alebo `pointer: coarse`, tá istá podmienka, ktorou sa desktopová lišta skrývala):** kompaktná vodorovná lišta (pilulka) dole vpravo, nad safe-area insetom + 8 px (`--snav-gap`). Výška 44 px = dotyková plocha každej položky (`--snav-h`). Dole, lebo je na dosah palca a hore je HUD hera s prepínačom EN / SK a HUD štítky sekcií. Vpravo (`right: var(--pad)`), aby HUD štítok nasledujúcej sekcie, ktorý vykúka v spodnom páse vľavo, ostal čitateľný vedľa nej (pri 390 px áno; pri úzkych SK štítkoch typu „Z NAŠEJ DIELNE“ na 320-375 px ho pilulka môže čiastočne prekryť).
+  - **Farby podľa scény pod ňou** (`data-scene`): hero oranžová s čiernym textom, Studio `#EAE6E1` s čiernym, scéna Mujø a „time's up“ `#1F121C` s `#FFF7FA`, karta `#FFF7FA` s `#1F121C`, footer `#101010` s `#EAE6E1`. Okraj 1 px vo farbe textu (22 %). Aktívna položka je obrátený čip (hero čierny s oranžovým textom, Studio čierny, Mujø vždy ružový `#F59EB8` s `#1F121C`, footer `#EAE6E1`). Neaktívne štítky sú v plnej sile (kontrast ≥ 4,5 : 1), nie vyblednuté.
+  - **Miesto pre lištu:** `global.css` v tej istej podmienke nastaví `--snav-h: 44px`, `--snav-gap: 8px` a `--peek-b` = pás + `--snav-space` (52 px) + inset. Obsah scény teda končí nad lištou a sused vykúka nad ňou, vedľa nej aj pod ňou. `reels.ts` to číta cez `sceneFrame()` bez zmeny. Hero má minimum `520px − --snav-space`, inak by na nízkych oknách (1259×548, 320×568) dostal druhú zastávku 18-44 px pod prvou.
+  - **Lišty Safari 26:** pilulka je užšia ako 90 % okna (63-72 % pri 320-390 px) a nedotýka sa spodného okraja, takže nikdy nie je kandidát na farbu lišty (kap. 6). Overené: bod 4 px nad stredom spodného okraja nikdy nezasiahne navigáciu.
+  - **Dôsledok rezervy (porovnanie zastávok s lištou a bez nej, Chromium):** zhodné pri 375×667, 390×664, 393×713, 375×812, 390×844, 430×932, 768×1024, 1024×768, 1180×820, 1280×650, 1440×900 a EN 360×640, 320×568. Studio dostane dve zastávky navyše v EN 1024×600, SK 360×640 a v 1259×548 (EN aj SK); SK Studio pri 1024×600 ich malo aj predtým. Studio na telefóne pri 375×667 ostáva jedna zastávka, len s vyšším `--fit`.
+- **Reduced motion:** navigácia je viditeľná aj bez reels (predtým skrytá). Klik skočí bez animácie na vrch sekcie v hornom páse rámca, aktívna je sekcia, ktorej scéna pretína stred obsahovej plochy (scroll listener v `Home.astro`).
+- **Prístupnosť:** `<nav aria-label="Scenes" / "Scény">`, natívne tlačidlá (Tab, Enter, medzerník), `aria-current="true"` na aktívnej položke, viditeľný fokus (obrys vo farbe textu, na lište vnútri pilulky).
+- **Obrazovka „málo miesta“:** navigácia je skrytá (`display: none`, `inert`) ako zvyšok stránky.
+- **Overené** v Playwright (Chromium, WebKit) pri 390×844, 375×667, 768×1024, 1440×900 (+ 320×568, 1024×600), `/` aj `/sk/`: prechod všetkými zastávkami, klik / tap / Enter na každú položku (cieľ = zastávka, `aria-current` sedí), klik na Mujø zo stredu karty, PageDown cez celú stránku, reduced motion. Na reálnom iPhone (plávajúca lišta Safari 26) neoverené.
 
 ### Karty na celú obrazovku
 
 - Karta (Mujø, do budúcna ďalšie) je voľná zóna: v nej sa scrolluje ako na bežnej stránke, susedia vykúkajú len na jej začiatku (zhora) a konci (zdola). Jedno gesto z okraja karty = jedna sekcia. Kartu označuje atribút `data-stop-free` na prvku s `data-stop` (`src/scripts/reels.ts`, `measure()`).
 - **Vstup v karte (PC, 2026-12-07):**
-  - **trackpad:** gesto v pixeloch, ktoré začne malou deltou (< 50 px) alebo deltou, ktorá nie je okrúhla (nie je násobkom 100 ani 120 ± 0,5 px), sa aplikuje 1:1 hneď, vrátane dobehu (momentum) z OS. Nič sa nepridáva ani nevyhladzuje, takže to pôsobí natívne. Ak gesto začalo okrúhlou deltou a vyzeralo ako koliesko, prepne sa na 1:1 pri prvej neokrúhlej delte alebo keď prídu 3 udalosti za sebou s odstupom < 25 ms (prúd trackpadu ~60–120 Hz); rozbehnutý dobeh zárezu sa vtedy dokončí naraz, takže sa nestratí žiadna delta;
+  - **trackpad:** gesto v pixeloch, ktoré začne malou deltou (< 50 px) alebo deltou, ktorá nie je okrúhla (nie je násobkom 100 ani 120 ± 0,5 px), sa aplikuje 1:1 hneď, vrátane dobehu (momentum) z OS. Nič sa nepridáva ani nevyhladzuje, takže to pôsobí natívne. Ak gesto začalo okrúhlou deltou a vyzeralo ako koliesko, prepne sa na 1:1 pri prvej neokrúhlej delte alebo keď prídu 3 udalosti za sebou s odstupom < 25 ms (prúd trackpadu ~60-120 Hz); rozbehnutý dobeh zárezu sa vtedy dokončí naraz, takže sa nestratí žiadna delta;
   - **koliesko myši:** gesto v riadkoch / stránkach (`deltaMode` 1 / 2, Firefox) alebo s veľkou okrúhlou deltou (≥ 50 px, násobok 100 / 120: Chrome, Edge, Safari) posúva o deltu zárezu (riadok = 100 / 3 px, teda 3 riadky = 100 px) s krátkym dobehom 0,28 s. Rýchle točenie sa sčíta;
   - **klávesy:** šípky po 48 px, PageDown / PageUp / medzerník (Shift = hore) o 87,5 % okna, ako Chrome, s dobehom 0,3 s. Home / End idú na prvú / poslednú sekciu;
   - **okraje:** zárez alebo kláves, ktorý by skončil bližšie k okraju ako polovica svojho kroku, dôjde na okraj (jeden zárez teda nikdy nepresunie viac ako 1,5 zárezu). Trackpad po skončení gesta dôjde na okraj, ak zastal bližšie ako `settleDist()` (max(48 px, 8 % okna)); rovnako dobeh po swipe na mobile;
@@ -204,15 +220,20 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Ponechať** z návrhu: preškrtnuté slovo „average“ a japonské znaky.
 - Pod nadpisom odseky z copy. „More about our philosophy >“ je viditeľné, ale neklikateľné.
 - Rozdelenie nadpisu a odsekov nie je jednoznačné, pozri kap. 4. Návrh používa ako nadpis prvú vetu a druhú ako tučný úvodný text.
+- **Zvislé centrovanie (2026-12-07):** HUD „Studio“ ostáva hore v rohu, obsahový blok (od vrchu verzálok nadpisu po spodok riadka „More about our philosophy“) je zvislo v strede **celej viditeľnej karty**: od jej horného okraja po spodok viditeľnej scény (vrch scény + `--scene-h`; pás `--peek-b` s navigáciou scén a vykúkajúci sused sa nerátajú). HUD sa do centrovania nepočíta, lebo je to malý štítok a oko meria voči okrajom karty (predchádzajúca verzia centrovala medzi HUD a spodok, blok pôsobil nízko: 930×925 EN 173 px od vrchu karty po verzálky vs. 129 px pod textom). **Optický posun:** stred bloku je 2 % viditeľnej výšky nad geometrickým stredom (`LIFT = 0.02`). **Mechanizmus:** jeden posun `--center-top` (margin nad nadpisom), ktorý počíta `center()` v `Studio.astro` (po `fit()`, pri resize / load / fonts): pri `--center-top: 0px` zmeria vrch verzálok (cez `measureText`) a spodok posledného riadka a posunie blok dole na cieľ. Nikdy nie hore (margin HUD je minimálna medzera medzi HUD a nadpisom, nezrazia sa) a najviac o voľné miesto (box nikdy nenarastie). Bez skriptu centrujú auto marginy pod HUD. Keď sa obsah do scény nezmestí, voľné miesto je 0 a obsah začína hneď pod HUD ako predtým (dve zastávky, resp. `--fit` na telefóne). Pri natiahnutej scéne (`data-reels-stretch`, kap. 6) ostáva obsah hore. Výsledok, medzera od vrchu karty po verzálky / od textu po spodok viditeľnej scény (Chromium aj WebKit): 930×925 EN 134 / 168, SK 114 / 148; 726×930 EN 94 / 123, SK 95 / 125; 1440×900 EN 100 / 101, SK 106 / 80 a 1280×800 EN 93 / 78, SK 99 / 60 (obmedzené minimálnou medzerou pod HUD, obsah začína hneď pod ním); 390×844 EN 86 / 40, SK 83 / 20 a 375×667 EN 50 / 18, SK 46 / 31 (bez voľného miesta, resp. s `--fit`).
 
 ### Mujo
 - **Pozadie (pripnuté):**
   - obrovský **dekoratívny** odpočítavací časovač v Mujo farbách (`#F59EB8`, `#1F121C`, `#FFF7FA`), v štýle grail. Neodpočítava nič konkrétne;
+  - **rozloženie (2026-12-07):** od 761 px jeden riadok `HH:MM:SS` vodorovne v strede za telefónom. Do 760 px (tá istá hranica ako zvyšok mobilného layoutu v `global.css` a `mobile()` v skripte Mujø) tri riadky HH / MM / SS, každá dvojica číslic **spolu v strede obrazovky** za telefónom, ktorý zakryje ich stred (poradie vrstiev: číslice, lupene, telefón). Predtým sa dvojice roztiahli na 94vw (jedna číslica pri každom okraji vedľa telefónu) a pôsobili ako dva voľné stĺpce. Veľkosť číslic aj telefónu ostáva odvodená od pásu medzi nadpisom a riadkom appky (`--cf`, `--cy`), takže sú zvislo vyvážené a nezasahujú do spodnej lišty navigácie scén (tá je mimo `--scene-h`);
   - **obrys (rysy) iPhonu** s obrazovkou Mujo appky;
-  - lietajúce **sakurové lupene**, presne ako na home screene appky (modul `petals-web`, kap. 9).
+  - lietajúce **sakurové lupene**, presne ako na home screene appky (modul `petals-web`, kap. 9);
+  - **vľavo dole (2026-12-07):** hore badge „Download on the App Store“, pod ním riadok appky (ikona, „Mujø“, podtitul). Poradie v DOM je rovnaké (aj pre Tab a čítačky). Stavový štítok vpravo je v úrovni riadku appky: jeho spodok je na spodku podtitulu a ďalšie riadky rastú nahor. Šírka je voľné miesto vpravo od riadku appky (mínus 16 px medzera), na desktope najviac 40 %. Keď je to miesto užšie ako 110 px, štítok ide vyššie vedľa badge App Store (spodok na spodku badge, šírka = miesto vpravo od badge). Polohu a šírku meria `layoutStatus()` v `Mujo.astro` z vykreslených boxov (pri resize, load, fonts, `noroom:leave`) a nastaví `--st-bottom` / `--st-max`; CSS hodnoty sú len záloha pred skriptom. Merané (Chromium aj WebKit): voľné miesto vpravo od riadku appky 375 px EN 117 px, SK 21 px; 390 px EN 132 px, SK 36 px. SK podtitul je na telefóne pridlhý, takže SK do 760 px ide vedľa badge (375 px: 195 px, 390 px: 210 px), EN zostáva pri riadku appky. Pod 360 px je štítok skrytý (EN 63 px vedľa riadku appky, vedľa badge 140 px by mal až päť riadkov a siahal by do číslic odpočtu). **Zalamovanie po vetách:** text sa delí na vety (za „. “), každá je `span.mujo__st` ako inline-block, takže riadok sa láme len medzi vetami a viac viet sa zmestí na jeden riadok. Vetu, ktorá je širšia ako celý štítok, zalomí vnútri (záloha proti pretečeniu): dnes len 375 px EN „No scores to chase.“ (129 px vs. 117 px) a na telefóne EN „Just awareness, not restriction.“ (218 px). Rovnakú štruktúru vytvára skript pri zmene kroku (`setStatus`). Štítok je `aria-hidden` ako predtým. Ikona v riadku appky aj v notifikácii je ten istý obrázok `mujo-icon.webp` (nie textový glyf), „ø“ je v ňom vycentrované (merané v Playwright, odchýlka ≤ 0,2 px).
 - **Karta (na celú šírku, nenatočená):** bloky funkcií Mujo z copy.
+  - Medzera nad nadpisom „Mujø“ je padding `.card__inner` (rovnaká plynulá hodnota ako bočný okraj, `clamp(40px, 5.5vw, 80px)`), nie margin nadpisu. Margin `.card__head` predtým prepadol (margin collapse) cez `.card__inner` aj `.card` nad kartu, takže nadpis sa lepil na horný okraj karty a nad kartou bol pás pozadia.
 - **Po karte:** pozadie v zmenenom stave (rámy D5/M5):
   - časovač ukazuje `00:00:00`;
+  - časovač **v obrazovke telefónu** ukazuje len jedno „ø“ (bez dvojbodky, vycentrované na mieste časovača, ako skutočná appka po vypršaní času), na všetkých šírkach, lebo je to obsah appky. Pri scrolle späť hore sa vráti bežný časovač (napr. 1:24). Veľké číslice za telefónom ostávajú `00`. Glyf „ø“ je v Nunito (latin subset z Google Fonts). Telefón je `aria-hidden`, pre čítačky sa nič nemení;
   - lupene sa zastavia ako v appke;
   - na telefóne sa objaví notifikácia.
 - Text notifikácie napísala session s návrhom a používateľ ho **zatiaľ neschválil** (kap. 8).
@@ -230,7 +251,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Design artefakt (súkromný):** https://claude.ai/artifact/G9tpw8ZnycPTM2kBbrRu9t
   - plátno s 12 rámami;
   - desktop: Main/Hero, D2-Studio, D3-Mujo, D4-Mujo-card, D5-Mujo-timesup, D6-Footer;
-  - mobil: M1–M6 v rovnakom poradí;
+  - mobil: M1-M6 v rovnakom poradí;
   - každý rám je živý prototyp scrollu.
 - **Čo sa používateľovi páči:**
   - scrollovanie, „presne tak som si to predstavoval“;
@@ -245,7 +266,7 @@ Presné znenie je v prílohe A. Štruktúra:
 ### Spätná väzba k implementácii (2026-12-06)
 
 - **Názov appky je „Mujø“** (s ø) všade na webe, aj keď copy v prílohe A píše „Mujo“.
-- **Ikari (怒り) = hnev**, nie „energia“. Štítky upraviť (napr. „怒り Ikari — anger“).
+- **Ikari (怒り) = hnev**, nie „energia“. Štítky upraviť (napr. „怒り Ikari - anger“).
 - **Notifikácia** musí mať text, ktorý reálne používa appka (`Mujo/ActivityMonitor/NotificationDelivery.swift`): pri nule title „Nothing remains.“, body „You've reached the time you chose for today.“
 - **App Store odkaz Mujø:** https://apps.apple.com/sk/app/mujø-screen-time-awareness/id6814194183
 - **Scroll:** jedno gesto = vždy len jedna sekcia, aj pri silnom ťahu (najmä z karty Mujø hore).
@@ -253,7 +274,7 @@ Presné znenie je v prílohe A. Štruktúra:
 ### Spätná väzba z mobilu (2026-12-07, iPhone Safari)
 
 - Páči sa mu, že vidno susedné sekcie aj za stavovým riadkom a spodným panelom Safari. Má to tak byť **vždy**, na mobile aj PC (kap. 6, Náhľad susedných sekcií).
-- **Chyba:** zo Studio nadol prvé gesto posunulo stránku len o pár px a pri návrate hore Studio skončilo posunuté pod stavový riadok, horný a spodný okraj boli svetlé pruhy bez susedov. Príčina: JS počítal s `innerHeight`, CSS s `svh`; v Safari sa líšia, takže Studio dostalo koncovú zarážku 40–60 px pod začiatkom. Svetlé pruhy mali farbu karty Mujø (`#FFF7FA`); najpravdepodobnejšie ich spôsobila jej lišta prilepená k hornému okraju (Safari 26 farbí svoje lišty podľa fixed / sticky prvkov pri okraji). Na reálnom iPhone to zatiaľ overené nie je. Opravené rámcom scény, pravidlom bez malých zarážok a bez prvkov prilepených k okraju (kap. 6).
+- **Chyba:** zo Studio nadol prvé gesto posunulo stránku len o pár px a pri návrate hore Studio skončilo posunuté pod stavový riadok, horný a spodný okraj boli svetlé pruhy bez susedov. Príčina: JS počítal s `innerHeight`, CSS s `svh`; v Safari sa líšia, takže Studio dostalo koncovú zarážku 40-60 px pod začiatkom. Svetlé pruhy mali farbu karty Mujø (`#FFF7FA`); najpravdepodobnejšie ich spôsobila jej lišta prilepená k hornému okraju (Safari 26 farbí svoje lišty podľa fixed / sticky prvkov pri okraji). Na reálnom iPhone to zatiaľ overené nie je. Opravené rámcom scény, pravidlom bez malých zarážok a bez prvkov prilepených k okraju (kap. 6).
 - Odstránené scroll hinty (aj i18n kľúče `hero.hint`, `hero.scroll`; zo stavového štítku Mujø vypadlo „· scroll to read“ / „· čítaj ďalej“).
 - Karta Mujø má decentný progress scrollovania vo farbách Mujø (kap. 6, Karty na celú obrazovku).
 - **Footer pruhy:** bez medzier, postupne od širšieho po užší. Poradie farieb ostáva (posledná je Biela `#EAE6E1`).
@@ -265,7 +286,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Hero:**
   - celá plocha oranžová `#FF4E1B` s čiernym textom, lebo biela na oranžovej mala príliš nízky kontrast;
   - vedľa obrovského „WE“ je „valec“ so všetkými 8 koncovkami: aktívna plná, susedné vyblednuté;
-  - drobné HUD štítky (01/04, 愛 Ai — calm · 怒り Ikari — energy).
+  - drobné HUD štítky (bez číslovania, 愛 Ai - love · 怒り Ikari - anger).
 - **Studio:**
   - pri vstupe riadky zájdu na miesto a oranžová čiara preškrtne „AVERAGE.“;
   - „More about our philosophy >“ je sivé, neklikateľné, so žltým štítkom SOON.
@@ -285,7 +306,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Kód prototypu** je v Design artefakte. Dá sa prečítať nástrojom na claude.ai artefakty, ak je dostupný, a môže slúžiť ako referencia pri implementácii.
 
 **Otázky z návrhu, odpovede používateľa (2026-12-06):**
-1. Text notifikácie „Time's up. Finish what you're doing — nothing is locked.“ a stavové štítky: **zatiaľ placeholder**, v kóde označiť ako neschválený, doladí sa neskôr.
+1. Text notifikácie „Time's up. Finish what you're doing - nothing is locked.“ a stavové štítky: **zatiaľ placeholder**, v kóde označiť ako neschválený, doladí sa neskôr.
 2. Farba karty: farby sa berú **výhradne zo `Styling.pages`** a pre Mujo z Mujo projektu. Karta v Mujo je teda `#FFF7FA` (Mujo svetlé pozadie), nie `#FFFFFF`.
 3. Zebra: **stojaca a chodí** (súčasný stav), občas sa prevalí ako v logu.
 4. Odkazy vo footeri: môžu tam byť, ale zatiaľ **neklikateľné**. Adresy sa doplnia neskôr.
@@ -387,10 +408,10 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Typová kontrola:** `sk.ts` je typovaný ako `Dict` (= tvar `en.ts`). Chýbajúci alebo nadbytočný kľúč neprejde cez `astro check`, ktorý beží v `npm run build` (devDependencies `@astrojs/check` + `typescript`). Hero má presne 8 koncoviek (typ `Eight`), dvojriadkové titulky Mujø (`headlineRun`, `headlineDone`) sú dvojice (typ `Pair`).
 - **Stránka:** obsah je v `src/components/Home.astro` (sekcie + skript reels). `src/pages/index.astro` a `src/pages/sk/index.astro` ho len vykreslia s `lang="en"` / `lang="sk"`.
 - **Hlavička (`Base.astro`):** `<html lang>`, `og:locale` (`en_US` / `sk_SK`) + `og:locale:alternate`, canonical pre každý jazyk a `<link rel="alternate" hreflang="en|sk|x-default">` na oboch verziách (zapne ich prop `path`).
-- **Prepínač EN / SK** (`src/components/LangSwitch.astro`): v hornej HUD lište hera, zavesený naľavo od „01 / 04“ (nezaberá miesto, ostatné štítky sa neposunú), a vo footeri vedľa „© 2026 Aikari Studio“ (na mobile ≤ 760 px na výšku na vlastnom riadku pod ním, aby nezasahoval do fľaše). Odkazuje na tú istú stránku v druhom jazyku. Farby len dedí (`currentColor`), obe skratky sú v plnej sile (na oranžovom hero kontrast ≈ 5,8 : 1); aktuálny jazyk je podčiarknutý, druhý pri hoveri bodkovane. Dotyková plocha každej skratky je ≥ 24 × 24 px (27 × 31 px). Prístupný názov obsahuje viditeľný text: „EN – English“, „SK – Slovenčina“.
+- **Prepínač EN / SK** (`src/components/LangSwitch.astro`): v hornej HUD lište hera vpravo, a vo footeri vedľa „© 2026 Aikari Studio“ (na mobile ≤ 760 px na výšku na vlastnom riadku pod ním, aby nezasahoval do fľaše). Odkazuje na tú istú stránku v druhom jazyku. Farby len dedí (`currentColor`), obe skratky sú v plnej sile (na oranžovom hero kontrast ≈ 5,8 : 1); aktuálny jazyk je podčiarknutý, druhý pri hoveri bodkovane. Dotyková plocha každej skratky je ≥ 24 × 24 px (27 × 31 px). Prístupný názov obsahuje viditeľný text: „EN - English“, „SK - Slovenčina“.
 - **Angličtina je vždy predvolená.** Do SK sa prechádza len ručne prepínačom: žiadne automatické presmerovanie ani detekcia jazyka prehliadača. `hreflang` ostáva (informuje len vyhľadávače).
-- **Japonské značky:** `lang="ja"` majú len samotné znaky 愛 / 怒り (helper `jaParts()` v `src/i18n/index.ts`), nie celé štítky („愛 Ai — calm …“), v hero, Studio aj footeri, v EN aj SK.
-- **Navigácia scén:** prístupný názov tlačidla obsahuje viditeľný štítok slovo za slovom (WCAG 2.5.3): EN „Go to Hero“ …, SK „Prejsť na scénu Úvod“, „Prejsť na scénu karta“, „Prejsť na scénu koniec“ … (štítok v 1. páde, takže sedí aj „Pätička“, nie „pätičku“).
+- **Japonské značky:** `lang="ja"` majú len samotné znaky 愛 / 怒り (helper `jaParts()` v `src/i18n/index.ts`), nie celé štítky („愛 Ai - love …“), v hero, Studio aj footeri, v EN aj SK.
+- **Navigácia scén:** prístupný názov tlačidla obsahuje viditeľný štítok slovo za slovom (WCAG 2.5.3): EN „Go to top“, „Go to Studio“ …, SK „Prejsť hore“, „Prejsť na scénu Štúdio“, „Prejsť na scénu Mujø“ … (štítok v 1. páde, takže sedí aj „Pätička“, nie „pätičku“).
 - **Slovenská typografia (automaticky):** `getDict('sk')` prejde všetky reťazce slovníka (rekurzívne, raz pri builde) funkciou `slovakTypography()` v `src/i18n/index.ts`. Za jednopísmenové slová (a, i, k, o, s, u, v, z, aj veľké) a medzi číslo a jednotku / slovo („10 %“, „15 minút“, „90 minút“) vloží nezlomiteľnú medzeru U+00A0, takže jednopísmenové slovo nikdy nezostane na konci riadku. V `sk.ts` sa preto píšu obyčajné medzery. Funkcia je idempotentná a písmeno na úplnom konci reťazca (ručne zalomené riadky nadpisu) nemení. Angličtina sa nespracúva, rovnako ako `meta` (title, description, og), kde by U+00A0 nemal zmysel.
 - **Telefón v sekcii Mujø** ukazuje skutočné UI appky. Appka je len anglická, preto „REMAINING“, „now“ a text notifikácie ostávajú po anglicky aj v SK verzii.
 
@@ -413,7 +434,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Zastávky scrollu** sú v SK rovnaké ako v EN na všetkých testovaných veľkostiach (1440×900, 1280×720, 1024×768, 390×844, 360×740: jedna zastávka Studio; 320×640: Studio + koniec Studio, ako v EN; 844×390 už dostane obrazovku „málo miesta“, kap. 6).
 - **Riadkovanie:** slovenské verzálky s diakritikou (É, Í, Á, Š …) siahajú do 0,91 em, pri anglickom 0,84 by sa dotýkali riadku nad sebou. SK má preto `line-height: 1` (desktop) a `1.02` (mobil, pravidlá `:lang(sk)` v `Studio.astro`). Vyšší riadok vyvažuje SK výškový limit písma 0,9× (`9svh`, `14.4svh − 41.47px` namiesto `10svh`, `16svh − 46.08px`), takže blok nadpisu je vysoký zhruba ako anglický a scéna sa na bežných notebookoch (1280×720 … 1536×864) zmestí na jednu obrazovku. Anglické pravidlá sa nezmenili.
 - **Hero:** koncovka 1 je „robíme parádne apky, čo pomáhajú“ (prídavné meno predáva nadšenie ako „great“ v EN). V plnom reze je najširšia zo SK koncoviek, no od navigácie scén ostáva rovnako ďaleko ako najdlhšia anglická (1280×720: SK 30 px, EN 28 px; 1440×900: SK 43 px, EN 40 px). Na mobile sa frázy môžu zalomiť na 2 riadky (pri 360 px koncovky 1, 2 a 4, pri 320 px 1, 2, 4 a 5; výška riadka valca 60 px to unesie, rovnako ako v EN).
-- **Hero, koncovka 2 (2026-12-07):** dlhšie „navrhujeme tak, aby naša práca vynikla“ sa na desktope nezmestilo vedľa navigácie scén (valec má `white-space: nowrap`, `overflow: hidden`). Používateľ vybral „robíme dizajn, ktorý vynikne“. Štítok navigácie „— čas vypršal“ je skrátený na „— koniec“, aby SK navigácia nebola širšia ako EN (pri ~1260–1290 px sa inak dotýkala textu karty a susednej koncovky).
+- **Hero, koncovka 2 (2026-12-07):** dlhšie „navrhujeme tak, aby naša práca vynikla“ sa na desktope nezmestilo vedľa navigácie scén (valec má `white-space: nowrap`, `overflow: hidden`). Používateľ vybral „robíme dizajn, ktorý vynikne“. Štítok navigácie „- čas vypršal“ bol skrátený na „- koniec“, aby SK navigácia nebola širšia ako EN; od 2026-12-07 navigácia podpoložky Mujø vôbec nemá (kap. 6, Navigácia scén).
 - **Kontrola koncov riadkov:** detektor v prehliadači (každé slovo cez `Range.getClientRects()`, koniec riadku = ďalšie slovo v tom istom bloku je nižšie alebo blok končí) nenašiel v SK žiadny riadok končiaci jednopísmenovým slovom pri 1440×900, 1280×720, 1024×768, 390×844, 360×740, 320×640 ani 844×390, vo všetkých zastávkach (844×390 bolo merané pred zavedením obrazovky „málo miesta“).
 
 ### Otvorené
@@ -427,13 +448,13 @@ Presné znenie je v prílohe A. Štruktúra:
 ```
 We …
 build great apps that help
-/ design to stand out
-/ create amazing websites
-/ philosophise about what is right
-/ are obsessed with improvement
-/ sweat the details
-/ are constantly improving
-/ are humans
+design to stand out
+create amazing websites
+philosophise about what is right
+are obsessed with improvement
+sweat the details
+are constantly improving
+are humans
 
 
 Aikari is a studio built on love for the craft and a refusal to settle for average. Everything we create has a human touch, because we care about quality and put a piece of ourselves into it.
@@ -494,15 +515,15 @@ Zdroj pravdy je `src/i18n/sk.ts`. Tón: hravý, sebavedomý, ľudský; tykanie. 
 ```
 My …
 robíme parádne apky, čo pomáhajú
-/ robíme dizajn, ktorý vynikne
-/ tvoríme skvelé weby
-/ filozofujeme o tom, čo je správne
-/ nevieme prestať vylepšovať
-/ sa pipleme s detailmi
-/ sa neustále zlepšujeme
-/ sme ľudia
+robíme dizajn, ktorý vynikne
+tvoríme skvelé weby
+filozofujeme o tom, čo je správne
+nevieme prestať vylepšovať
+sa pipleme s detailmi
+sa neustále zlepšujeme
+sme ľudia
 
-HUD: 愛 Ai — pokoj · 怒り Ikari — hnev / Veta 01 / 08
+HUD: 愛 Ai - láska · 怒り Ikari - hnev
 
 
 Aikari je štúdio postavené na láske k remeslu a odmietaní ~~priemernosti~~. Za všetkým, čo vytvárame, sú skutoční ľudia: záleží nám na kvalite a do každej veci dávame kus seba.
@@ -536,7 +557,7 @@ Si práve uprostred výskumu, keď ti blokovač apiek oznámi, že máš už len
 V Mujø si nastavíš vlastné pripomienky, koľko len chceš: pri 10 % limitu, pri 25 %, pri tretine, v polovici. Nastav ich tak, aby sa ti dobre plánovalo. Vždy budeš včas vedieť, koľko ti zostáva, a veci dokončíš po svojom.
 
 Widgety: čas uvidíš bez odomknutia
-Mnohé apky ti zostávajúci čas ukážu, až keď ich otvoríš. S Mujø ho máš tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.
+Mnohé apky ti zostávajúci čas ukážu, až keď ich otvoríš. S Mujø ho máš tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche, dokonca odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.
 
 Bez účtu. Bez predplatného. Zaplatíš raz.
 Poznáš to. Stiahneš apku, vytvoríš si účet, preklikáš sa úvodnými obrazovkami a vtom si pýta peniaze. Potom už buď platíš každý mesiac, alebo sa uspokojíš s osekanou verziou zadarmo.
@@ -549,15 +570,15 @@ Súkromie od základu: údaje nikdy neopustia tvoj telefón
 Mujø dokáže sledovať čas pred obrazovkou na všetkých zariadeniach Apple cez tvoj účet Apple, bez ďalšieho profilu a bez serverov tretích strán. Stačí v nastaveniach Času pred obrazovkou zapnúť „Zdieľať medzi zariadeniami“, a to na každom zariadení, ktoré chceš zahrnúť.
 
 Pozadie Mujø: Z dielne · iPhone / App Store badge „Stiahnuť v / App Store“
-Stavové štítky (PLACEHOLDER, neschválené ako v EN): Odpočítavanie beží / Čítaš — času ubúda / Čas vypršal · nič sa nezamklo · odlož telefón
+Stavové štítky (PLACEHOLDER, neschválené ako v EN): Jednoduchá. Žiadne blokovania. Žiadne streaky. Žiadne naháňanie skóre. / Čítaš - Jednoduchá. Žiadne blokovania. Žiadne streaky. / Čas vypršal. Nič sa nezamkne. Informácia, nie zákaz.
 Telefón (UI apky, len anglicky): REMAINING / Mujø · now / Nothing remains. / You've reached the time you chose for today.
 
 
-Footer: Aikari studio · 愛 pokoj + 怒り hnev
+Footer: Aikari studio · 愛 láska + 怒り hnev
 Štúdio: Domov, Filozofia · čoskoro / Apky: Mujø / Pomoc: Podpora / Právne: Ochrana súkromia, Podmienky používania / © 2026 Aikari Studio · EN / SK
 
-Navigácia scén: 01 Úvod / 02 Štúdio / 03 Mujø / — karta / — koniec / 04 Pätička
-  (aria: Prejsť na scénu Úvod / … Štúdio / … Mujø / … karta / … koniec / … Pätička)
+Navigácia scén: Hore / Štúdio / Mujø / Pätička
+  (aria: Prejsť hore / Prejsť na scénu Štúdio / … Mujø / … Pätička)
 Alt texty: Ikona apky Mujø / Ikona apky Mujø s odznakom 90 minút / Widget Mujø na ploche ukazuje zostávajúci čas 1:30
 Meta description: Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby, za ktorými stoja ľudia.
 

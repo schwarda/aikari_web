@@ -24,7 +24,7 @@
  * grouped into gestures: a gesture ends only after GESTURE_GAP ms without
  * wheel events (or when the deltas have died down and clearly rise again,
  * i.e. a new flick interrupting the inertia). A gesture that started a scene
- * change — or that arrived while one was animating — is swallowed until it
+ * change - or that arrived while one was animating - is swallowed until it
  * ends. A gesture that scrolled inside a free zone never changes the scene,
  * even when its inertia runs into the zone's edge; the next gesture does.
  * Touch works the same way: one swipe = at most one scene, and a swipe only
@@ -73,7 +73,7 @@
  * not move the page. On resize / rotation, or when the page height changes
  * (late images, fonts), the controller stays on the scene it was on before.
  * As a safety net, a page left between scenes (outside every stop and free
- * zone) by anything else — find in page, a scrollbar drag … — is aligned to
+ * zone) by anything else - find in page, a scrollbar drag … - is aligned to
  * the nearest scene once scrolling has been idle for IDLE_MS.
  *
  * While the "not enough room" screen is shown (NoRoom.astro) the controller
@@ -383,9 +383,9 @@ export function installReels(): Reels | null {
 
   /* ------------------------------ wheel ------------------------------ */
   // What the current wheel gesture has done so far:
-  //   idle    – nothing yet, it may still change the scene;
-  //   free    – it scrolled inside a free zone, so it never changes the scene;
-  //   blocked – it changed the scene or arrived during a change: swallowed.
+  //   idle    - nothing yet, it may still change the scene;
+  //   free    - it scrolled inside a free zone, so it never changes the scene;
+  //   blocked - it changed the scene or arrived during a change: swallowed.
   type GestureMode = 'idle' | 'free' | 'blocked';
   let mode: GestureMode = 'idle';
   let lastWheelT = -Infinity, peak = 0, trough = Infinity;
@@ -417,7 +417,7 @@ export function installReels(): Reels | null {
       // A pixel gesture taken for a wheel turns out to be a trackpad flick
       // (its first delta just happened to be round): a delta that is not
       // round, or three events in a row less than FAST_EVENT_MS apart (the
-      // trackpad's ~60–120 Hz stream). From now on 1:1, like the trackpad.
+      // trackpad's ~60-120 Hz stream). From now on 1:1, like the trackpad.
       if (notchy && e.deltaMode === 0 && abs >= 1 && (!roundDelta(abs) || fastRun >= 2)) notchy = false;
     }
 

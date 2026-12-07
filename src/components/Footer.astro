@@ -52,7 +52,6 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     <span style="background: var(--yellow)"></span>
     <span style="background: var(--teal)"></span>
     <span style="background: var(--peach)"></span>
-    <span style="background: var(--white)"></span>
   </div>
 
   <div class="foot__zebra" data-zebra data-zebra-speed="0.8" data-zebra-follow="footer" aria-hidden="true"></div>
@@ -63,8 +62,8 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
 <style>
   .foot {
     /* Five touching bands, widest on top, narrowing towards the bottom. */
-    --b1: 64px; --b2: 50px; --b3: 38px; --b4: 28px; --b5: 20px;
-    --bands: calc(var(--b1) + var(--b2) + var(--b3) + var(--b4) + var(--b5));
+    --b1: 64px; --b2: 50px; --b3: 38px; --b4: 28px;
+    --bands: calc(var(--b1) + var(--b2) + var(--b3) + var(--b4));
     --zebra-size: 96px;
     --bottle-h: min(720px, 80svh);
     position: relative;
@@ -127,7 +126,6 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   .foot__bands span:nth-child(2) { height: var(--b2); }
   .foot__bands span:nth-child(3) { height: var(--b3); }
   .foot__bands span:nth-child(4) { height: var(--b4); }
-  .foot__bands span:nth-child(5) { height: var(--b5); }
 
   .foot__zebra {
     position: absolute;
@@ -141,13 +139,13 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
 
   /* Desktop: no floor. Windows lower than 540 px get the "not enough room"
      screen (NoRoom.astro), so the footer is ≥ 520 px tall and its content
-     fits; the old 560 px floor made it taller than the scene in 540–579 px
-     windows, with an extra stop only 5–40 px below the first one.
+     fits; the old 560 px floor made it taller than the scene in 540-579 px
+     windows, with an extra stop only 5-40 px below the first one.
      Phones: the two-column grid needs 560 px. */
   @media (max-width: 760px) {
     .foot {
       min-height: 560px;
-      --b1: 40px; --b2: 31px; --b3: 24px; --b4: 18px; --b5: 13px;
+      --b1: 40px; --b2: 31px; --b3: 24px; --b4: 18px;
       --zebra-size: 60px;
       --bottle-h: min(400px, 48svh);
     }

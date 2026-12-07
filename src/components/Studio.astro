@@ -11,7 +11,7 @@ const t = getDict(lang).studio;
 const { desktopLines, mobileLines } = t;
 ---
 <section class="studio" data-stop="studio" data-stop-stretch aria-labelledby="studio-title">
-  <div class="hud studio__bar"><span>{t.bar}</span><span>{t.count}</span></div>
+  <div class="hud studio__bar"><span>{t.bar}</span></div>
 
   <h2 id="studio-title" class="sr-only">{t.heading}</h2>
 
@@ -56,9 +56,10 @@ const { desktopLines, mobileLines } = t;
        fits its content area (global.css, --scene-h) on common laptops
        (1280×650 … 1536×864) and phones (≥ ~700 px of height). The bottom
        padding is small on purpose (just clear of the band where Studio
-       peeks in above Mujø): min-height already leaves the free space below
-       short content, and a larger padding would push the peeking Mujø out
-       of the screen when the content is tall. */
+       peeks in above Mujø): the heading and the text are centred in the
+       visible card (--center-top, see .studio__head), and a
+       larger padding would push the peeking Mujø out of the screen when
+       the content is tall. */
     padding: 28px var(--pad) calc(var(--peek) + 6px);
     overflow: hidden;
     display: flex;
@@ -70,8 +71,21 @@ const { desktopLines, mobileLines } = t;
      the status bar (README ch. 6). */
   .studio > * { opacity: var(--leave, 1); }
 
+  /* Vertical centring: the content block (top of the heading's caps to the
+     last text line) is centred in the visible card, from its top edge to
+     the bottom of the visible scene (top + --scene-h, the --peek-b band
+     below is not part of it), slightly above the geometric centre. The HUD
+     is a small corner tag, so it does not count; the HUD margin stays the
+     minimum gap above the heading. The script below computes the one
+     offset, --center-top (margin above the heading), capped by the free
+     space so the box never grows. Content taller than the scene leaves no
+     free space: --center-top is 0 and it starts right under the HUD as
+     before (two stops or a content-based end stop, src/scripts/reels.ts).
+     A scene that reels.ts stretched (data-reels-stretch: blank space added
+     at its bottom so the two stops are far enough apart) keeps its content
+     at the top. Without the script, auto margins centre it below the HUD. */
   .studio__head {
-    margin: 0;
+    margin: var(--center-top, auto) 0 0;
     /* Acumin Pro is narrower than the old Archivo expanded: slightly larger
        size + wider tracking keeps every line as long as in the approved design.
        Height-bound too: 10svh, falling faster below ~768 px of height
@@ -127,8 +141,11 @@ const { desktopLines, mobileLines } = t;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: clamp(20px, 4.4vw, 64px);
     margin-top: clamp(20px, 4svh - 6px, 40px);
+    margin-bottom: auto;
     align-items: start;
   }
+  .studio[data-reels-stretch] .studio__head { margin-top: 0; }
+  .studio[data-reels-stretch] .studio__body { margin-bottom: 0; }
   .studio__lead {
     margin: 0;
     font-size: clamp(20px, 1.8vw, 28px);
@@ -235,10 +252,45 @@ const { desktopLines, mobileLines } = t;
     for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
     set(Math.round(hi * 1000) / 1000);
   }
-  fit();
-  window.addEventListener('resize', fit);
-  window.addEventListener('load', fit);
-  document.fonts?.ready.then(fit);
+  /* Vertical centring (see .studio__head): with --center-top 0 (content
+     right under the HUD), measure the block from the top of the heading's
+     caps (measureText) to the bottom of the last line and move it down so
+     its centre sits LIFT × the visible height above the centre of the
+     visible card (top edge to top + --scene-h). Never up (the HUD margin
+     is the minimum gap), never more than the free space (the box never
+     grows). A stretched scene keeps 0. */
+  const LIFT = 0.02;
+  const body = studio.querySelector<HTMLElement>('.studio__body')!;
+  const heads = Array.from(studio.querySelectorAll<HTMLElement>('.studio__head'));
+  const ctx = document.createElement('canvas').getContext('2d');
+  function capInset(el: HTMLElement) {
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight);
+    if (!ctx || !lh) return 0;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ctx.measureText('H');
+    const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+    if (!asc || !m.actualBoundingBoxAscent) return 0;
+    return (lh - asc - desc) / 2 + asc - m.actualBoundingBoxAscent;
+  }
+  function center() {
+    if (studio.dataset.reelsStretch !== undefined) return;
+    const head = heads.find((h) => h.offsetParent !== null);
+    if (!head) return;
+    const sr = studio.getBoundingClientRect();
+    const h = sceneFrame().h;
+    const capTop = head.getBoundingClientRect().top + capInset(head);
+    const bottom = more.getBoundingClientRect().bottom;
+    const free = sr.bottom - parseFloat(getComputedStyle(studio).paddingBottom) - body.getBoundingClientRect().bottom;
+    const want = sr.top + (h - (bottom - capTop)) / 2 - LIFT * h;
+    const off = Math.min(Math.max(0, want - capTop), Math.max(0, free));
+    if (off >= 1) studio.style.setProperty('--center-top', `${Math.round(off)}px`);
+  }
+  const layout = () => { studio.style.setProperty('--center-top', '0px'); fit(); center(); };
+  layout();
+  window.addEventListener('resize', layout);
+  window.addEventListener('load', layout);
+  document.fonts?.ready.then(layout);
 
   if (reducedMotion()) {
     studio.classList.add('is-struck');

@@ -15,7 +15,7 @@ import type { Dict, Eight, Feature, HeadLine, Pair } from './en';
 const endings: Eight = [
   'robíme parádne apky, čo pomáhajú',
   'robíme dizajn, ktorý vynikne',
-  'tvoríme skvelé weby',
+  'tvoríme krásne weby',
   'filozofujeme o tom, čo je správne',
   'nevieme prestať vylepšovať',
   'sa pipleme s detailmi',
@@ -32,7 +32,7 @@ const endings: Eight = [
 // the tight leading, a comma at a line end would touch the accents (É, Á …)
 // of the line below at some window ratios.
 // Slovak-specific splits and indents (vw), tuned for the same staggered
-// rhythm as the English heading — see README ch. 12.
+// rhythm as the English heading - see README ch. 12.
 const desktopLines: HeadLine[] = [
   { t: 'Aikari je štúdio', indent: 0 },
   { t: 'postavené na', indent: 22 },
@@ -76,7 +76,7 @@ const features: Feature[] = [
   },
   {
     title: 'Widgety: čas uvidíš bez odomknutia',
-    body: ['Mnohé apky ti zostávajúci čas ukážu, až keď ich otvoríš. S Mujø ho máš tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche a odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.'],
+    body: ['Mnohé apky ti zostávajúci čas ukážu, až keď ich otvoríš. S Mujø ho máš tam, kam sa aj tak pozeráš: widgety na zamknutej obrazovke, widgety na ploche, dokonca odznak na ikone apky so zostávajúcimi minútami. Vidíš, koľko času ti zostáva aj koľko z neho už ubehlo, a to bez odomknutia telefónu.'],
     media: true,
   },
   {
@@ -105,15 +105,12 @@ export const sk: Dict = {
   lang: { label: 'Jazyk' },
   hero: {
     brand: 'Aikari Studio',
-    ja: '愛 Ai — pokoj · 怒り Ikari — hnev',
-    count: '01 / 04',
+    ja: '愛 Ai - láska · 怒り Ikari - hnev',
     we: 'My',
     endings,
-    endingLabel: 'Veta',
   },
   studio: {
     bar: 'Štúdio',
-    count: '02 / 04',
     heading: 'Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti.',
     desktopLines,
     mobileLines,
@@ -127,9 +124,8 @@ export const sk: Dict = {
   },
   mujo: {
     bar: 'Z našej dielne',
-    count: '03 / 04',
     headlineRun: ['Väčšina apiek čas pripočítava.', 'Mujø ho odpočítava.'] as Pair,
-    headlineDone: ['Keď ukáže nulu, vieš', 'presne, kde je hranica.'] as Pair,
+    headlineDone: ['Keď ti vyprší čas.', 'Stále máš všetko pod kontrolou.'] as Pair,
     // The app itself is English only: the mock-up keeps its real UI text.
     phone: {
       remaining: 'REMAINING',
@@ -139,21 +135,20 @@ export const sk: Dict = {
       notiBody: 'You\'ve reached the time you chose for today.',
     },
     appIconAlt: 'Ikona apky Mujø',
-    appSub: 'Z dielne · iPhone',
+    appSub: 'Uvedomenie si času pred obrazovkou',
     store: { badge: '/img/app-store-badge-sk.svg', label: 'Stiahnuť na App Store' },
     // PLACEHOLDER (README ch. 8, Q1), translated like the English placeholders.
     status: {
-      run: 'Odpočítavanie beží',
-      read: 'Čítaš — času ubúda',
-      done: 'Čas vypršal · nič sa nezamklo · odlož telefón',
+      run: 'Jednoduchá. Žiadne blokovania. Žiadne streaky. Žiadne naháňanie skóre.',
+      read: 'Čítaš - Jednoduchá. Žiadne blokovania. Žiadne streaky. Žiadne naháňanie skóre.',
+      done: 'Čas vypršal. Nič sa nezamkne. Informácia, nie zákaz.',
     },
-    cardBar: 'Z našej dielne — Mujø',
     features,
     widgetAlt: 'Widget Mujø na ploche ukazuje zostávajúci čas 1:30',
     badgeAlt: 'Ikona apky Mujø s odznakom 90 minút',
   },
   footer: {
-    ja: '愛 pokoj + 怒り hnev',
+    ja: '愛 láska + 怒り hnev',
     cols: { studio: 'Štúdio', apps: 'Apky', help: 'Pomoc', legal: 'Právne' },
     home: 'Domov',
     philosophy: 'Filozofia · čoskoro',
@@ -169,11 +164,10 @@ export const sk: Dict = {
     label: 'Scény',
     // "Prejsť na scénu <label>": the accessible name keeps the visible label
     // word for word (nominative), so voice control ("klikni Pätička") works.
-    hero: { label: '01 Úvod', aria: 'Prejsť na scénu Úvod' },
-    studio: { label: '02 Štúdio', aria: 'Prejsť na scénu Štúdio' },
-    mujo: { label: '03 Mujø', aria: 'Prejsť na scénu Mujø' },
-    card: { label: '— karta', aria: 'Prejsť na scénu karta' },
-    timesup: { label: '— koniec', aria: 'Prejsť na scénu koniec' },
-    footer: { label: '04 Pätička', aria: 'Prejsť na scénu Pätička' },
+    // The first entry is an adverb ("Hore" = top), so it reads "Prejsť hore".
+    hero: { label: 'Úvod', aria: 'Prejsť hore' },
+    studio: { label: 'Štúdio', aria: 'Prejsť na scénu Štúdio' },
+    mujo: { label: 'Mujø', aria: 'Prejsť na scénu Mujø' },
+    footer: { label: 'Pätička', aria: 'Prejsť na scénu Pätička' },
   },
 };

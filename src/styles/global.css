@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
- * Aikari Studio — global tokens
+ * Aikari Studio - global tokens
  * Colours come ONLY from Styling.pages (brand) and the Mujo app (Mujo
  * section). Never add another hex value: derive tints with opacity or
  * color-mix() of these tokens.
@@ -19,7 +19,7 @@
   --mujo-dark: #1F121C;
   --mujo-light: #FFF7FA;
 
-  /* Fonts — change in one place.
+  /* Fonts - change in one place.
      Acumin Pro (Adobe Fonts kit, see Base.astro) stands in for the brand's
      Acumin Variable Concept Wide; headings use the Extra Light cut (200). */
   --font-display: 'acumin-pro', 'Helvetica Neue', Arial, sans-serif;
@@ -47,12 +47,23 @@
      nor the peeks jump. reels.ts reads these values through a probe
      (src/scripts/scene.ts, sceneFrame()), never from innerHeight. */
   --peek: 20px;
+  /* Room of the scene nav's bottom bar (SceneNav.astro), 0 where the nav is
+     the rail on the right: the bar floats in the bottom band, above the
+     safe-area inset, and the next section still peeks in above it. */
+  --snav-h: 0px;
+  --snav-gap: 0px;
+  --snav-space: calc(var(--snav-h) + var(--snav-gap));
   --peek-t: calc(var(--peek) + env(safe-area-inset-top, 0px));
-  --peek-b: calc(var(--peek) + env(safe-area-inset-bottom, 0px));
+  --peek-b: calc(var(--peek) + var(--snav-space) + env(safe-area-inset-bottom, 0px));
   --scene-h: calc(100vh - var(--peek-t) - var(--peek-b));
 }
 @supports (height: 100svh) {
   :root { --scene-h: calc(100svh - var(--peek-t) - var(--peek-b)); }
+}
+
+/* Same switch as SceneNav.astro: rail from 1260 px with a fine pointer, bottom bar otherwise. */
+@media (max-width: 1259px), (pointer: coarse) {
+  :root { --snav-h: 44px; --snav-gap: 8px; }
 }
 
 @media (max-width: 760px) {
@@ -90,7 +101,7 @@ img { display: block; max-width: 100%; }
 
 /* Reels mode (set by src/scripts/reels.ts when motion is allowed):
    the page is moved scene by scene, so the native scrollbar is hidden. */
-/* overflow-anchor: none — reels.ts re-aligns to the current scene itself when the layout changes. */
+/* overflow-anchor: none - reels.ts re-aligns to the current scene itself when the layout changes. */
 html.reels { overscroll-behavior: none; scrollbar-width: none; overflow-anchor: none; }
 html.reels::-webkit-scrollbar { display: none; }
 html.reels body { overscroll-behavior: none; }

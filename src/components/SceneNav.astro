@@ -1,12 +1,19 @@
 ---
-// Small HUD navigation on the right edge: one entry per scene.
-// `stop` matches a [data-stop] name (see src/scripts/reels.ts).
+// Scene navigation: one entry per main section (README ch. 6, Navigácia scén).
+//   - wide screens (≥ 1260 px, fine pointer): small HUD rail on the right edge;
+//   - narrower or touch screens: a compact pill bar at the bottom right, clear of
+//     the home indicator / Safari toolbar (safe-area inset) and of the bottom
+//     edge, in the colours of the scene underneath. global.css reserves its
+//     room in the bottom band of the scene frame (--snav-space in --peek-b).
+// `stop` matches a [data-stop] name (see src/scripts/reels.ts). The whole Mujø
+// part (scene, card, time's up) is one entry; Home.astro maps the sub-scenes
+// to it and sets aria-current, data-scene (stop under the bar) and data-tone.
 import { getDict, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = getDict(lang).nav;
-const stops = ['hero', 'studio', 'mujo', 'card', 'timesup', 'footer'] as const;
+const stops = ['hero', 'studio', 'mujo', 'footer'] as const;
 const items = stops.map((stop) => ({ stop, ...t[stop] }));
 ---
 <nav class="snav hud" aria-label={t.label} data-snav hidden>
@@ -31,7 +38,6 @@ const items = stops.map((stop) => ({ stop, ...t[stop] }));
     transition: color 0.4s;
   }
   .snav[data-tone='dark'] { color: var(--black); }
-  .snav[hidden] { display: none; }
   .snav button {
     all: unset;
     cursor: pointer;
@@ -44,12 +50,71 @@ const items = stops.map((stop) => ({ stop, ...t[stop] }));
   .snav button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   .snav__label { opacity: 0.55; transition: opacity 0.3s; }
   .snav__bar { width: 10px; height: 2px; background: currentColor; transition: width 0.3s; }
-  .snav button.is-active .snav__label { opacity: 1; }
-  .snav button.is-active .snav__bar { width: 28px; }
+  .snav button[aria-current] .snav__label { opacity: 1; }
+  .snav button[aria-current] .snav__bar { width: 28px; }
 
-  /* Below 1260px (and on touch screens, e.g. a large tablet) the rail would
-     sit on top of the text; those screens navigate by swipe / keys. */
+  /* Below 1260 px (and on touch screens, e.g. a large tablet) the rail would
+     sit on top of the text, so the same entries become a bottom bar: a
+     right-aligned pill narrower than 90 % of the window that does not touch the bottom edge, so
+     Safari 26 never takes it for a toolbar colour (README ch. 6). Height
+     --snav-h (44 px tap targets), --snav-gap above the safe-area inset. */
   @media (max-width: 1259px), (pointer: coarse) {
-    .snav { display: none !important; }
+    .snav {
+      --snav-bg: var(--black);
+      --snav-fg: var(--white);
+      --snav-on: var(--white);
+      --snav-on-fg: var(--black);
+      top: auto;
+      /* Right-aligned like the rail: the next section's HUD label (left,
+         peeking in the bottom band) stays readable beside it. */
+      right: var(--pad);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + var(--snav-gap));
+      transform: none;
+      flex-direction: row;
+      gap: 0;
+      width: max-content;
+      max-width: 86vw;
+      height: var(--snav-h);
+      padding: 0 4px;
+      border-radius: calc(var(--snav-h) / 2);
+      background: var(--snav-bg);
+      color: var(--snav-fg);
+      /* Edge in the text colour, so the pill stays visible on a scene of
+         its own colour. */
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--snav-fg) 22%, transparent);
+      transition: background-color 0.4s, color 0.4s, box-shadow 0.4s;
+    }
+    /* The scene underneath (data-scene: the actual stop, so the card counts
+       as light although the entry is Mujø). Text at full strength on every
+       background; the active entry is an inverted chip. */
+    .snav[data-scene='hero'] { --snav-bg: var(--orange); --snav-fg: var(--black); --snav-on: var(--black); --snav-on-fg: var(--orange); }
+    .snav[data-scene='studio'] { --snav-bg: var(--white); --snav-fg: var(--black); --snav-on: var(--black); --snav-on-fg: var(--white); }
+    .snav[data-scene='mujo'],
+    .snav[data-scene='timesup'] { --snav-bg: var(--mujo-dark); --snav-fg: var(--mujo-light); --snav-on: var(--mujo-pink); --snav-on-fg: var(--mujo-dark); }
+    .snav[data-scene='card'] { --snav-bg: var(--mujo-light); --snav-fg: var(--mujo-dark); --snav-on: var(--mujo-pink); --snav-on-fg: var(--mujo-dark); }
+    .snav[data-scene='footer'] { --snav-bg: var(--black); --snav-fg: var(--white); --snav-on: var(--white); --snav-on-fg: var(--black); }
+
+    .snav button {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-height: var(--snav-h);
+      padding: 0 1px;
+    }
+    .snav button:focus-visible { outline-offset: -5px; border-radius: 999px; }
+    .snav__label {
+      opacity: 1;
+      padding: 0 10px;
+      line-height: 30px;
+      border-radius: 15px;
+      white-space: nowrap;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .snav button[aria-current] .snav__label { background: var(--snav-on); color: var(--snav-on-fg); }
+    .snav__bar { display: none; }
   }
+  @media (max-width: 359px) {
+    .snav__label { padding: 0 7px; }
+  }
+
+  .snav[hidden] { display: none; }
 </style>

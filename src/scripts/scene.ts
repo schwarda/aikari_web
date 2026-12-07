@@ -31,11 +31,11 @@ window.addEventListener('resize', () => { frameCache = null; requestFrame(); });
 
 /**
  * The scene frame in px (tokens in src/styles/global.css):
- *   t – band at the top where the previous section peeks in (--peek-t),
- *   b – the same at the bottom for the next section (--peek-b),
- *   h – height of a scene's content area (--scene-h),
- *   vh – t + h + b, the CSS viewport the scenes are laid out for (svh),
- *   p – the peek band itself (--peek, without the safe-area insets).
+ *   t - band at the top where the previous section peeks in (--peek-t),
+ *   b - the same at the bottom for the next section (--peek-b),
+ *   h - height of a scene's content area (--scene-h),
+ *   vh - t + h + b, the CSS viewport the scenes are laid out for (svh),
+ *   p - the peek band itself (--peek, without the safe-area insets).
  * A scene's stop puts its top at y = t on the screen. Read from a hidden
  * probe so it always matches the CSS (window.innerHeight can differ from
  * svh, e.g. in Safari on iOS, where it changed tiny overflows into stops).

@@ -32,22 +32,64 @@ const { meta } = getDict(lang);
 
 <script>
   import { installReels } from '../scripts/reels';
+  import { docTop, sceneFrame } from '../scripts/scene';
 
   const reels = installReels();
   const nav = document.querySelector<HTMLElement>('[data-snav]');
-  if (reels && nav) {
+
+  // Scene nav (SceneNav.astro): main sections only. The Mujø part has three
+  // stops (scene, card, time's up) and one entry; "-end" stops belong to
+  // their scene.
+  const SECTION: Record<string, string> = { card: 'mujo', timesup: 'mujo' };
+  const sceneOf = (stop: string) => stop.replace(/-end$/, '');
+  const sectionOf = (stop: string) => { const s = sceneOf(stop); return SECTION[s] || s; };
+  function markNav(stop: string) {
+    if (!nav) return;
+    const scene = sceneOf(stop);
+    const section = sectionOf(stop);
+    nav.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => {
+      if (b.dataset.go === section) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    // Colours of the scene underneath: the rail switches dark / light text
+    // (dark on the orange hero, Studio and the Mujø card), the bottom bar
+    // takes the scene's palette (data-scene).
+    nav.dataset.scene = scene;
+    nav.dataset.tone = ['hero', 'studio', 'card'].includes(scene) ? 'dark' : 'light';
+  }
+
+  if (nav) {
     nav.hidden = false;
     const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-go]'));
-    buttons.forEach((b) => b.addEventListener('click', () => {
-      const i = reels.stops().findIndex((s) => s.name === b.dataset.go);
-      if (i >= 0) reels.goTo(i);
-    }));
-    reels.onChange((i, stops) => {
-      const name = (stops[i]?.name || '').replace(/-end$/, '');
-      buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.go === name));
-      // Dark text on the light scenes (orange hero, Studio, Mujo card), light text elsewhere.
-      nav.dataset.tone = ['hero', 'studio', 'card'].includes(name) ? 'dark' : 'light';
-    });
+    if (reels) {
+      buttons.forEach((b) => b.addEventListener('click', () => {
+        const i = reels.stops().findIndex((s) => s.name === b.dataset.go);
+        if (i >= 0) reels.goTo(i);
+      }));
+      reels.onChange((i, stops) => markNav(stops[i]?.name || ''));
+    } else {
+      // Reduced motion (no reels controller, native scrolling): jump to the
+      // section's top at the scene frame's top band, no animation; the active
+      // entry is the scene across the middle of the content area.
+      const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'));
+      buttons.forEach((b) => b.addEventListener('click', () => {
+        const el = scenes.find((s) => s.dataset.stop === b.dataset.go);
+        if (el) window.scrollTo(0, Math.max(0, docTop(el) - sceneFrame().t));
+      }));
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const f = sceneFrame();
+        const line = f.t + f.h / 2;
+        let cur = scenes[0];
+        for (const el of scenes) if (el.getBoundingClientRect().top <= line) cur = el;
+        if (cur) markNav(cur.dataset.stop || '');
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      update();
+    }
   }
 
   // "Not enough room" screen (NoRoom.astro): while it is shown the page is

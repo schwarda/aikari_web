@@ -49,7 +49,7 @@ export function getDict(lang: Lang): Dict {
 }
 
 /** Splits a label into Latin text and the Japanese marks 愛 / 怒り, so only the
- *  marks get lang="ja": `[{ text: '愛', ja: true }, { text: ' Ai — calm', ja: false }]`. */
+ *  marks get lang="ja": `[{ text: '愛', ja: true }, { text: ' Ai - love', ja: false }]`. */
 export function jaParts(s: string): { text: string; ja: boolean }[] {
   return s.split(/(愛|怒り)/).filter(Boolean).map((text) => ({ text, ja: text === '愛' || text === '怒り' }));
 }

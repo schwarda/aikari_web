@@ -10,9 +10,11 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = getDict(lang).mujo;
 const features = t.features;
-const pad = (n: number) => String(n).padStart(2, '0');
 const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
 const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
+/** Status label split into sentences; each one is rendered as an unbreakable
+ *  unit (.mujo__st), so lines break only between sentences. Same rule in the script. */
+const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
 ---
 <section class="mujo" data-mujo aria-labelledby="mujo-title">
   <!-- Pinned background. It is visible in the "mujo" and "timesup" scenes
@@ -33,7 +35,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
         <span class="mujo__d" data-d={k}>{d}</span>
       </>))}</div>
       <div class="only-m mujo__count-m">{[0, 2, 4].map((k) => (
-        <div class="mujo__row mujo__pair">
+        <div class="mujo__row">
           <span class="mujo__d" data-d={k}>{START_DIGITS[k]}</span>
           <span class="mujo__d" data-d={k + 1}>{START_DIGITS[k + 1]}</span>
         </div>
@@ -42,7 +44,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 
     <div class="mujo__petals" data-petals="bg" aria-hidden="true"></div>
 
-    <div class="hud mujo__bar"><span>{t.bar}</span><span>{t.count}</span></div>
+    <div class="hud mujo__bar"><span>{t.bar}</span></div>
 
     <div class="mujo__headline display" data-dim="soft">
       <p class="mujo__hl mujo__hl--run">
@@ -81,17 +83,18 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
       </div>
     </div>
 
+    <!-- App Store badge on top, app row (icon, name, subtitle) below it; DOM order = reading order. -->
     <div class="mujo__app" data-dim="soft">
+      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" data-store>
+        <img src={t.store.badge} alt={t.store.label} width="120" height="40">
+      </a>
       <div class="mujo__app-id">
         <img src="/img/mujo-icon.webp" alt={t.appIconAlt} width="52" height="52">
         <div><div class="mujo__app-name">Mujø</div><div class="hud mujo__app-sub">{t.appSub}</div></div>
       </div>
-      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" data-store>
-        <img src={t.store.badge} alt={t.store.label} width="120" height="40">
-      </a>
     </div>
     <!-- PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1) -->
-    <div class="hud mujo__status" data-status data-st-run={t.status.run} data-st-read={t.status.read} data-st-done={t.status.done} aria-hidden="true">{t.status.run}</div>
+    <div class="hud mujo__status" data-status data-st-run={t.status.run} data-st-read={t.status.read} data-st-done={t.status.done} aria-hidden="true">{sentences(t.status.run).map((x, i) => <>{i > 0 && ' '}<span class="mujo__st">{x}</span></>)}</div>
   </div>
   </div>
   </div>
@@ -101,7 +104,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
        below it at its last stop (README ch. 6), so the Mujø scene peeks in
        there with its HUD instead of a plain dark strip. -->
   <div class="mujo__spacer" data-stop="mujo">
-    <div class="hud mujo__rail mujo__rail--above" aria-hidden="true"><span>{t.bar}</span><span>{t.count}</span></div>
+    <div class="hud mujo__rail mujo__rail--above" aria-hidden="true"><span>{t.bar}</span></div>
   </div>
 
   <!-- Full-width card (not rotated) -->
@@ -110,16 +113,12 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   <article class="card" data-stop="card" data-stop-free data-card data-card-host>
     <CardProgress />
     <div class="card__inner">
-      <div class="hud card__bar">
-        <span>{t.cardBar}</span>
-      </div>
       <div class="card__head">
         <img src="/img/mujo-icon.webp" alt="" width="72" height="72">
         <h2 id="mujo-title" class="display">Mujø</h2>
       </div>
       {features.map((f, i) => (
         <div class="row">
-          <div class="row__num hud">{pad(i + 1)}</div>
           <h3>{f.title}</h3>
           <div class="row__body">
             {f.body.map((p) => <p>{p}</p>)}
@@ -133,12 +132,12 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
         </div>
       ))}
       <!-- The card's bottom edge: what peeks in above the time's-up scene. -->
-      <div class="hud card__end" aria-hidden="true"><span>{t.cardBar}</span><span>{pad(features.length)} / {pad(features.length)}</span></div>
+      <div class="card__end" aria-hidden="true"></div>
     </div>
   </article>
 
   <div class="mujo__spacer" data-stop="timesup">
-    <div class="hud mujo__rail mujo__rail--below" aria-hidden="true"><span>{t.bar}</span><span>{t.count}</span></div>
+    <div class="hud mujo__rail mujo__rail--below" aria-hidden="true"><span>{t.bar}</span></div>
   </div>
 </section>
 
@@ -331,7 +330,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     z-index: 3;
     display: flex;
     gap: 10px;
-    align-items: flex-start;
+    align-items: center;
     padding: 10px 12px;
     border-radius: 18px;
     background: color-mix(in srgb, var(--mujo-light) 94%, transparent);
@@ -368,13 +367,24 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   .mujo__app img { width: 52px; height: 52px; border-radius: 22%; }
   .mujo__app-name { font-size: 20px; font-weight: 600; }
   .mujo__app-sub { opacity: 0.8; }
+  /* Level with the app row: its bottom on the bottom of the subtitle, more
+     lines grow upwards. The script (layoutStatus) measures the room right of
+     the app row and sets --st-bottom / --st-max; where that room is too
+     narrow (the long SK subtitle on phones) the label sits beside the App
+     Store badge instead, its bottom on the badge's bottom. The values here
+     are the fallback before the script runs. */
   .mujo__status {
     position: absolute;
     right: var(--pad);
-    bottom: 30px;
-    max-width: 40%;
+    bottom: var(--st-bottom, 30px);
+    max-width: min(40%, var(--st-max, 40%));
     text-align: right;
   }
+  /* One sentence = one unit: lines break only between sentences. An
+     inline-block keeps a sentence on one line while it fits and lets it wrap
+     inside only when it is wider than the label itself (no overflow). The
+     spans are also created by the script, hence :global. */
+  .mujo__status :global(.mujo__st) { display: inline-block; max-width: 100%; }
 
   /* Card */
   .card {
@@ -389,52 +399,34 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   }
   /* Clear of the notch / rounded corners in landscape (safe-area insets) and
      of the progress bar (CardProgress) in the gutter. No bottom padding: the
-     card ends with its edge rail (.card__end). */
+     card ends with its edge rail (.card__end). The top gap is padding, not a
+     margin on the heading: a margin collapsed through .card__inner and .card,
+     so it ended up above the card and the heading touched the card's top
+     edge. Same fluid value as the sides, with a floor for the large heading. */
   .card__inner {
     max-width: 1360px;
     margin: 0 auto;
-    padding: 0 max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-right, 0px) + 24px)) 0 max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-left, 0px) + 24px));
-  }
-  /* Not sticky: Safari 26 tints its bars with the colour of fixed / sticky
-     elements at the screen edges, and a solid card-coloured bar stuck to the
-     top is the likely source of the light bars seen on iPhone instead of the
-     peeking neighbours. The progress bar shows where the reader is instead. */
-  .card__bar {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    padding: 24px 0 12px;
-    background: var(--mujo-light);
-    color: color-mix(in srgb, var(--mujo-dark) 62%, var(--mujo-light));
+    padding: clamp(40px, 5.5vw, 80px) max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-right, 0px) + 24px)) 0 max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-left, 0px) + 24px));
   }
   /* Last line of the card, set in the peek band: at the time's-up stop its
-     HUD text is what shows of the card above the scene (README ch. 6). */
+     top border is what shows of the card above the scene (README ch. 6). */
   .card__end {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
     height: calc(var(--peek) + 14px);
-    padding-top: 14px;
     border-top: 1px solid color-mix(in srgb, var(--mujo-dark) 16%, transparent);
-    align-items: center;
-    font-size: 10px;
-    line-height: 1;
-    color: color-mix(in srgb, var(--mujo-dark) 62%, var(--mujo-light));
   }
-  .card__head { display: flex; align-items: center; gap: clamp(20px, 4.4vw, 64px); margin: 40px 0 56px; }
+  .card__head { display: flex; align-items: center; gap: clamp(20px, 4.4vw, 64px); margin: 0 0 56px; }
   .card__head img { width: 72px; height: 72px; border-radius: 22%; }
   .card__head h2 { margin: 0; font-size: clamp(54px, 7.44vw, 117px); line-height: 0.9; }
 
   .row {
     display: grid;
-    grid-template-columns: 64px minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
     gap: 12px 48px;
     padding: 36px 0;
     border-top: 1px solid color-mix(in srgb, var(--mujo-dark) 16%, transparent);
   }
   .row h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 600; }
   .row p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 62ch; }
-  .row__num { font-size: 12px; padding-top: 6px; color: color-mix(in srgb, var(--mujo-pink) 55%, var(--mujo-dark)); }
   .row__media { display: flex; gap: 14px; margin-top: 18px; align-items: flex-start; }
   /* Fixed boxes: lazy images must not change the card's height when they load. */
   .row__media { --mw: 260px; --mb: 170px; }
@@ -443,12 +435,14 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   .row__badge { width: min(var(--mb), calc((100% - 14px) * 0.395)); aspect-ratio: 1; object-fit: cover; }
 
   @media (max-width: 760px) {
-    /* Giant countdown behind the phone (README ch. 7), as on desktop where the
-       timer is far wider than the phone. Three rows HH / MM / SS (ink ≈ 2.21em
-       tall), sized to the band between the headline (bottom ≤ --bt) and the
-       status label / app row (≥ scene height − 140 px). The gap spreads every pair
-       of fixed digit cells to 94vw, so the phone splits it and both digits
-       stand out beside it, each at a fixed place (±47vw around the centre).
+    /* Giant countdown behind the phone (README ch. 7), centred like the
+       desktop row: three rows HH / MM / SS (ink ≈ 2.21em tall), each pair of
+       fixed digit cells side by side in the middle of the screen, so the
+       phone covers their centre and the digits show around it. Sized to the
+       band between the headline (bottom ≤ --bt) and the status label / app
+       row (≥ scene height − 140 px). The pairs used to be spread to 94vw (one
+       digit at each screen edge beside the phone); that read as two loose
+       columns, so they stay together now.
        −0.054em centres the ink, which sits low in the line boxes. */
     .mujo__bg {
       --bt: 136px;
@@ -457,7 +451,6 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     }
     .mujo__count { font-size: var(--cf); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
     .mujo__count-m { line-height: 0.74; }
-    .mujo__pair { gap: max(0px, calc(94vw - 2 * var(--dw))); }
     .mujo__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
     .mujo__hl-2 { margin-left: 0; }
     .phone { --ph: min(390px, 46svh, calc(var(--cf) * 1.5)); top: var(--cy); }
@@ -465,9 +458,11 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     .phone__noti img { width: 22px; height: 22px; border-radius: 5px; }
     .mujo__app img { width: 40px; height: 40px; }
     .mujo__app-name { font-size: 17px; }
-    /* Sits on the row of the app icon, above the App Store link. */
-    .mujo__status { max-width: 40%; font-size: 10px; bottom: 80px; }
-    .card__head { margin: 24px 0 32px; }
+    /* Fallback before the script: beside the App Store badge (24 px group
+       offset + 40 px app row + 14 px gap), which never collides. No 40 %
+       cap here: the measured room is the only limit. */
+    .mujo__status { font-size: 10px; bottom: var(--st-bottom, 78px); max-width: var(--st-max, 40%); }
+    .card__head { margin: 0 0 32px; }
     .card__head img { width: 48px; height: 48px; }
     .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px 0; }
     .row h3 { font-size: 21px; }
@@ -475,7 +470,9 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     .row__media { --mw: 180px; --mb: 116px; }
   }
 
-  /* Very narrow phones: no room for the status label beside the app name. */
+  /* Very narrow phones: no room for the status label beside the app row
+     (63 px EN), and beside the App Store badge (140 px) it stacks up to five
+     lines into the countdown digits, so it is left out. */
   @media (max-width: 359px) {
     .mujo__status { display: none; }
     /* The time's-up headline takes four lines here. */
@@ -500,6 +497,43 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   // Localized labels come from the markup (src/i18n, mujo.status).
   const statusText = { run: status.dataset.stRun!, read: status.dataset.stRead!, done: status.dataset.stDone! };
   const store = sec.querySelector<HTMLAnchorElement>('[data-store]')!;
+  const appId = sec.querySelector<HTMLElement>('.mujo__app-id')!;
+  const appSub = sec.querySelector<HTMLElement>('.mujo__app-sub')!;
+
+  /** Same sentence split as the markup: one inline-block span per sentence. */
+  const setStatus = (text: string) => {
+    status.replaceChildren();
+    text.replace(/\.\s+/g, '.\n').split('\n').forEach((x, i) => {
+      if (i > 0) status.append(' ');
+      const span = document.createElement('span');
+      span.className = 'mujo__st';
+      span.textContent = x;
+      status.append(span);
+    });
+  };
+
+  // Place the status label level with the app row (bottom on the subtitle's
+  // bottom), as wide as the room right of the app row allows. Below ST_MIN px
+  // of room (SK subtitle on phones) it moves up beside the App Store badge.
+  // Measured from the rendered boxes, so it follows the font actually used.
+  const ST_GAP = 16, ST_MIN = 110;
+  const layoutStatus = () => {
+    if (getComputedStyle(status).display === 'none') return;
+    const st = status.getBoundingClientRect();
+    const r = document.createRange();
+    r.selectNodeContents(appId);
+    const row = r.getBoundingClientRect();
+    if (!row.width || !st.height) return;
+    r.selectNodeContents(appSub);
+    const sub = r.getBoundingClientRect();
+    const badge = store.getBoundingClientRect();
+    const beside = st.right - ST_GAP - row.right >= ST_MIN;
+    const target = beside ? sub.bottom : badge.bottom;
+    const room = st.right - ST_GAP - (beside ? row.right : badge.right);
+    const bottom = parseFloat(getComputedStyle(status).bottom) + (st.bottom - target);
+    status.style.setProperty('--st-bottom', `${bottom.toFixed(1)}px`);
+    status.style.setProperty('--st-max', `${Math.max(0, Math.floor(room))}px`);
+  };
   // digits[k] = the cells (desktop row + phone rows) showing digit k of HHMMSS.
   const digits: HTMLElement[][] = [[], [], [], [], [], []];
   sec.querySelectorAll<HTMLElement>('[data-d]').forEach((el) => digits[Number(el.dataset.d)].push(el));
@@ -520,7 +554,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   const START = 5076;
   const t0 = performance.now();
   let m = { card: 0, cardH: 1, end: 0 };
-  const measure = () => { m = { card: docTop(card), cardH: card.offsetHeight, end: docTop(sec) + sec.offsetHeight }; };
+  const measure = () => { m = { card: docTop(card), cardH: card.offsetHeight, end: docTop(sec) + sec.offsetHeight }; layoutStatus(); };
   measure();
   window.addEventListener('resize', measure);
   window.addEventListener('load', measure);
@@ -546,7 +580,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
   const pauseForNoRoom = () => { bgPaused = true; fields.bg?.pause(); fields.phone?.pause(); };
   if (noRoom()) pauseForNoRoom();
   window.addEventListener('noroom:enter', pauseForNoRoom);
-  window.addEventListener('noroom:leave', () => requestAnimationFrame(() => render(window.scrollY)));
+  window.addEventListener('noroom:leave', () => requestAnimationFrame(() => { layoutStatus(); render(window.scrollY); }));
 
   function render(y: number) {
     if (noRoom()) return;
@@ -570,7 +604,11 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     const secs = isDone ? 0 : Math.round(base * (1 - readP));
     const H = p2(Math.floor(secs / 3600)), M = p2(Math.floor(secs / 60) % 60), S = p2(secs % 60);
     setDigits(H + M + S);
-    const pt = secs >= 60 ? `${Math.floor(secs / 3600)}:${M}` : `0:${S}`;
+    // Time's up: the app shows a single "ø" in place of the timer (no colon,
+    // centred like the digits), only on the phone screen; the big countdown
+    // behind it stays 00 00 00. Back above the end, the timer returns.
+    // The phone is aria-hidden, so nothing changes for screen readers.
+    const pt = isDone ? 'ø' : secs >= 60 ? `${Math.floor(secs / 3600)}:${M}` : `0:${S}`;
     if (phoneTime.textContent !== pt) phoneTime.textContent = pt;
 
     count.style.opacity = (1 - dim * 0.65).toFixed(3);
@@ -598,7 +636,7 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
       if (covered) store.setAttribute('tabindex', '-1'); else store.removeAttribute('tabindex');
     }
     const st = isDone ? statusText.done : cover > 0.2 ? statusText.read : statusText.run;
-    if (st !== lastStatus) { lastStatus = st; status.textContent = st; }
+    if (st !== lastStatus) { lastStatus = st; setStatus(st); }
   }
 
   onFrame(render);
