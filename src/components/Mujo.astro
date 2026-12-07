@@ -360,11 +360,27 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   .row__badge { width: min(var(--mb), calc((100% - 14px) * 0.395)); aspect-ratio: 1; object-fit: cover; }
 
   @media (max-width: 760px) {
-    /* Height-bound so the three rows stay between the headline and the app row. */
-    .mujo__count { font-size: min(62vw, 21svh); top: 54%; transform: translateY(-50%); }
+    /* Giant countdown behind the phone (README ch. 7), as on desktop where the
+       timer is far wider than the phone. Three rows HH / MM / SS (ink ≈ 2.21em
+       tall), sized to the band between the headline (bottom ≤ --bt) and the
+       status label / app row (≥ 100svh − 140 px). Tracking spreads every pair
+       to 94vw (a digit advances 0.539em), so the phone splits it and both
+       digits stand out beside it; text-indent balances the trailing gap.
+       −0.054em centres the ink, which sits low in the line boxes. */
+    .mujo__bg {
+      --bt: 136px;
+      --cf: min(88vw, calc((100svh - 140px - var(--bt)) / 2.21));
+      --cy: calc((var(--bt) + 100svh - 140px) / 2);
+    }
+    .mujo__count { font-size: var(--cf); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
+    .mujo__count-m { line-height: 0.74; }
+    .mujo__count-m > div {
+      letter-spacing: max(0px, calc(94vw - 1.078em));
+      text-indent: max(0px, calc(94vw - 1.078em));
+    }
     .mujo__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
     .mujo__hl-2 { margin-left: 0; }
-    .phone { --ph: min(390px, 46svh); top: 55%; }
+    .phone { --ph: min(390px, 46svh, calc(var(--cf) * 1.5)); top: var(--cy); }
     .phone__noti { gap: 7px; padding: 8px 9px; border-radius: 14px; }
     .phone__noti img { width: 22px; height: 22px; border-radius: 5px; }
     .mujo__app img { width: 40px; height: 40px; }
@@ -383,6 +399,8 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
   /* Very narrow phones: no room for the status label beside the app name. */
   @media (max-width: 359px) {
     .mujo__status { display: none; }
+    /* The time's-up headline takes four lines here. */
+    .mujo__bg { --bt: 160px; }
   }
 
   /* Phones in landscape (and other very short screens): one-line countdown,
@@ -392,7 +410,7 @@ const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness
     .mujo__count .only-m { display: none !important; }
     .mujo__count { font-size: min(19vw, 30svh); top: 50%; transform: translateY(-42%); }
     .phone { --ph: min(580px, 60svh); top: calc(50% + 48px); }
-    .mujo__status { bottom: 30px; max-width: calc(50% - var(--pad) - 7.25svh - 16px); }
+    .mujo__status { bottom: 30px; max-width: calc(50% - var(--pad) - 14.5svh - 16px); }
   }
 </style>
 
