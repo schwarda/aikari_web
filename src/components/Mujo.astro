@@ -79,9 +79,8 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
         <img src="/img/mujo-icon.webp" alt={t.appIconAlt} width="52" height="52">
         <div><div class="mujo__app-name">Mujø</div><div class="hud mujo__app-sub">{t.appSub}</div></div>
       </div>
-      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" aria-label={t.store.label} data-store>
-        <svg class="mujo__store-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-        <span class="mujo__store-text" aria-hidden="true"><span class="mujo__store-lead">{t.store.lead}</span><span class="mujo__store-name">App Store</span></span>
+      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" data-store>
+        <img src="/img/app-store-badge-en.svg" alt="Download on the App Store" width="120" height="40">
       </a>
     </div>
     <!-- PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1) -->
@@ -280,27 +279,11 @@ const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
     gap: 14px;
   }
   .mujo__app-id { display: flex; align-items: center; gap: 12px; }
-  /* Standard black "Download on the App Store" badge: Apple logo, small lead line, "App Store". */
-  .mujo__store {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    height: 44px;
-    padding: 0 14px 0 11px;
-    border: 1px solid #a6a6a6;
-    border-radius: 9px;
-    background: #000;
-    color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    text-decoration: none;
-    transition: border-color 0.25s, background-color 0.25s;
-  }
-  .mujo__store:hover { border-color: #fff; background: #111; }
+  /* Official Apple badge artwork, used unmodified (Apple's guidelines: min. 40px tall, no edits). */
+  .mujo__store { display: inline-block; line-height: 0; border-radius: 8px; transition: opacity 0.25s; }
+  .mujo__app .mujo__store img { display: block; width: auto; height: 44px; border-radius: 0; }
+  .mujo__store:hover { opacity: 0.85; }
   .mujo__store:focus-visible { outline: 2px solid var(--mujo-pink); outline-offset: 3px; }
-  .mujo__store-logo { width: 22px; height: 22px; flex: none; margin-top: -2px; }
-  .mujo__store-text { display: flex; flex-direction: column; line-height: 1; white-space: nowrap; }
-  .mujo__store-lead { font-size: 10px; font-weight: 400; letter-spacing: 0.01em; }
-  .mujo__store-name { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-top: 1px; }
   .mujo__app img { width: 52px; height: 52px; border-radius: 22%; }
   .mujo__app-name { font-size: 20px; font-weight: 600; }
   .mujo__app-sub { opacity: 0.8; }
