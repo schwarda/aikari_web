@@ -146,6 +146,7 @@ export const sk: Dict = {
     features,
     widgetAlt: 'Widget Mujø na ploche ukazuje zostávajúci čas 1:30',
     badgeAlt: 'Ikona apky Mujø s odznakom 90 minút',
+    lockAlt: 'Widget Mujø na zamknutej obrazovke ukazuje zostávajúci čas 2:30 pod hodinami',
   },
   footer: {
     ja: '愛 láska + 怒り hnev',

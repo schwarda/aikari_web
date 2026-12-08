@@ -121,6 +121,7 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
               <div class="row__media">
                 <img class="row__widget" src="/img/mujo-widget.webp" alt={t.widgetAlt} width="720" height="771" loading="lazy">
                 <img class="row__badge" src="/img/mujo-badge.webp" alt={t.badgeAlt} width="480" height="480" loading="lazy">
+                <img class="row__lock" src="/img/mujo-lockscreen.webp" alt={t.lockAlt} width="720" height="574" loading="lazy">
               </div>
             )}
           </div>
@@ -421,12 +422,16 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
   }
   .row h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 600; }
   .row p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 62ch; }
-  .row__media { display: flex; gap: 14px; margin-top: 18px; align-items: flex-start; }
+  .row__media { display: flex; gap: 12px; margin-top: 18px; align-items: flex-start; }
   /* Fixed boxes: lazy images must not change the card's height when they load. */
-  .row__media { --mw: 260px; --mb: 170px; }
-  .row__widget, .row__badge { flex: none; height: auto; border-radius: 18px; }
-  .row__widget { width: min(var(--mw), calc((100% - 14px) * 0.605)); aspect-ratio: 720 / 771; }
-  .row__badge { width: min(var(--mb), calc((100% - 14px) * 0.395)); aspect-ratio: 1; object-fit: cover; }
+  /* One row, equal heights: flex-grow = aspect ratio, so widths follow the
+     images and nothing shifts when the lazy images load. */
+  .row__media { max-width: 520px; }
+  .row__widget, .row__badge, .row__lock { display: block; min-width: 0; height: auto; object-fit: cover; border-radius: 18px; }
+  .row__widget { flex: 0.934 1 0; aspect-ratio: 720 / 771; }
+  .row__badge { flex: 1 1 0; aspect-ratio: 1; }
+  /* Lock Screen: same top radius as its siblings, a very large bottom one. */
+  .row__lock { flex: 1.254 1 0; aspect-ratio: 720 / 574; border-radius: 18px 18px 32px 32px; }
 
   @media (max-width: 760px) {
     /* Giant countdown behind the phone (README ch. 7): one line, the same as
@@ -460,7 +465,9 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
     .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px 0; }
     .row h3 { font-size: 21px; }
     .row p { font-size: 15px; }
-    .row__media { --mw: 180px; --mb: 116px; }
+    .row__media { gap: 8px; }
+    .row__lock { border-radius: 14px 14px 32px 32px; }
+    .row__widget, .row__badge { border-radius: 14px; }
   }
 
   /* Very narrow phones: no room for the status label beside the app row

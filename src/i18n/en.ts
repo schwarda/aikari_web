@@ -158,6 +158,7 @@ export const en = {
     features,
     widgetAlt: 'Mujø Home Screen widget showing 1:30 remaining',
     badgeAlt: 'Mujø app icon with a badge showing 90 minutes',
+    lockAlt: 'Mujø Lock Screen widget showing 2:30 remaining under the clock',
   },
   footer: {
     ja: '愛 love + 怒り anger',
