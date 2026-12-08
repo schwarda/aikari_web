@@ -8,18 +8,38 @@
 // `stop` matches a [data-stop] name (see src/scripts/reels.ts). The whole Mujø
 // part (scene, card, time's up) is one entry, so is the novaJAR part; Home.astro maps the sub-scenes
 // to it and sets aria-current, data-scene (stop under the bar) and data-tone.
+// The first and last entries (top of the page, footer) show an arrow instead
+// of a word in the pill (narrow / touch screens): an inline SVG in currentColor,
+// so it takes every pill colour (inverted active chip). On the wide-screen rail
+// they keep their word. The accessible name is always the aria-label from the
+// dictionary; the SVG is hidden from assistive tech.
 import { getDict, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = getDict(lang).nav;
 const stops = ['hero', 'studio', 'mujo', 'novajar', 'footer'] as const;
-const items = stops.map((stop) => ({ stop, ...t[stop] }));
+// Arrow entries: 'up' for the top of the page, 'down' for the footer.
+const icons: Partial<Record<(typeof stops)[number], 'up' | 'down'>> = { hero: 'up', footer: 'down' };
+const items = stops.map((stop) => {
+  const entry = t[stop];
+  return { stop, aria: entry.aria, label: entry.label, icon: icons[stop] };
+});
+// 12 × 12 arrow: shaft and a 90° head, round caps and joins, 1.5 px stroke
+// (about the stem of the 11 px HUD caps at weight 500).
+const arrow = { up: 'M6 10.5V1.75M2.25 5.5 6 1.75 9.75 5.5', down: 'M6 1.5v8.75M2.25 6.5 6 10.25 9.75 6.5' };
 ---
 <nav class="snav hud" aria-label={t.label} data-snav hidden>
   {items.map((it) => (
     <button type="button" data-go={it.stop} aria-label={it.aria}>
-      <span class="snav__label">{it.label}</span><span class="snav__bar"></span>
+      <span class="snav__label" class:list={[{ 'snav__label--word': it.icon }]}>{it.label}</span>
+      {it.icon && (
+        <span class="snav__label snav__label--icon">
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+            <path d={arrow[it.icon]} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      )}<span class="snav__bar"></span>
     </button>
   ))}
 </nav>
@@ -49,6 +69,9 @@ const items = stops.map((stop) => ({ stop, ...t[stop] }));
   }
   .snav button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   .snav__label { opacity: 0.55; transition: opacity 0.3s; }
+  /* Arrow entries: the arrow is for the pill only; the rail keeps the word. */
+  .snav__label--icon { display: none; }
+  .snav__label--icon svg { display: block; }
   .snav__bar { width: 10px; height: 2px; background: currentColor; transition: width 0.3s; }
   .snav button[aria-current] .snav__label { opacity: 1; }
   .snav button[aria-current] .snav__bar { width: 28px; }
@@ -117,6 +140,12 @@ const items = stops.map((stop) => ({ stop, ...t[stop] }));
   }
   @media (max-width: 359px) {
     .snav__label { padding: 0 7px; }
+  }
+  /* Arrow entries in the pill: a round 30 px chip (the height of the word
+     chips), so the inverted active state is a circle. Button 32 × 44 px. */
+  @media (max-width: 1259px), (pointer: coarse) {
+    .snav__label--word { display: none; }
+    .snav__label--icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; }
   }
 
   .snav[hidden] { display: none; }
