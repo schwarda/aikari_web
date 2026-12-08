@@ -101,8 +101,8 @@ const features: Feature[] = [
 // heading and lead.
 const novajarFeatures: Feature[] = [
   {
-    title: 'Apka, ktorú môžeš vyskúšať ako prvý',
-    body: ['Slovenská verzia podcastu Biblia za rok skončila v rebríčku Podcast roka 2026 na skvelom 5. mieste v kategórii Miláčik roka. Mali sme tú česť naprogramovať k nej apku pre iOS aj Android. Zatiaľ si ju môžeš vyskúšať cez TestFlight ako jeden z prvých. Budeme radi, ak nám po vyskúšaní napíšeš, ako sa ti s ňou pracovalo.'],
+    title: 'Apka, ktorú môžeš vyskúšať medzi prvými',
+    body: ['Slovenská verzia podcastu Biblia za rok skončila v rebríčku Podcast roka 2026 na skvelom 5. mieste v kategórii Miláčik roka. Mali sme tú česť naprogramovať k nej apku pre iOS aj Android. Zatiaľ si ju môžeš vyskúšať cez TestFlight medzi prvými. Budeme radi, ak nám po vyskúšaní napíšeš, ako sa ti s ňou pracovalo.'],
   },
   {
     title: 'Jar vo farbách',

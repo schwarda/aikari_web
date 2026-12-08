@@ -460,8 +460,14 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
        offset + 40 px app row + 14 px gap), which never collides. No 40 %
        cap here: the measured room is the only limit. */
     .mujo__status { font-size: 10px; bottom: var(--st-bottom, 78px); max-width: var(--st-max, 40%); }
-    .card__head { margin: 0 0 32px; }
+    /* Icon above the heading: beside it, the longest word of the heading
+       (SK "Uvedomenie" 316 px at 54 px) did not fit next to the icon and
+       pushed the whole page sideways. 14vw keeps that word inside the
+       content box down to 320 px; min-width / overflow-wrap are a safety
+       net for longer words. */
+    .card__head { flex-direction: column; align-items: flex-start; gap: 20px; margin: 0 0 32px; }
     .card__head img { width: 48px; height: 48px; }
+    .card__head h2 { font-size: min(54px, 14vw); min-width: 0; max-width: 100%; overflow-wrap: break-word; }
     .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px 0; }
     .row h3 { font-size: 21px; }
     .row p { font-size: 15px; }
