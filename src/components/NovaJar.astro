@@ -1,0 +1,547 @@
+---
+// Our work → novaJAR: the Biblia za rok app we built with the publisher
+// novaJAR (iOS + Android). Copy: src/i18n (English = website.pages, section
+// "novaJAR - English", verbatim; Slovak = the "novaJAR - slovensky" section).
+// Same mechanics as Mujø (Mujo.astro, README ch. 6 and 7): the background is
+// pinned, a full-width card rises over it, its content scrolls while the
+// background stays, then the card leaves upwards and reveals the background
+// in its changed state ("spring has come": the logo blooms, new headline).
+// Mujø's markup and styles are left untouched on purpose (its scoped styles
+// and script are tied to its own elements), so the phone outline and the
+// card are drawn here again with the same geometry under nj- names.
+import CardProgress from './CardProgress.astro';
+import { getDict, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getDict(lang).novajar;
+
+/**
+ * TestFlight public link of the app (README ch. 7, novaJAR). The ONLY place
+ * to fill it in. Empty = not clickable yet: the button is shown dimmed with
+ * a "Soon" tag, like "More about our philosophy" (Studio.astro).
+ */
+const TESTFLIGHT_URL = '';
+
+/** All 25 screens of the app (resources/novaJAR/app, IMG_4827 … IMG_4852,
+ *  in that order), 600 × 1305 webp in public/img/novajar. */
+const SCREENS = Array.from({ length: 25 }, (_, i) => `/img/novajar/screen-${String(i + 1).padStart(2, '0')}.webp`);
+---
+<section class="nj" data-nj aria-labelledby="nj-title">
+  <!-- Pinned background, same structure as Mujø: the 0 × 0 sticky box
+       (.nj__pin) keeps Safari 26 from taking it for a bar (README ch. 6),
+       the track ends one scene height above the section's end. -->
+  <div class="nj__track">
+  <div class="nj__pin">
+  <div class="nj__bg" data-nj-bg data-stop-scope="novajar novajar-after">
+    <!-- Big decorative logo behind the phone (where Mujø has its countdown):
+         the wordmark on wide screens, the sun mark where the phone would
+         hide most of the word (phones, portrait tablets). -->
+    <div class="nj__logo" data-nj-logo aria-hidden="true">
+      <span class="nj__word"></span>
+      <span class="nj__mark"></span>
+    </div>
+
+    <div class="hud nj__bar"><span>{t.bar}</span><span>{t.platforms}</span></div>
+
+    <div class="nj__headline display" data-nj-dim>
+      <p class="nj__hl nj__hl--run">
+        <span>{t.headlineRun[0]}</span>
+        <span class="nj__hl-2">{t.headlineRun[1]}</span>
+      </p>
+      <p class="nj__hl nj__hl--done" aria-hidden="true">
+        <span>{t.headlineDone[0]}</span>
+        <span class="nj__hl-2">{t.headlineDone[1]}</span>
+      </p>
+    </div>
+
+    <!-- Line-drawn iPhone (the Mujø outline) with the app's screens taking
+         turns. Decorative, like the Mujø phone: the card describes the app. -->
+    <div class="nj-phone" data-nj-phone aria-hidden="true">
+      <span class="nj-phone__btn nj-phone__btn--action"></span>
+      <span class="nj-phone__btn nj-phone__btn--vol-up"></span>
+      <span class="nj-phone__btn nj-phone__btn--vol-down"></span>
+      <span class="nj-phone__btn nj-phone__btn--side"></span>
+      <div class="nj-phone__screen">
+        <span class="nj-phone__island"></span>
+        {SCREENS.map((src, i) => i === 0
+          ? <img class="nj-phone__slide is-on" data-nj-slide src={src} alt="" width="600" height="1305" loading="lazy" decoding="async">
+          : <img class="nj-phone__slide" data-nj-slide data-src={src} alt="" width="600" height="1305" decoding="async">)}
+      </div>
+    </div>
+
+    <!-- TestFlight button on top, app row below (as the App Store badge and
+         the app row of Mujø); DOM order = reading order. -->
+    <div class="nj__app" data-nj-dim>
+      <div class="nj-tf-wrap">
+        {TESTFLIGHT_URL
+          ? <a class="nj-tf" href={TESTFLIGHT_URL} target="_blank" rel="noopener" data-nj-tf><span class="nj-tf__pre">{t.testflight.pre}</span> <span class="nj-tf__name">{t.testflight.name}</span></a>
+          : <span class="nj-tf nj-tf--off" aria-disabled="true"><span class="nj-tf__pre">{t.testflight.pre}</span> <span class="nj-tf__name">{t.testflight.name}</span></span>}
+        {!TESTFLIGHT_URL && <span class="hud nj-soon">{t.testflight.soon}</span>}
+      </div>
+      <div class="nj__app-id">
+        <span class="nj__icon"><img src="/img/novajar/novajar-mark.svg" alt="" width="44" height="47"></span>
+        <div><div class="nj__app-name">novaJAR</div><div class="hud nj__app-sub">{t.appSub}</div></div>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+
+  <!-- Rails at the card's edges (as in Mujø): under the pinned background,
+       visible only in the peek band above the card at its first stop and
+       below it at its last stop. -->
+  <div class="nj__spacer" data-stop="novajar">
+    <div class="hud nj__rail nj__rail--above" aria-hidden="true"><span>{t.bar}</span><span>novaJAR</span></div>
+  </div>
+
+  <article class="nj-card" data-stop="novajar-card" data-stop-free data-nj-card data-card-host>
+    <CardProgress />
+    <div class="nj-card__inner">
+      <div class="nj-card__head">
+        <span class="nj__icon nj__icon--card"><img src="/img/novajar/novajar-mark.svg" alt="" width="44" height="47"></span>
+        <h2 id="nj-title" class="display">novaJAR</h2>
+      </div>
+      <div class="nj-row nj-row--lead">
+        <div class="nj-row__body"><p>{t.lead}</p></div>
+      </div>
+      {t.features.map((f, i) => (
+        <div class="nj-row">
+          <h3>{f.title}</h3>
+          <div class="nj-row__body">
+            {f.body.map((p) => <p>{p}</p>)}
+            {i === 0 && (
+              <div class="nj-tf-wrap nj-tf-wrap--card">
+                {TESTFLIGHT_URL
+                  ? <a class="nj-tf" href={TESTFLIGHT_URL} target="_blank" rel="noopener"><span class="nj-tf__pre">{t.testflight.pre}</span> <span class="nj-tf__name">{t.testflight.name}</span></a>
+                  : <span class="nj-tf nj-tf--off" aria-disabled="true"><span class="nj-tf__pre">{t.testflight.pre}</span> <span class="nj-tf__name">{t.testflight.name}</span></span>}
+                {!TESTFLIGHT_URL && <span class="hud nj-soon">{t.testflight.soon}</span>}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+      <div class="nj-card__end" aria-hidden="true"></div>
+    </div>
+  </article>
+
+  <div class="nj__spacer" data-stop="novajar-after">
+    <div class="hud nj__rail nj__rail--below" aria-hidden="true"><span>{t.bar}</span><span>novaJAR</span></div>
+  </div>
+</section>
+
+<style>
+  /* Colours: brand Teal (Styling.pages) as the scene, the novaJAR logo
+     yellow (--nj-yellow, from the logo files) as the accent, brand Black text
+     (≈ 6.2 : 1 on teal) and a brand White card. */
+  .nj { position: relative; isolation: isolate; background: var(--teal); }
+  .nj__spacer { position: relative; height: var(--scene-h); }
+  .nj__rail {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    right: 0;
+    height: var(--peek);
+    padding: 0 var(--pad);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    line-height: 1;
+    color: var(--black);
+  }
+  .nj__rail--above { bottom: 0; border-bottom: 2px solid var(--nj-yellow); }
+  .nj__rail--below { top: 0; border-top: 2px solid var(--nj-yellow); }
+
+  .nj__track {
+    position: absolute;
+    inset: 0 0 var(--scene-h);
+    z-index: 1;
+    pointer-events: none;
+    container-type: inline-size;
+  }
+  .nj__pin {
+    position: sticky;
+    top: var(--peek-t);
+    width: 0;
+    height: 0;
+  }
+  .nj__bg {
+    /* Phone height, shared by the phone and the logo sized from it. */
+    --ph: min(580px, 64svh);
+    --cy: calc(50% + 40px);    /* centre of the phone and the logo */
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100cqw;
+    height: var(--scene-h);
+    pointer-events: auto;
+    overflow: hidden;
+    background: var(--teal);
+    color: var(--black);
+  }
+  @supports not (width: 1cqw) {
+    .nj__bg { width: 100vw; }
+  }
+  /* Bottom edge: a novaJAR yellow line, what peeks in above the footer. */
+  .nj__bg::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--nj-yellow);
+  }
+
+  /* Logo, drawn through a mask (the logo file's own shapes and soft ray
+     gradients) so its colour can change: before the card a dark tint of the
+     teal ("winter", brand Black 22 %), after the card it blooms into the
+     novaJAR yellow ("spring returns in new colours", README ch. 7). The
+     script dims it while the card covers the scene (opacity / scale on
+     .nj__logo). */
+  .nj__logo {
+    position: absolute;
+    left: 50%;
+    top: var(--cy);
+    translate: -50% -50%;
+    line-height: 0;
+    will-change: opacity, transform;
+  }
+  .nj__logo span {
+    display: block;
+    background-color: color-mix(in srgb, var(--black) 22%, transparent);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+    transform: scale(0.97);
+    transition: background-color 1.1s var(--ease-snap), transform 1.3s var(--ease-snap);
+  }
+  .nj.is-done .nj__logo span { background-color: var(--nj-yellow); transform: none; }
+  /* Wordmark (342 × 63): as wide as the Mujø countdown line, capped by height. */
+  .nj__logo .nj__word { --logo: url('/img/novajar/novajar-wordmark.svg'); width: min(84vw, calc(var(--ph) * 2.2)); aspect-ratio: 342 / 63; }
+  .nj__logo .nj__mark { --logo: url('/img/novajar/novajar-mark.svg'); display: none; height: calc(var(--ph) * 1.12); aspect-ratio: 44 / 47; }
+  @media (orientation: portrait) {
+    .nj__logo .nj__word { display: none; }
+    .nj__logo .nj__mark { display: block; }
+  }
+
+  .nj__bar {
+    position: absolute;
+    top: 24px;
+    left: var(--pad);
+    right: var(--pad);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .nj__headline {
+    position: absolute;
+    top: clamp(56px, 7.8vh, 76px);
+    left: var(--pad);
+    right: var(--pad);
+    text-align: center;
+    font-size: clamp(23px, 3.39vw, 54px);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .nj__hl { margin: 0; }
+  .nj__hl span { display: block; }
+  .nj__hl-2 { margin-left: 15vw; }
+  .nj__hl--done { display: none; }
+  .nj.is-done .nj__hl--run { display: none; }
+  .nj.is-done .nj__hl--done { display: block; }
+
+  /* Phone: the Mujø outline (Mujo.astro, .phone), in brand Black. */
+  .nj-phone {
+    position: absolute;
+    left: 50%;
+    top: var(--cy);
+    height: var(--ph);
+    aspect-ratio: 280 / 580;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--black);
+    border-radius: calc(var(--ph) * 0.086);
+    padding: calc(var(--ph) * 0.0155);
+    will-change: transform;
+  }
+  .nj-phone__btn { position: absolute; width: 3px; border-radius: 2px; background: var(--black); }
+  .nj-phone__btn--action, .nj-phone__btn--vol-up, .nj-phone__btn--vol-down { left: -5px; }
+  .nj-phone__btn--action { top: 17%; height: 5%; }
+  .nj-phone__btn--vol-up { top: 25%; height: 9%; }
+  .nj-phone__btn--vol-down { top: 36.5%; height: 9%; }
+  .nj-phone__btn--side { right: -5px; top: 28%; height: 14%; }
+  .nj-phone__screen {
+    position: relative;
+    height: 100%;
+    border-radius: calc(var(--ph) * 0.071);
+    background: var(--black);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .nj-phone__island {
+    position: absolute;
+    top: 1.8%;
+    left: 33%;
+    width: 34%;
+    height: 4.2%;
+    border-radius: 99px;
+    background: var(--black);
+    z-index: 3;
+  }
+  /* Slideshow: the incoming screen fades in over the current one while it
+     settles from a slight zoom and rise; the outgoing one stays underneath
+     (no dip to black) and eases back a touch. Screens 1206 × 2622 (≈ 0.46)
+     fill the screen area (≈ 0.466) with a crop of ~1 % at top and bottom. */
+  .nj-phone__slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 50%;
+    opacity: 0;
+    transform: translateY(3%) scale(1.04);
+  }
+  .nj-phone__slide.is-prev {
+    z-index: 1;
+    opacity: 1;
+    transform: scale(0.97);
+    transition: transform 1.1s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .nj-phone__slide.is-on {
+    z-index: 2;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.8s ease, transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .nj__app {
+    position: absolute;
+    left: var(--pad);
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .nj__app-id { display: flex; align-items: center; gap: 12px; }
+  .nj__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 22%;
+    background: var(--black);
+  }
+  .nj__icon img { width: 62%; height: auto; }
+  .nj__app-name { font-size: 20px; font-weight: 600; }
+  .nj__app-sub { opacity: 0.85; }
+
+  /* TestFlight button. Apple has no official TestFlight badge, so this is
+     our own button, sized and shaped like the App Store badge of Mujø (44 px
+     tall, black, thin light edge, small line over a large one), text only:
+     no Apple or TestFlight logo. */
+  .nj-tf-wrap { display: flex; align-items: center; gap: 12px; }
+  .nj-tf {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 44px;
+    padding: 0 14px 1px;
+    border-radius: 8px;
+    background: var(--black);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 55%, transparent);
+    color: var(--white);
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+    transition: opacity 0.25s;
+  }
+  .nj-tf__pre { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.02em; }
+  .nj-tf__name { display: block; margin-top: 3px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  a.nj-tf:hover { opacity: 0.85; }
+  a.nj-tf:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
+  /* Not a link yet (TESTFLIGHT_URL empty): dimmed, not clickable, with a
+     "Soon" tag, as "More about our philosophy" in Studio. */
+  .nj-tf--off { opacity: 0.55; cursor: not-allowed; }
+  .nj-soon { background: var(--yellow); color: var(--black); padding: 4px 7px; }
+
+  /* Card: brand White, full width, not rotated (the Mujø card's layout). */
+  .nj-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    background: var(--white);
+    color: var(--black);
+    --cp-track: color-mix(in srgb, var(--black) 10%, transparent);
+    --cp-fill: var(--teal);
+  }
+  .nj-card__inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: clamp(40px, 5.5vw, 80px) max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-right, 0px) + 24px)) 0 max(clamp(16px, 5.5vw, 80px), calc(env(safe-area-inset-left, 0px) + 24px));
+  }
+  .nj-card__end {
+    height: calc(var(--peek) + 14px);
+    border-top: 1px solid color-mix(in srgb, var(--black) 16%, transparent);
+  }
+  .nj-card__head { display: flex; align-items: center; gap: clamp(20px, 4.4vw, 64px); margin: 0 0 56px; }
+  .nj__icon--card { width: 72px; height: 72px; }
+  .nj-card__head h2 { margin: 0; font-size: clamp(54px, 7.44vw, 117px); line-height: 0.9; }
+
+  .nj-row {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 12px 48px;
+    padding: 36px 0;
+    border-top: 1px solid color-mix(in srgb, var(--black) 16%, transparent);
+  }
+  /* The lead (the "novaJAR" block of the copy) sits in the body column. */
+  .nj-row--lead .nj-row__body { grid-column: 2; }
+  .nj-row--lead p { font-size: 19px; line-height: 1.45; font-weight: 500; }
+  .nj-row h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 600; }
+  .nj-row p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 62ch; }
+  .nj-tf-wrap--card { margin-top: 18px; }
+
+  @media (max-width: 760px) {
+    /* As the Mujø background on phones: the phone and the logo fill the band
+       between the headline (bottom ≤ --bt) and the app block (≥ scene
+       height − 140 px), centred in it. */
+    .nj__bg {
+      --bt: 136px;
+      --band: calc(var(--scene-h) - 140px - var(--bt));
+      --cy: calc((var(--bt) + var(--scene-h) - 140px) / 2);
+      --ph: min(390px, calc(var(--band) * 0.84));
+    }
+    .nj__logo .nj__word { display: none; }
+    /* The sun mark's rays reach past the phone on both sides. */
+    .nj__logo .nj__mark { display: block; height: min(98vw, calc(var(--band) * 1.02)); }
+    .nj__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
+    .nj__hl-2 { margin-left: 0; }
+    .nj__icon { width: 40px; height: 40px; }
+    .nj__app-name { font-size: 17px; }
+    .nj-card__head { margin: 0 0 32px; }
+    .nj__icon--card { width: 48px; height: 48px; }
+    .nj-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px 0; }
+    .nj-row--lead .nj-row__body { grid-column: auto; }
+    .nj-row--lead p { font-size: 17px; }
+    .nj-row h3 { font-size: 21px; }
+    .nj-row p { font-size: 15px; }
+  }
+  @media (max-width: 359px) {
+    .nj__bg { --bt: 160px; }
+  }
+
+  /* Reduced motion: one still screen, no zoom of the logo. */
+  @media (prefers-reduced-motion: reduce) {
+    .nj-phone__slide, .nj__logo span { transition: none; }
+  }
+</style>
+
+<script>
+  import { onFrame, clamp01, docTop, reducedMotion, sceneFrame } from '../scripts/scene';
+
+  const sec = document.querySelector<HTMLElement>('[data-nj]')!;
+  const card = sec.querySelector<HTMLElement>('[data-nj-card]')!;
+  const bg = sec.querySelector<HTMLElement>('[data-nj-bg]')!;
+  const logo = sec.querySelector<HTMLElement>('[data-nj-logo]')!;
+  const phone = sec.querySelector<HTMLElement>('[data-nj-phone]')!;
+  const soft = Array.from(sec.querySelectorAll<HTMLElement>('[data-nj-dim]'));
+  const tf = sec.querySelector<HTMLAnchorElement>('[data-nj-tf]');
+  const slides = Array.from(sec.querySelectorAll<HTMLImageElement>('[data-nj-slide]'));
+  const reduce = reducedMotion();
+
+  let m = { card: 0, cardH: 1, end: 0 };
+  const measure = () => { m = { card: docTop(card), cardH: card.offsetHeight, end: docTop(sec) + sec.offsetHeight }; };
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  document.fonts?.ready.then(measure);
+
+  /* ---------------------------- slideshow ---------------------------- */
+  // Autoplay while the scene can be seen: not while the card covers it, the
+  // section is off screen, the tab is hidden or the "not enough room" screen
+  // is shown. Only the first screen loads with the page (lazily); each next
+  // one is fetched a step ahead and shown once it has decoded. With
+  // prefers-reduced-motion the first screen stays.
+  const HOLD_MS = 2800;
+  let cur = 0;
+  let inView = false;
+  let covered = false;
+  let timer = 0;
+  const noRoom = () => document.documentElement.classList.contains('no-room');
+  const load = (i: number): Promise<void> => {
+    const img = slides[i];
+    if (!img) return Promise.resolve();
+    if (!img.getAttribute('src') && img.dataset.src) img.src = img.dataset.src;
+    return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+  };
+  const playing = () => !reduce && inView && !covered && !noRoom() && document.visibilityState === 'visible';
+  function show(i: number) {
+    slides.forEach((s, k) => {
+      s.classList.toggle('is-on', k === i);
+      s.classList.toggle('is-prev', k === cur && k !== i);
+      if (k !== i && k !== cur) s.classList.remove('is-prev');
+    });
+    cur = i;
+    load((i + 1) % slides.length);
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = 0;
+    if (!playing() || slides.length < 2) return;
+    timer = window.setTimeout(() => {
+      timer = 0;
+      const next = (cur + 1) % slides.length;
+      load(next).then(() => { if (playing()) { show(next); schedule(); } });
+    }, HOLD_MS);
+  }
+  const sync = () => { if (playing()) { if (!timer) schedule(); } else { clearTimeout(timer); timer = 0; } };
+  if (!reduce && 'IntersectionObserver' in window) {
+    // Start fetching the second screen a screen before the section arrives.
+    new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) load(1); }, { rootMargin: '100% 0px' }).observe(sec);
+    // Playing only while a good part of the scene is on screen: not while
+    // just its edge peeks in above the footer or below the Mujø scene.
+    new IntersectionObserver((es) => { inView = es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.25); sync(); }, { threshold: [0, 0.25, 0.5, 1] }).observe(bg);
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('noroom:enter', () => { clearTimeout(timer); timer = 0; });
+  window.addEventListener('noroom:leave', () => requestAnimationFrame(() => { measure(); render(window.scrollY); sync(); }));
+
+  /* ------------------------ scroll-driven state ---------------------- */
+  let done: boolean | null = null;
+  function render(y: number) {
+    if (noRoom()) return;
+    // Same scene-frame terms as Mujø: cover 0 at the "novajar" stop (card
+    // peeking), reveal 1 at "novajar-after" (card gone), leave → 0 while the
+    // footer arrives.
+    const f = sceneFrame();
+    const yy = y + f.t, vh = f.h;
+    const cover = clamp01(1 - (m.card - yy) / vh);
+    const readP = clamp01((yy - (m.card - vh)) / (m.cardH + 0.45 * vh));
+    const isDone = readP >= 0.999;
+    const reveal = clamp01((yy - (m.card + m.cardH - vh)) / (0.6 * vh));
+    const dim = cover * (1 - reveal);
+    const leave = clamp01((m.end - y - f.t) / (0.5 * vh));
+
+    logo.style.opacity = (1 - dim * 0.65).toFixed(3);
+    logo.style.scale = (1 - dim * 0.06).toFixed(4);
+    soft.forEach((el) => { el.style.opacity = ((1 - dim * 0.8) * leave).toFixed(3); });
+    phone.style.translate = `0 ${Math.round(dim * 30)}px`;
+
+    if (isDone !== done) { done = isDone; sec.classList.toggle('is-done', isDone); }
+    const hidden = dim >= 0.999;
+    if (hidden !== covered) { covered = hidden; sync(); }
+    // A real TestFlight link is unreachable (Tab, screen readers) while the card covers it.
+    if (tf) {
+      const off = dim > 0.5;
+      if (tf.inert !== off) {
+        tf.inert = off;
+        if (off) tf.setAttribute('tabindex', '-1'); else tf.removeAttribute('tabindex');
+      }
+    }
+  }
+  onFrame(render);
+</script>

@@ -104,6 +104,27 @@ const features: Feature[] = [
   },
 ];
 
+// novaJAR (website.pages, section "novaJAR - English", verbatim). The first
+// block ("novaJAR" + intro) is the card's heading and lead; the rest are rows.
+const novajarFeatures: Feature[] = [
+  {
+    title: 'An early-bird app, ready to test',
+    body: ['The Slovak edition of Bible in a Year (Biblia za rok) took 5th place in the Podcast of the Year 2026 ranking, in the Favorite of the Year category. We had the privilege of building its app, which will be released for both iOS and Android. For now you can try it on TestFlight as an early bird. If you do, we\'d love to hear how it went.'],
+  },
+  {
+    title: 'Spring in colors',
+    body: ['We designed the app from scratch and had complete creative freedom, for which we\'re very grateful. A designer couldn\'t ask for more. We wanted to create something iconic that\'s tied to the brand. Spring is when the world returns in new colors after winter: everything blooms, grows and turns vivid. So the app had to be colorful too. From a UX point of view that\'s a challenge, because too many colors can easily confuse people.'],
+  },
+  {
+    title: 'Color with a purpose',
+    body: ['The first version of the app combines the podcast with an e-book reader. The podcast retells the Bible period by period, following the Bible Timeline created by Jeff Cavins. To keep the colors from being mere decoration, we gave them a job: each period has its own color, and the app\'s components switch to that color while you play an episode. Whether you\'re in the settings or reading a novaJAR e-book while listening, you always know which period you\'re in. You can see the design in the phone demo on this page.'],
+  },
+  {
+    title: 'Simple enough for everyone',
+    body: ['In all our work we aim for the simplest design possible, one that children and seniors can use too. Everything has to be obvious and clever, so we iterate with testers until we\'re convinced we\'ve done everything we can. This project is no exception, and your feedback would mean a lot to us.'],
+  },
+];
+
 export const en = {
   meta: {
     title: 'Aikari Studio',
@@ -152,13 +173,28 @@ export const en = {
     /** PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1). */
     status: {
       run: 'Simple. No blocks. No streaks. No scores to chase.',
-      read: 'Reading - imple. No blocks. No streaks. No scores to chase.',
+      read: 'Reading - Simple. No blocks. No streaks. No scores to chase.',
       done: 'Time’s up. Nothing locked. Just awareness, not restriction.',
     },
     features,
     widgetAlt: 'Mujø Home Screen widget showing 1:30 remaining',
     badgeAlt: 'Mujø app icon with a badge showing 90 minutes',
     lockAlt: 'Mujø Lock Screen widget showing 2:30 remaining under the clock',
+  },
+  novajar: {
+    /** HUD bar of the pinned background: section label and the platforms. */
+    bar: 'Our work',
+    platforms: 'iOS + Android',
+    /** Background headline, before the card (phrases of the novaJAR copy). */
+    headlineRun: ['novaJAR wants to spark', 'a longing for something new.'] as Pair,
+    /** After the card ("spring has come"), from "a fresh bloom, a fresh start, fresh hope". */
+    headlineDone: ['A fresh bloom, a fresh start,', 'fresh hope.'] as Pair,
+    /** Subtitle of the app row (the app is the Slovak "Biblia za rok"). */
+    appSub: 'Bible in a Year app',
+    /** TestFlight button (not an Apple badge: Apple has none for TestFlight). */
+    testflight: { pre: 'Try it on', name: 'TestFlight', soon: 'Soon' },
+    lead: 'novaJAR is a Slovak publishing house that makes room for books, video and the Slovak version of Bible in a Year, the podcast made famous by Fr. Mike Schmitz. Through everything it publishes, novaJAR wants to spark a longing for something new: a fresh bloom, a fresh start, fresh hope. That is where the name comes from. "Jar" is Slovak for spring, so novaJAR means "new spring".',
+    features: novajarFeatures,
   },
   footer: {
     ja: '愛 love + 怒り anger',
@@ -178,6 +214,7 @@ export const en = {
     hero: { label: 'Top', aria: 'Go to top' },
     studio: { label: 'Studio', aria: 'Go to Studio' },
     mujo: { label: 'Mujø', aria: 'Go to Mujø' },
+    novajar: { label: 'novaJAR', aria: 'Go to novaJAR' },
     footer: { label: 'Footer', aria: 'Go to Footer' },
   },
 };

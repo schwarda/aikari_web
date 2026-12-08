@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
 import Studio from './Studio.astro';
 import Mujo from './Mujo.astro';
+import NovaJar from './NovaJar.astro';
 import Footer from './Footer.astro';
 import SceneNav from './SceneNav.astro';
 import NoRoom from './NoRoom.astro';
@@ -25,6 +26,7 @@ const { meta } = getDict(lang);
     <Hero lang={lang} />
     <Studio lang={lang} />
     <Mujo lang={lang} />
+    <NovaJar lang={lang} />
   </main>
   <Footer lang={lang} />
   <SceneNav lang={lang} />
@@ -37,10 +39,10 @@ const { meta } = getDict(lang);
   const reels = installReels();
   const nav = document.querySelector<HTMLElement>('[data-snav]');
 
-  // Scene nav (SceneNav.astro): main sections only. The Mujø part has three
-  // stops (scene, card, time's up) and one entry; "-end" stops belong to
-  // their scene.
-  const SECTION: Record<string, string> = { card: 'mujo', timesup: 'mujo' };
+  // Scene nav (SceneNav.astro): main sections only. The Mujø and novaJAR
+  // parts have three stops each (scene, card, after the card) and one entry;
+  // "-end" stops belong to their scene.
+  const SECTION: Record<string, string> = { card: 'mujo', timesup: 'mujo', 'novajar-card': 'novajar', 'novajar-after': 'novajar' };
   const sceneOf = (stop: string) => stop.replace(/-end$/, '');
   const sectionOf = (stop: string) => { const s = sceneOf(stop); return SECTION[s] || s; };
   function markNav(stop: string) {
@@ -52,10 +54,10 @@ const { meta } = getDict(lang);
       else b.removeAttribute('aria-current');
     });
     // Colours of the scene underneath: the rail switches dark / light text
-    // (dark on the orange hero, Studio and the Mujø card), the bottom bar
-    // takes the scene's palette (data-scene).
+    // (dark on the orange hero, Studio, the Mujø card and the whole teal /
+    // white novaJAR part), the bottom bar takes the scene's palette (data-scene).
     nav.dataset.scene = scene;
-    nav.dataset.tone = ['hero', 'studio', 'card'].includes(scene) ? 'dark' : 'light';
+    nav.dataset.tone = ['hero', 'studio', 'card', 'novajar', 'novajar-card', 'novajar-after'].includes(scene) ? 'dark' : 'light';
   }
 
   if (nav) {

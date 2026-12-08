@@ -96,6 +96,28 @@ const features: Feature[] = [
   },
 ];
 
+// novaJAR: website.pages, section "novaJAR - slovensky" (the user's own
+// Slovak copy, verbatim). As in English, the first block is the card's
+// heading and lead.
+const novajarFeatures: Feature[] = [
+  {
+    title: 'Apka, ktorú môžeš vyskúšať ako prvý',
+    body: ['Slovenská verzia podcastu Biblia za rok skončila v rebríčku Podcast roka 2026 na skvelom 5. mieste v kategórii Miláčik roka. Mali sme tú česť naprogramovať k nej apku pre iOS aj Android. Zatiaľ si ju môžeš vyskúšať cez TestFlight ako jeden z prvých. Budeme radi, ak nám po vyskúšaní napíšeš, ako sa ti s ňou pracovalo.'],
+  },
+  {
+    title: 'Jar vo farbách',
+    body: ['Apku sme navrhli od základov sami a mali sme úplne voľné ruky. Za tú dôveru sme veľmi vďační, lebo dizajnér si viac priať nemôže. Chceli sme vytvoriť niečo ikonické, čo bude patriť k značke. A jar je presne to: svet sa po zime znova rozfarbí, všetko rozkvitá a rastie. Preto sme chceli, aby bola farebná aj apka. Z pohľadu UX je to výzva, pretože priveľa farieb vie používateľa zmiasť.'],
+  },
+  {
+    title: 'Farba s úlohou',
+    body: ['Prvá verzia apky spája podcast a čítačku e-kníh. Podcast prerozprávava Bibliu po obdobiach podľa členenia, ktoré vytvoril Jeff Cavins. Aby farby neboli len dekorácia, dali sme im konkrétnu úlohu: každé obdobie má svoju farbu a komponenty apky sa jej prispôsobia, keď sa prehráva príslušná epizóda. Ak teda práve prechádzaš nastavenia alebo počas počúvania čítaš e-knihu od novaJAR, vždy vieš, v akom období sa nachádzaš. Dizajn si môžeš pozrieť v ukážke na mobile priamo na tejto stránke.'],
+  },
+  {
+    title: 'Jednoduché pre každého',
+    body: ['Pri všetkej našej práci sa snažíme o čo najjednoduchší dizajn, ktorý zvládnu aj malé deti a seniori. Všetko musí byť jasné a nápadité, preto s testermi opakovane ladíme, kým nie sme presvedčení, že sme urobili všetko, čo bolo v našich silách. Nie je to inak ani pri tomto projekte, a preto budeme veľmi radi, ak nám pomôžeš s testovaním.'],
+  },
+];
+
 export const sk: Dict = {
   meta: {
     title: 'Aikari Studio',
@@ -148,6 +170,16 @@ export const sk: Dict = {
     badgeAlt: 'Ikona apky Mujø s odznakom 90 minút',
     lockAlt: 'Widget Mujø na zamknutej obrazovke ukazuje zostávajúci čas 2:30 pod hodinami',
   },
+  novajar: {
+    bar: 'Z našej dielne',
+    platforms: 'iOS + Android',
+    headlineRun: ['novaJAR chce v ľuďoch prebudiť', 'túžbu po niečom novom.'] as Pair,
+    headlineDone: ['Nový rozkvet, nový začiatok,', 'nová nádej.'] as Pair,
+    appSub: 'Apka Biblia za rok',
+    testflight: { pre: 'Vyskúšaj cez', name: 'TestFlight', soon: 'Čoskoro' },
+    lead: 'novaJAR je slovenské vydavateľstvo, ktorého cieľom je vytvárať priestor pre knihy, video obsah a slovenskú verziu obľúbeného podcastu Biblia za rok, ktorý preslávil otec Mike Schmitz. Svojou tvorbou chce novaJAR v ľuďoch prebudiť túžbu po niečom novom: po novom rozkvete, novom začiatku a novej nádeji.',
+    features: novajarFeatures,
+  },
   footer: {
     ja: '愛 láska + 怒り hnev',
     cols: { studio: 'Štúdio', apps: 'Apky', help: 'Pomoc', legal: 'Právne' },
@@ -169,6 +201,7 @@ export const sk: Dict = {
     hero: { label: 'Úvod', aria: 'Prejsť hore' },
     studio: { label: 'Štúdio', aria: 'Prejsť na scénu Štúdio' },
     mujo: { label: 'Mujø', aria: 'Prejsť na scénu Mujø' },
+    novajar: { label: 'novaJAR', aria: 'Prejsť na scénu novaJAR' },
     footer: { label: 'Pätička', aria: 'Prejsť na scénu Pätička' },
   },
 };

@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
  * Aikari Studio - global tokens
- * Colours come ONLY from Styling.pages (brand) and the Mujo app (Mujo
- * section). Never add another hex value: derive tints with opacity or
+ * Colours come ONLY from Styling.pages (brand), the Mujo app (Mujo
+ * section) and the novaJAR logo (novaJAR section). Never add another hex value: derive tints with opacity or
  * color-mix() of these tokens.
  * ------------------------------------------------------------------ */
 :root {
@@ -18,6 +18,9 @@
   --mujo-pink: #F59EB8;
   --mujo-dark: #1F121C;
   --mujo-light: #FFF7FA;
+
+  /* novaJAR logo yellow (resources/novaJAR/logo, novaJAR section only) */
+  --nj-yellow: #FFB300;
 
   /* Fonts - change in one place.
      Acumin Pro (Adobe Fonts kit, see Base.astro) stands in for the brand's

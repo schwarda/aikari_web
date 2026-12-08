@@ -86,9 +86,10 @@ Presné znenie je v prílohe A. Štruktúra:
    - **Nejednoznačnosť:** používateľ povedal, že nadpis je „Aikari is a studio…“ a pod ním idú odseky „We make software…“. V schválenom návrhu je nadpisom len prvá veta („Aikari is a studio built on love for the craft and a refusal to settle for average.“). Druhá veta toho odseku („Everything we create has a human touch…“) je tučný úvodný text a až po nej idú odseky „We make software…“ a o AI.
    - „More about our philosophy >“ je zatiaľ **neklikateľné**, lebo obsah ešte neexistuje.
 3. **Highlights → Mujo:** úvodný blok „A countdown with a clear finish line“ + ďalšie bloky funkcií.
-4. **Footer.**
+4. **novaJAR** (od 2026-12-08): apka Biblia za rok, ktorú sme robili pre vydavateľstvo novaJAR (kap. 7).
+5. **Footer.**
 
-**Odložené, zatiaľ NErobiť:** sekcie Globe, novaJAR, Work with me a text „Funny footer“.
+**Odložené, zatiaľ NErobiť:** sekcie Globe, Work with me a text „Funny footer“.
 
 ---
 
@@ -128,10 +129,10 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Zastávka** v `src/scripts/reels.ts` dá vrch scény na `peek-t` od horného okraja. Hodnoty JS číta z CSS cez sondu `sceneFrame()` (`src/scripts/scene.ts`: `t`, `b`, `h` a samotný pás `p` = `--peek`), nikdy z `window.innerHeight`.
 - **Mobil a safe area:** `viewport-fit=cover`, obsah ide aj za stavový riadok a za spodný panel Safari. Safari tam navyše kreslí susedné sekcie. Výška scén ide podľa `svh`, ktoré sa pri zbalení lišty nemení, takže scény ani náhľady neskáču; pri väčšom okne len viac vykúka sused dole. Bočné okraje (`--pad` v `global.css`, `.card__inner`, progress karty) ostávajú ≥ safe-area inset vľavo / vpravo + 16 px ako poistka; telefón naležato však dnes dostane obrazovku „málo miesta“ (nižšie), ktorá rešpektuje výrez sama.
 - **Čo vykúka v pásoch (2026-12-07, po review):** v páse má byť rozpoznateľný kúsok suseda, nie plná plocha ani text odrezaný pod stavovým riadkom.
-  - Odchádzajúca scéna stráca text: „WE“ v hero vybledne, text Studio vybledne (`--leave`), keď sa jeho spodok blíži k hornému pásu, a pri odchode Mujø k footeru vyblednú nadpis, riadok appky a stavový štítok. V hornom páse potom ostane oranžová (Hero), farba Studio, resp. spodný okraj scény Mujø.
-  - Medzi Hero, Studio, Mujø a kartou je v páse farba suseda (oranžová, `#EAE6E1`, `#1F121C`, `#FFF7FA`), na mobile navyše jeho HUD štítok zdola. Každá sa jasne líši od aktuálnej scény.
-  - Scéna Mujø má na spodnom okraji ružovú linku (`.mujo__bg::after`): nad footerom vykúka ona (plus spodok telefónu na šírku).
-  - Nad kartou (zastávka „card“) a pod ňou (koncová zastávka karty) vykúka ružová HUD lišta Mujø s linkou (`.mujo__rail`). Lišty ležia pod pripnutým pozadím, takže inde ich nevidno.
+  - Odchádzajúca scéna stráca text: „WE“ v hero vybledne, text Studio vybledne (`--leave`), keď sa jeho spodok blíži k hornému pásu, a pri odchode Mujø k novaJAR (do 2026-12-08 k footeru) vyblednú nadpis, riadok appky a stavový štítok; rovnako pri odchode novaJAR k footeru jeho nadpis a blok s tlačidlom TestFlight. V hornom páse potom ostane oranžová (Hero), farba Studio, resp. spodný okraj scény Mujø alebo novaJAR.
+  - Medzi Hero, Studio, Mujø, novaJAR a kartami je v páse farba suseda (oranžová, `#EAE6E1`, `#1F121C`, `#FFF7FA`, tyrkysová `#0FA3B1`, karta novaJAR `#EAE6E1`), na mobile navyše jeho HUD štítok zdola. Každá sa jasne líši od aktuálnej scény.
+  - Scéna Mujø má na spodnom okraji ružovú linku (`.mujo__bg::after`): nad nasledujúcou sekciou (od 2026-12-08 novaJAR, predtým footer) vykúka ona. Scéna novaJAR má rovnako žltú linku `#FFB300` (`.nj__bg::after`) a tá vykúka nad footerom.
+  - Nad kartou (zastávka „card“) a pod ňou (koncová zastávka karty) vykúka ružová HUD lišta Mujø s linkou (`.mujo__rail`); pri karte novaJAR tyrkysová lišta s čiernym textom a žltou linkou (`.nj__rail`). Lišty ležia pod pripnutým pozadím, takže inde ich nevidno.
   - Karta končí prázdnym pásom s hornou linkou (`.card__end`) presne v páse náhľadu, spodný padding karty je preč. Nad scénou „timesup“ tak vykúka okraj karty s linkou, nie prázdna plocha `#FFF7FA`.
   - Pripnuté pozadie Mujø je v stope `.mujo__track` (absolútne, končí výšku scény nad koncom sekcie, pozadie visí zo sticky boxu 0 × 0, pozri Lišty Safari 26). Predtým bolo v toku s `margin-bottom: −scene-h`, sticky ho preto nezastavil na konci sekcie a pri zastávke footer ostalo pripnuté pod footerom. V páse nad footerom bola len plná farba sekcie.
 - **Lišty Safari 26 a prilepené prvky (oprava 2026-12-07):** stránka sa má na mobile vždy kresliť aj za stavovým riadkom a za spodným panelom Safari. Lišty preto nesmú dostať plnú farbu.
@@ -159,7 +160,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Žiadne malé kroky:** každé gesto posunie o zmysluplnú časť obrazovky a mimo safe area vždy vidno suseda. Podľa presahu obsahu scény (`reels.ts`, `measure()`):
   - presah ≤ polovica `--peek` (mobil 7 px, PC 10 px): jedna zastávka, posunutá o presah. Sused hore si nechá aspoň polovicu pásu. Predtým až 48 px, takže na 390×844 v SK zmizol Hero pod stavovým riadkom;
   - presah do jednej výšky scény: dve zastávky (začiatok a `…-end`), každá časť scény je vidieť aspoň v jednej. Sú od seba aspoň 40 % výšky scény. Keď by boli bližšie, scéna dostane vyšší `min-height` (prázdne miesto dole), aby gesto neposúvalo len o pár desiatok px. Platí len pre scény s atribútom `data-stop-stretch` (teraz Studio). Natiahnutá scéna dostane od `reels.ts` atribút `data-reels-stretch` a obsah má vtedy hore v boxe (Studio vtedy vypne zvislé centrovanie, kap. 7);
-  - väčší presah: voľná zóna s klasickým scrollom. Karta (atribút `data-stop-free`, teraz Mujø) je voľná zóna vždy, keď presahuje, bez ohľadu na veľkosť presahu (pozri Karty na celú obrazovku).
+  - väčší presah: voľná zóna s klasickým scrollom. Karta (atribút `data-stop-free`, teraz Mujø a novaJAR) je voľná zóna vždy, keď presahuje, bez ohľadu na veľkosť presahu (pozri Karty na celú obrazovku).
 - **Studio sa zmestí na jednu obrazovku:** na PC vďaka typografii viazanej na výšku (1280×600 … 1920×1080). Na telefóne na výšku skript v `Studio.astro` nastaví `--fit` (0 … 1) len na toľko, koľko treba, aby sa posledný riadok („More about our philosophy“) zmestil. Pri `--fit` 0 sú rozmery zo schváleného dizajnu. Pri 1 je nadpis 25 px, lead 16 px, text 13,5 px a menšie medzery. Overené v EN aj SK so safe area 59 / 34 px: 375×667, 390×664, 393×713, 393×737, 375×812, 390×844, 430×932 = jedna zastávka. Nižšie telefóny (360×640, 320×568) dostanú dve zastávky; tam `--fit` ostáva 0. Telefóny naležato dostanú obrazovku „málo miesta“.
 - **Výška footera:** na PC bez minima (výška scény + pás, pri najnižšom povolenom okne 540 px teda 520 px, obsah sa zmestí). Predtým mal aj na PC minimum 560 px, takže v oknách 540-579 px bol vyšší ako scéna a dostal druhú zastávku len 5-40 px pod prvou. Na telefóne (≤ 760 px) minimum 560 px ostáva (stĺpce v dvoch radoch).
 - **Otvorené:** na veľmi malých telefónoch na výšku (320×568) je footer (min. 560 px) vyšší ako scéna. Dostane koncovú zastávku len ~110 px pod začiatkom a v nej nevidno suseda. Na zoznamovaných zariadeniach (od 360×640) sa to nedeje.
@@ -178,7 +179,7 @@ Presné znenie je v prílohe A. Štruktúra:
 
 ### Navigácia scén (2026-12-07)
 
-- **Len hlavné sekcie:** Top / Studio / Mujø / Footer (SK Hore / Štúdio / Mujø / Pätička). Prvá položka (sekcia Hero) má štítok „Top“ / „Hore“, nie názov sekcie. Celá časť Mujø (scéna, karta, „time's up“) je jedna položka; podpoložky „- card“ / „- time's up“ (SK „- karta“ / „- koniec“) a ich i18n kľúče `nav.card`, `nav.timesup` sú preč. Klik na Mujø ide na začiatok sekcie (zastávka `mujo`), aj z karty. Položka je aktívna (`aria-current="true"`) kdekoľvek v časti Mujø, aj v strede karty. Zastávky `…-end` patria svojej scéne. Mapovanie je v `Home.astro` (`SECTION`, `markNav()`).
+- **Len hlavné sekcie:** Top / Studio / Mujø / novaJAR / Footer (SK Úvod / Štúdio / Mujø / novaJAR / Pätička; v kóde je SK štítok prvej položky „Úvod“, aria „Prejsť hore“). Časť novaJAR (scéna `novajar`, karta `novajar-card`, stav po karte `novajar-after`) je jedna položka rovnako ako Mujø (`SECTION` v `Home.astro`). Farby pilulky: scéna novaJAR `#0FA3B1` s čiernym textom (aktívny čip čierny s tyrkysovým), karta novaJAR `#EAE6E1` s čiernym (aktívny čip čierny). Šírka pilulky s piatimi položkami: 320 px EN 81 %, SK 85 % okna (kap. 7, novaJAR, Overené); pri 320-375 px preto môže prekryť väčšiu časť HUD štítku suseda vľavo. Prvá položka (sekcia Hero) má štítok „Top“ / „Hore“, nie názov sekcie. Celá časť Mujø (scéna, karta, „time's up“) je jedna položka; podpoložky „- card“ / „- time's up“ (SK „- karta“ / „- koniec“) a ich i18n kľúče `nav.card`, `nav.timesup` sú preč. Klik na Mujø ide na začiatok sekcie (zastávka `mujo`), aj z karty. Položka je aktívna (`aria-current="true"`) kdekoľvek v časti Mujø, aj v strede karty. Zastávky `…-end` patria svojej scéne. Mapovanie je v `Home.astro` (`SECTION`, `markNav()`).
 - **Komponent** `src/components/SceneNav.astro`, tlačidlá s `data-go` = názov zastávky (`data-stop`). Atribút `data-scene` (skutočná zastávka pod navigáciou, karta je `card`) a `data-tone` nastavuje `Home.astro`.
 - **Desktop (≥ 1260 px a jemný ukazovateľ):** HUD lišta vpravo v strede ako doteraz, aktívna položka má plný štítok a dlhšiu čiarku. Text tmavý na svetlých scénach (hero, Studio, karta Mujø), inak svetlý.
 - **Úzke a dotykové obrazovky (`max-width: 1259px` alebo `pointer: coarse`, tá istá podmienka, ktorou sa desktopová lišta skrývala):** kompaktná vodorovná lišta (pilulka) dole vpravo, nad safe-area insetom + 8 px (`--snav-gap`). Výška 44 px = dotyková plocha každej položky (`--snav-h`). Dole, lebo je na dosah palca a hore je HUD hera s prepínačom EN / SK a HUD štítky sekcií. Vpravo (`right: var(--pad)`), aby HUD štítok nasledujúcej sekcie, ktorý vykúka v spodnom páse vľavo, ostal čitateľný vedľa nej (pri 390 px áno; pri úzkych SK štítkoch typu „Z NAŠEJ DIELNE“ na 320-375 px ho pilulka môže čiastočne prekryť).
@@ -193,7 +194,7 @@ Presné znenie je v prílohe A. Štruktúra:
 
 ### Karty na celú obrazovku
 
-- Karta (Mujø, do budúcna ďalšie) je voľná zóna: v nej sa scrolluje ako na bežnej stránke, susedia vykúkajú len na jej začiatku (zhora) a konci (zdola). Jedno gesto z okraja karty = jedna sekcia. Kartu označuje atribút `data-stop-free` na prvku s `data-stop` (`src/scripts/reels.ts`, `measure()`).
+- Karta (Mujø, novaJAR, do budúcna ďalšie) je voľná zóna: v nej sa scrolluje ako na bežnej stránke, susedia vykúkajú len na jej začiatku (zhora) a konci (zdola). Jedno gesto z okraja karty = jedna sekcia. Kartu označuje atribút `data-stop-free` na prvku s `data-stop` (`src/scripts/reels.ts`, `measure()`).
 - **Vstup v karte (PC, 2026-12-07):**
   - **trackpad:** gesto v pixeloch, ktoré začne malou deltou (< 50 px) alebo deltou, ktorá nie je okrúhla (nie je násobkom 100 ani 120 ± 0,5 px), sa aplikuje 1:1 hneď, vrátane dobehu (momentum) z OS. Nič sa nepridáva ani nevyhladzuje, takže to pôsobí natívne. Ak gesto začalo okrúhlou deltou a vyzeralo ako koliesko, prepne sa na 1:1 pri prvej neokrúhlej delte alebo keď prídu 3 udalosti za sebou s odstupom < 25 ms (prúd trackpadu ~60-120 Hz); rozbehnutý dobeh zárezu sa vtedy dokončí naraz, takže sa nestratí žiadna delta;
   - **koliesko myši:** gesto v riadkoch / stránkach (`deltaMode` 1 / 2, Firefox) alebo s veľkou okrúhlou deltou (≥ 50 px, násobok 100 / 120: Chrome, Edge, Safari) posúva o deltu zárezu (riadok = 100 / 3 px, teda 3 riadky = 100 px) s krátkym dobehom 0,28 s. Rýchle točenie sa sčíta;
@@ -237,6 +238,30 @@ Presné znenie je v prílohe A. Štruktúra:
   - lupene sa zastavia ako v appke;
   - na telefóne sa objaví notifikácia.
 - Text notifikácie napísala session s návrhom a používateľ ho **zatiaľ neschválil** (kap. 8).
+
+### novaJAR (2026-12-08)
+
+Apka Biblia za rok (slovenská verzia podcastu Bible in a Year), ktorú sme navrhli a naprogramovali pre vydavateľstvo novaJAR, pre iOS aj Android. Komponent `src/components/NovaJar.astro`, v `Home.astro` hneď za Mujø a pred footerom. Mechanika je rovnaká ako pri Mujø (kap. 6): pripnuté pozadie, karta na celú šírku, stav po karte. Mujø sa nemenilo: jeho štýly a skript sú viazané na jeho prvky, preto obrys telefónu a karta majú v `NovaJar.astro` vlastnú kópiu s rovnakou geometriou (triedy `nj-…`). Spoločné sú `reels.ts`, `scene.ts`, `CardProgress` a tokeny v `global.css`. Zastávky: `novajar`, `novajar-card` (+ `novajar-card-end`), `novajar-after`.
+
+- **Farby:** scéna je brand Tyrkysová `#0FA3B1`, texty brand Čierna `#101010` (kontrast ≈ 6,2 : 1), karta brand Biela `#EAE6E1`, akcent žltá z loga novaJAR `#FFB300` (token `--nj-yellow` v `global.css`, len pre túto sekciu; v `logo.svg` aj `novajar_logo.svg` je jediná farba). Tyrkysová sa jasne líši od susedov (Mujø `#1F121C` nad ňou, footer `#101010` pod ňou), takže v pásoch náhľadu je sused vždy rozpoznateľný.
+- **Pozadie (pripnuté):** rovnaká štruktúra ako Mujø (stopa, sticky box 0 × 0, pozadie z neho visí, žltá linka na spodnom okraji vykúka nad footerom, lišty `nj__rail` so žltou linkou nad a pod kartou). Pri odchode k footeru vyblednú nadpis a blok s tlačidlom (rovnaký výpočet `leave` ako v Mujø).
+  - **Veľké logo za telefónom** (namiesto odpočtu): na širokých oknách (naležato, > 760 px) wordmark `novajar_logo.svg` v strede za telefónom, široký ako riadok odpočtu Mujø (`min(84vw, 2,2 × výška telefónu)`). Na výšku (telefóny, tablety na výšku, úzke okná) a do 760 px samotná značka slnka `logo.svg`, lebo telefón by z wordmarku zakryl väčšinu slova; lúče slnka vykúkajú spoza telefónu na oboch stranách. Logo aj telefón sú zvislo v strede toho istého pásu ako v Mujø (na mobile medzi nadpisom a blokom s tlačidlom, `--bt`, `--band`, `--cy`).
+  - Logo sa kreslí cez CSS masku (tvary aj jemné prechody lúčov zo súboru loga), aby mohlo meniť farbu. Súbory sú v `public/img/novajar/` (`novajar-wordmark.svg`, `novajar-mark.svg`).
+  - **Nadpis** (dvojriadkový, frázy z copy): EN „novaJAR wants to spark / a longing for something new.“, SK „novaJAR chce v ľuďoch prebudiť / túžbu po niečom novom.“.
+  - **Telefón:** obrys iPhonu z Mujø (čiernou linkou), v obrazovke sa striedajú všetky screeny apky, 25 kusov (`resources/novaJAR/app`, IMG_4827 až IMG_4852 v poradí názvov; IMG_4842 v podkladoch nie je). Skonvertované na webp 600 × 1305 px (q 78, spolu ≈ 0,96 MB) v `public/img/novajar/screen-01 … 25.webp`; surové PNG (15 MB) sa na web nedávajú, ostávajú len v `resources/`. Pomer screenu 0,460 vs. plocha obrazovky obrysu 0,466: `object-fit: cover` oreže ≈ 1 % hore a dole. Dynamic Island kreslí obrys cez screen.
+  - **Prezentácia:** každý screen ostane 2,8 s, ďalší sa prelne cez aktuálny (opacity 0,8 s) a zároveň dosadne z jemného priblíženia a posunu nahor (1,3 s), predchádzajúci pod ním mierne cúvne. Bez prebliknutia do čiernej. Beží len vtedy, keď je zo scény vidieť aspoň 25 % (IntersectionObserver), nie pod kartou, nie v skrytej karte prehliadača a nie pri obrazovke „málo miesta“. Načítanie: prvý screen je `loading="lazy"`, ostatné majú `data-src` a načítajú sa vždy o krok vopred (druhý už obrazovku pred príchodom sekcie) a zobrazia sa až po dekódovaní. Pri reduced motion stojí prvý screen, nič sa nestriedá ani nenačítava navyše.
+  - **Vľavo dole:** tlačidlo TestFlight, pod ním riadok appky (značka novaJAR v čiernom štvorci so zaoblením, „novaJAR“, podtitul EN „Bible in a Year app“, SK „Apka Biblia za rok“). Telefón je `aria-hidden` ako v Mujø, logo tiež; obsah appky opisuje karta.
+  - **HUD lišta:** vľavo „Our work“ / „Z našej dielne“ (ako Mujø), vpravo „iOS + Android“.
+- **Karta:** nadpis „novaJAR“ so značkou, pod ním úvodný odsek (blok „novaJAR“ z copy) v stĺpci textu a štyri bloky ako v Mujø (nadpis vľavo, text vpravo; do 760 px pod sebou). V bloku „An early-bird app, ready to test“ je pod textom druhé tlačidlo TestFlight. Progress karty (`CardProgress`): stopa čierna 10 %, výplň tyrkysová.
+- **Po karte (zmenený stav):** logo „rozkvitne“: pred kartou je v tmavom odtieni tyrkysovej (čierna 22 %, „zima“), po karte prejde do žltej novaJAR a mierne sa zväčší (1,1 s). Nadpis sa zmení na EN „A fresh bloom, a fresh start, / fresh hope.“, SK „Nový rozkvet, nový začiatok, / nová nádej.“ (z copy „a fresh bloom, a fresh start, fresh hope“; „spring is when the world returns in new colors after winter“). Pri scrolle späť sa vráti pôvodný stav. Prezentácia v telefóne beží ďalej.
+- **Tlačidlo TestFlight:** Apple **nemá** oficiálny TestFlight badge (Marketing Resources and Identity Guidelines majú len App Store badge a ten sa nesmie upravovať; otázky na fórach Apple Developer o TestFlight logu nemajú oficiálnu odpoveď). Preto je to vlastné tlačidlo tvarom a veľkosťou zladené s badge App Store v Mujø (44 px, čierne `#101010`, tenký svetlý okraj, malý riadok nad veľkým): EN „Try it on / TestFlight“, SK „Vyskúšaj cez / TestFlight“. Bez loga Apple aj bez ikony TestFlight (žiadna imitácia oficiálneho badge).
+  - **Link zatiaľ chýba**, preto je tlačidlo **neklikateľné** rovnako ako „More about our philosophy“: `span` s `aria-disabled="true"`, vyblednuté (55 %), kurzor `not-allowed`, vedľa žltý štítok „Soon“ / „Čoskoro“.
+  - **Kam doplniť link:** jediná konštanta `TESTFLIGHT_URL` na začiatku `src/components/NovaJar.astro`. Keď nie je prázdna, obe tlačidlá (pozadie aj karta) sa vykreslia ako `<a href target="_blank" rel="noopener">` v plnej sile, štítok „Soon“ zmizne a tlačidlo v pozadí je nedostupné (inert), kým ho zakrýva karta (ako badge App Store v Mujø).
+  - **TODO Android:** tlačidlo Google Play sa pridá, až keď bude apka v Google Play a bude link. Použije sa oficiálny badge „Get it on Google Play“ (Google Play badge guidelines), nie vlastné tlačidlo.
+- **Obrazovka „málo miesta“:** sekcia je v `main`, takže sa skryje ako zvyšok stránky; prezentácia sa zastaví a po návrate pokračuje (udalosti `noroom:enter` / `noroom:leave`).
+- **Reduced motion:** bez reels (natívny scroll), bez prechodov loga a bez striedania screenov; zmena stavu po karte (farba loga, nadpis) funguje okamžite.
+- **Overené (2026-12-08, Playwright, Chromium aj WebKit):** `npm run build` (astro check 0 chýb). Zastávky pri 1440×900, 1280×720, 390×844, 360×740, 320×640, EN aj SK: Mujø → `novajar` → `novajar-card` (voľná zóna) → `novajar-card-end` → `novajar-after` → footer, navigácia (aktívna položka novaJAR v celej časti, farby pilulky), žiadne chyby v konzole. Prezentácia: striedanie každé ~3 s, prelínanie bez prebliknutia, pauza pod kartou, pri footeri, pri obrazovke „málo miesta“ (a pokračovanie po návrate), pred príchodom sekcie sa načítajú len 2 screeny, potom vždy jeden dopredu. Reduced motion: statický prvý screen, klik v navigácii na novaJAR, stav po karte. Obrazovka „málo miesta“ v strede karty novaJAR (390×844 → 844×390 → späť): rovnaká poloha. Koliesko a PageDown cez scénu a kartu (jedno gesto = jedna scéna, v karte voľný scroll). Mujø porovnané pixel po pixeli so stavom pred zmenou (číslice, lupene a stavový štítok skryté): líši sa len navigácia scén (nová položka) a sused v spodnom páse pri „timesup“. Šírka pilulky s piatimi položkami (bez emulácie mobilného viewportu): 320 px EN 81 %, SK 85 %; 360 px 80 / 84 %; 390 px 74 / 77 % (pod 86vw aj pod hranicou Safari 90 %). Na reálnom iPhone neoverené.
+- **Otvorené:** SK copy karty je od používateľa z `.pages`; SK texty pozadia, tlačidla a navigácie (príloha B) napísal Claude a čakajú na nezávislú jazykovú kontrolu. Nadpis bloku „Apka, ktorú môžeš vyskúšať ako prvý“ a veta „ako jeden z prvých“ majú mužský rod čitateľa (pravidlo prílohy B ich nepripúšťa); necháva sa na rozhodnutie používateľa. WCAG 2.2.2: prezentácia beží bez tlačidla pauzy (zastaví sa mimo obrazovky a pri reduced motion), rovnako ako lupene Mujø a valec hera.
 
 ### Footer
 - V štýle mistral.ai/research: tmavý, stĺpce odkazov. Musí obsahovať odkazy na Privacy Policy, Support a Terms of Use.
@@ -413,6 +438,7 @@ Presné znenie je v prílohe A. Štruktúra:
 - **Japonské značky:** `lang="ja"` majú len samotné znaky 愛 / 怒り (helper `jaParts()` v `src/i18n/index.ts`), nie celé štítky („愛 Ai - love …“), v hero, Studio aj footeri, v EN aj SK.
 - **Navigácia scén:** prístupný názov tlačidla obsahuje viditeľný štítok slovo za slovom (WCAG 2.5.3): EN „Go to top“, „Go to Studio“ …, SK „Prejsť hore“, „Prejsť na scénu Štúdio“, „Prejsť na scénu Mujø“ … (štítok v 1. páde, takže sedí aj „Pätička“, nie „pätičku“).
 - **Slovenská typografia (automaticky):** `getDict('sk')` prejde všetky reťazce slovníka (rekurzívne, raz pri builde) funkciou `slovakTypography()` v `src/i18n/index.ts`. Za jednopísmenové slová (a, i, k, o, s, u, v, z, aj veľké) a medzi číslo a jednotku / slovo („10 %“, „15 minút“, „90 minút“) vloží nezlomiteľnú medzeru U+00A0, takže jednopísmenové slovo nikdy nezostane na konci riadku. V `sk.ts` sa preto píšu obyčajné medzery. Funkcia je idempotentná a písmeno na úplnom konci reťazca (ručne zalomené riadky nadpisu) nemení. Angličtina sa nespracúva, rovnako ako `meta` (title, description, og), kde by U+00A0 nemal zmysel.
+- **novaJAR (2026-12-08):** kľúče `novajar` (+ `nav.novajar`). Karta je v oboch jazykoch doslovne z `website.pages` (EN „novaJAR - English“, SK „novaJAR - slovensky“, ktorú napísal používateľ; SK verzia nemá vetu o význame slova „jar“, lebo je pre slovenského čitateľa zbytočná). SK nadpisy pozadia, podtitul, tlačidlo a navigáciu napísal Claude, idú na nezávislú jazykovú kontrolu (kap. 7, novaJAR). Screeny apky v telefóne sú slovenské v oboch jazykoch (apka je slovenská) a telefón je `aria-hidden`.
 - **Telefón v sekcii Mujø** ukazuje skutočné UI appky. Appka je len anglická, preto „REMAINING“, „now“ a text notifikácie ostávajú po anglicky aj v SK verzii.
 
 ### Pridanie ďalšieho jazyka
@@ -499,10 +525,25 @@ Mujo can track screen time across all your Apple devices through your Apple ID, 
 
 
 Globe        (odložené)
-novaJAR      (odložené)
+
+
+novaJAR
+novaJAR is a Slovak publishing house that makes room for books, video and the Slovak version of Bible in a Year, the podcast made famous by Fr. Mike Schmitz. Through everything it publishes, novaJAR wants to spark a longing for something new: a fresh bloom, a fresh start, fresh hope. That is where the name comes from. "Jar" is Slovak for spring, so novaJAR means "new spring".
+An early-bird app, ready to test
+The Slovak edition of Bible in a Year (Biblia za rok) took 5th place in the Podcast of the Year 2026 ranking, in the Favorite of the Year category. We had the privilege of building its app, which will be released for both iOS and Android. For now you can try it on TestFlight as an early bird. If you do, we'd love to hear how it went.
+Spring in colors
+We designed the app from scratch and had complete creative freedom, for which we're very grateful. A designer couldn't ask for more. We wanted to create something iconic that's tied to the brand. Spring is when the world returns in new colors after winter: everything blooms, grows and turns vivid. So the app had to be colorful too. From a UX point of view that's a challenge, because too many colors can easily confuse people.
+Color with a purpose
+The first version of the app combines the podcast with an e-book reader. The podcast retells the Bible period by period, following the Bible Timeline created by Jeff Cavins. To keep the colors from being mere decoration, we gave them a job: each period has its own color, and the app's components switch to that color while you play an episode. Whether you're in the settings or reading a novaJAR e-book while listening, you always know which period you're in. You can see the design in the phone demo on this page.
+Simple enough for everyone
+In all our work we aim for the simplest design possible, one that children and seniors can use too. Everything has to be obvious and clever, so we iterate with testers until we're convinced we've done everything we can. This project is no exception, and your feedback would mean a lot to us.
+
+
 Work with me (odložené)
 Funny footer (odložené)
 ```
+
+**Poznámka (2026-12-08):** sekcia novaJAR bola doplnená z `website.pages` (sekcia „novaJAR - English“, doslovne, `src/i18n/en.ts`, `novajar`). V aktuálnom `website.pages` sa nadpis „Highlights“ volá „Our work“ (HUD štítok webu už je „Our work“). Na webe navyše (nie z `.pages`): HUD „iOS + Android“, podtitul „Bible in a Year app“, nadpisy pozadia „novaJAR wants to spark / a longing for something new.“ a „A fresh bloom, a fresh start, / fresh hope.“ (frázy z copy) a tlačidlo „Try it on / TestFlight“ so štítkom „Soon“.
 
 **Mimo `website.pages`** (rozhodnutie používateľa 2026-12-07, `src/i18n/en.ts`): obrazovka „málo miesta“ (kap. 6): „Not enough room, / so we graze.“
 
@@ -583,4 +624,25 @@ Alt texty: Ikona apky Mujø / Ikona apky Mujø s odznakom 90 minút / Widget Muj
 Meta description: Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby, za ktorými stoja ľudia.
 
 Obrazovka „málo miesta“ (kap. 6): Niet tu miesta, / tak sa pasieme.
+
+
+novaJAR (karta: z website.pages, sekcia „novaJAR - slovensky“, doslovne; napísal ju používateľ)
+novaJAR
+novaJAR je slovenské vydavateľstvo, ktorého cieľom je vytvárať priestor pre knihy, video obsah a slovenskú verziu obľúbeného podcastu Biblia za rok, ktorý preslávil otec Mike Schmitz. Svojou tvorbou chce novaJAR v ľuďoch prebudiť túžbu po niečom novom: po novom rozkvete, novom začiatku a novej nádeji.
+Apka, ktorú môžeš vyskúšať ako prvý
+Slovenská verzia podcastu Biblia za rok skončila v rebríčku Podcast roka 2026 na skvelom 5. mieste v kategórii Miláčik roka. Mali sme tú česť naprogramovať k nej apku pre iOS aj Android. Zatiaľ si ju môžeš vyskúšať cez TestFlight ako jeden z prvých. Budeme radi, ak nám po vyskúšaní napíšeš, ako sa ti s ňou pracovalo.
+Jar vo farbách
+Apku sme navrhli od základov sami a mali sme úplne voľné ruky. Za tú dôveru sme veľmi vďační, lebo dizajnér si viac priať nemôže. Chceli sme vytvoriť niečo ikonické, čo bude patriť k značke. A jar je presne to: svet sa po zime znova rozfarbí, všetko rozkvitá a rastie. Preto sme chceli, aby bola farebná aj apka. Z pohľadu UX je to výzva, pretože priveľa farieb vie používateľa zmiasť.
+Farba s úlohou
+Prvá verzia apky spája podcast a čítačku e-kníh. Podcast prerozprávava Bibliu po obdobiach podľa členenia, ktoré vytvoril Jeff Cavins. Aby farby neboli len dekorácia, dali sme im konkrétnu úlohu: každé obdobie má svoju farbu a komponenty apky sa jej prispôsobia, keď sa prehráva príslušná epizóda. Ak teda práve prechádzaš nastavenia alebo počas počúvania čítaš e-knihu od novaJAR, vždy vieš, v akom období sa nachádzaš. Dizajn si môžeš pozrieť v ukážke na mobile priamo na tejto stránke.
+Jednoduché pre každého
+Pri všetkej našej práci sa snažíme o čo najjednoduchší dizajn, ktorý zvládnu aj malé deti a seniori. Všetko musí byť jasné a nápadité, preto s testermi opakovane ladíme, kým nie sme presvedčení, že sme urobili všetko, čo bolo v našich silách. Nie je to inak ani pri tomto projekte, a preto budeme veľmi radi, ak nám pomôžeš s testovaním.
+
+novaJAR (pozadie, napísal Claude, čaká na nezávislú jazykovú kontrolu)
+HUD: Z našej dielne · iOS + Android
+Nadpis: novaJAR chce v ľuďoch prebudiť / túžbu po niečom novom.
+(po karte) Nový rozkvet, nový začiatok, / nová nádej.
+Riadok apky: novaJAR · Apka Biblia za rok
+Tlačidlo: Vyskúšaj cez / TestFlight  [Čoskoro]
+Navigácia: novaJAR (aria: Prejsť na scénu novaJAR)
 ```
