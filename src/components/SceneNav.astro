@@ -105,7 +105,11 @@ const arrow = { up: 'M6 10.5V1.75M2.25 5.5 6 1.75 9.75 5.5', down: 'M6 1.5v8.75M
       /* Edge in the text colour, so the pill stays visible on a scene of
          its own colour. */
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--snav-fg) 22%, transparent);
-      transition: background-color 0.4s, color 0.4s, box-shadow 0.4s;
+      /* data-scene / aria-current change during the scroll (Home.astro, at
+         half-way between two stops), the colours follow with an ease-out. */
+      --snav-ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --snav-dur: 0.42s;
+      transition: background-color var(--snav-dur) var(--snav-ease), color var(--snav-dur) var(--snav-ease), box-shadow var(--snav-dur) var(--snav-ease);
     }
     /* The scene underneath (data-scene: the actual stop, so the card counts
        as light although the entry is Mujø). Text at full strength on every
@@ -133,7 +137,9 @@ const arrow = { up: 'M6 10.5V1.75M2.25 5.5 6 1.75 9.75 5.5', down: 'M6 1.5v8.75M
       line-height: 30px;
       border-radius: 15px;
       white-space: nowrap;
-      transition: background-color 0.3s, color 0.3s;
+      /* The chip fades out on the old entry and in on the new one; its
+         text follows the inherited pill colour or the chip colour. */
+      transition: background-color var(--snav-dur) var(--snav-ease), color var(--snav-dur) var(--snav-ease);
     }
     .snav button[aria-current] .snav__label { background: var(--snav-on); color: var(--snav-on-fg); }
     .snav__bar { display: none; }
@@ -146,6 +152,11 @@ const arrow = { up: 'M6 10.5V1.75M2.25 5.5 6 1.75 9.75 5.5', down: 'M6 1.5v8.75M
   @media (max-width: 1259px), (pointer: coarse) {
     .snav__label--word { display: none; }
     .snav__label--icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+  }
+
+  /* Reduced motion: the pill changes at once (desktop rail untouched). */
+  @media (max-width: 1259px) and (prefers-reduced-motion: reduce), (pointer: coarse) and (prefers-reduced-motion: reduce) {
+    .snav, .snav__label { transition: none; }
   }
 
   .snav[hidden] { display: none; }

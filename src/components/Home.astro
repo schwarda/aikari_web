@@ -37,6 +37,7 @@ const { meta } = getDict(lang);
   import { docTop, sceneFrame } from '../scripts/scene';
 
   const reels = installReels();
+  const root = document.documentElement;
   const nav = document.querySelector<HTMLElement>('[data-snav]');
 
   // Scene nav (SceneNav.astro): main sections only. The Mujø and novaJAR
@@ -64,11 +65,43 @@ const { meta } = getDict(lang);
     nav.hidden = false;
     const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-go]'));
     if (reels) {
+      // A jump from an entry click: the pill goes straight from the scene it
+      // left to the target at half the distance, not through every scene
+      // passed on the way.
+      let jump: { from: number; to: number; a: string; b: string; until: number } | null = null;
       buttons.forEach((b) => b.addEventListener('click', () => {
-        const i = reels.stops().findIndex((s) => s.name === b.dataset.go);
-        if (i >= 0) reels.goTo(i);
+        const stops = reels.stops();
+        const i = stops.findIndex((s) => s.name === b.dataset.go);
+        if (i < 0) return;
+        const a = stops[reels.current()];
+        reels.goTo(i);
+        const t = reels.stops()[i];
+        jump = a && t ? { from: window.scrollY, to: t.y, a: a.name, b: t.name, until: performance.now() + 2500 } : null;
       }));
-      reels.onChange((i, stops) => markNav(stops[i]?.name || ''));
+      reels.onChange((i, stops) => {
+        if (jump && stops[i]?.name !== jump.b && performance.now() < jump.until) return;  // passing a scene mid-jump
+        jump = null;
+        markNav(stops[i]?.name || '');
+      });
+      // Pill (narrow / touch screens): follow the scroll while it moves, not
+      // only when it has come to rest. The entry and the colours switch when
+      // the page passes half-way between two stops (the nearest stop, the
+      // same rule as onChange, so the state at rest is always the stop's);
+      // CSS eases the colours. The desktop rail keeps switching at rest.
+      const pill = window.matchMedia('(max-width: 1259px), (pointer: coarse)');
+      let liveQueued = false;
+      const live = () => {
+        liveQueued = false;
+        if (!pill.matches || root.classList.contains('no-room')) return;
+        let name = reels.stops()[reels.current()]?.name;
+        if (jump && performance.now() < jump.until && jump.to !== jump.from) {
+          name = (window.scrollY - jump.from) / (jump.to - jump.from) >= 0.5 ? jump.b : jump.a;
+        }
+        if (name && sceneOf(name) !== nav.dataset.scene) markNav(name);
+      };
+      window.addEventListener('scroll', () => {
+        if (!liveQueued) { liveQueued = true; requestAnimationFrame(live); }
+      }, { passive: true });
     } else {
       // Reduced motion (no reels controller, native scrolling): jump to the
       // section's top at the scene frame's top band, no animation; the active
@@ -99,7 +132,6 @@ const { meta } = getDict(lang);
   // and remembers the scene / card position, which is restored afterwards.
   // Without the controller (reduced motion, native scrolling) the scene and
   // the part of it read are remembered here instead.
-  const root = document.documentElement;
   const page = [document.querySelector<HTMLElement>('main'), document.querySelector<HTMLElement>('body > footer'), nav];
   // Recorded on scroll, not on entering: by the time the resize event that
   // crosses the limit arrives, the browser has already moved scrollY.
