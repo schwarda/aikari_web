@@ -28,7 +28,7 @@ const {
 } = Astro.props;
 
 const { ogLocale, ogImageAlt } = getDict(lang).meta;
-const ogImage = new URL('/img/og.png', Astro.site).href;
+const ogImage = new URL('/img/og.png?v=3', Astro.site).href;
 const orgJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -72,9 +72,10 @@ const alternates = path
        browsers that tint their bars with it (Chrome on Android) would show
        orange over every section and blur the peeking neighbour (README ch. 6). -->
   <meta name="theme-color" content="#101010">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
   <link rel="manifest" href="/site.webmanifest">
   {path && <script type="application/ld+json" set:html={orgJsonLd} />}
 

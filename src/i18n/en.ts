@@ -132,7 +132,7 @@ export const en = {
     /** Open Graph locale. */
     ogLocale: 'en_US',
     /** Alt text of the share image (og:image). */
-    ogImageAlt: 'Aikari Studio: a dark letter A on an orange background',
+    ogImageAlt: 'Aikari Studio: a black zebra in a bottle on an orange background',
   },
   /** Language switcher (EN / SK). */
   lang: { label: 'Language' },

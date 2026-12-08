@@ -115,12 +115,10 @@ html.reels body { overscroll-behavior: none; }
   letter-spacing: var(--display-track);
 }
 
-/* Capitals only where they are meant: the Studio heading and the Aikari
-   Studio name (footer logo and copyright line). Everything else is sentence
-   case, so no word is set in all caps. */
-.studio__head,
-.foot__logo,
-.foot__copy {
+/* Capitals only where they are meant: the Studio heading. The brand name is
+   written "Aikari Studio" (capital A and S) in text, also in the footer
+   logo and copyright line; the logo artwork itself keeps its original lettering. Everything else is sentence case. */
+.studio__head {
   text-transform: uppercase;
 }
 

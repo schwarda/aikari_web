@@ -123,7 +123,7 @@ export const sk: Dict = {
     title: 'Aikari Studio - softvér, apky a weby',
     description: 'Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby, za ktorými stoja ľudia.',
     ogLocale: 'sk_SK',
-    ogImageAlt: 'Aikari Studio: tmavé písmeno A na oranžovom pozadí',
+    ogImageAlt: 'Aikari Studio: čierna zebra vo fľaši na oranžovom pozadí',
   },
   lang: { label: 'Jazyk' },
   hero: {
