@@ -195,6 +195,7 @@ export const en = {
     appSub: 'Bible in a Year app',
     /** TestFlight button (not an Apple badge: Apple has none for TestFlight). */
     testflight: { pre: 'Try it on', name: 'TestFlight', soon: 'Soon' },
+    zoom: { open: 'Enlarge app screens', close: 'Close', prev: 'Previous screen', next: 'Next screen', tap: 'Tap to enlarge' },
     lead: 'novaJAR is a Slovak publishing house that makes room for books, video and the Slovak version of Bible in a Year, the podcast made famous by Fr. Mike Schmitz. Through everything it publishes, novaJAR wants to spark a longing for something new: a fresh bloom, a fresh start, fresh hope. That is where the name comes from. "Jar" is Slovak for spring, so novaJAR means "new spring".',
     features: novajarFeatures,
   },

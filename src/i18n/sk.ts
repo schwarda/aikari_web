@@ -178,6 +178,7 @@ export const sk: Dict = {
     headlineDone: ['Nový rozkvet, nový začiatok,', 'nová nádej.'] as Pair,
     appSub: 'Apka Biblia za rok',
     testflight: { pre: 'Vyskúšaj cez', name: 'TestFlight', soon: 'Čoskoro' },
+    zoom: { open: 'Zväčšiť obrazovky aplikácie', close: 'Zavrieť', prev: 'Predchádzajúca obrazovka', next: 'Ďalšia obrazovka', tap: 'Klikni pre zväčšenie' },
     lead: 'novaJAR je slovenské vydavateľstvo, ktorého cieľom je vytvárať priestor pre knihy, video obsah a slovenskú verziu obľúbeného podcastu Biblia za rok, ktorý preslávil otec Mike Schmitz. Svojou tvorbou chce novaJAR v ľuďoch prebudiť túžbu po niečom novom: po novom rozkvete, novom začiatku a novej nádeji.',
     features: novajarFeatures,
   },
