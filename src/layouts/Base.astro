@@ -70,16 +70,12 @@ const alternates = path
   </script>
 
   <!-- Acumin Pro (Adobe Fonts web kit hdf7kwh: weights 200-700, normal only; domains
-       aikaristudio.com, www.aikaristudio.com, localhost). Brand font stand-in for
-       Acumin Variable Concept Wide. Fonts are set in src/styles/global.css
-       (--font-display / --font-body / --font-hud). -->
+       aikaristudio.com, www.aikaristudio.com, localhost). Used everywhere, including
+       the HUD labels and the phone mock-up. Fonts are set in src/styles/global.css
+       (--font-display / --font-body / --font-hud / --font-app). -->
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
   <link rel="preconnect" href="https://p.typekit.net" crossorigin>
   <link rel="stylesheet" href="https://use.typekit.net/hdf7kwh.css">
-  <!-- HUD mono + the rounded face of the phone mock-up. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@600;800&display=swap">
   <slot name="head" />
 </head>
 <body>

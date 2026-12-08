@@ -128,7 +128,7 @@ export const sk: Dict = {
     headlineDone: ['Keď ti vyprší čas.', 'Stále máš všetko pod kontrolou.'] as Pair,
     // The app itself is English only: the mock-up keeps its real UI text.
     phone: {
-      remaining: 'REMAINING',
+      remaining: 'Remaining',
       notiApp: 'Mujø',
       notiNow: 'now',
       notiTitle: 'Nothing remains.',

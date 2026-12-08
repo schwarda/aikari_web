@@ -28,18 +28,13 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
   <div class="mujo__pin">
   <div class="mujo__bg" data-mujo-bg data-stop-scope="mujo timesup">
     <!-- Every digit sits in its own fixed-width cell (Acumin Pro has no
-         tabular figures, so plain text would shift as the digits change). -->
+         tabular figures, so plain text would shift as the digits change).
+         One line on every screen width. -->
     <div class="mujo__count" data-dim="count" aria-hidden="true">
-      <div class="only-d mujo__row">{START_DIGITS.map((d, k) => (<>
+      <div class="mujo__row">{START_DIGITS.map((d, k) => (<>
         {k === 2 || k === 4 ? <span class="mujo__c" data-c>:</span> : null}
         <span class="mujo__d" data-d={k}>{d}</span>
       </>))}</div>
-      <div class="only-m mujo__count-m">{[0, 2, 4].map((k) => (
-        <div class="mujo__row">
-          <span class="mujo__d" data-d={k}>{START_DIGITS[k]}</span>
-          <span class="mujo__d" data-d={k + 1}>{START_DIGITS[k + 1]}</span>
-        </div>
-      ))}</div>
     </div>
 
     <div class="mujo__petals" data-petals="bg" aria-hidden="true"></div>
@@ -115,7 +110,7 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
     <div class="card__inner">
       <div class="card__head">
         <img src="/img/mujo-icon.webp" alt="" width="72" height="72">
-        <h2 id="mujo-title" class="display">Mujø</h2>
+        <h2 id="mujo-title" class="display">Mujø: {t.appSub}</h2>
       </div>
       {features.map((f, i) => (
         <div class="row">
@@ -245,7 +240,6 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
   .mujo__d, .mujo__c { flex: none; text-align: center; }
   .mujo__d { width: var(--dw); }
   .mujo__c { width: var(--cw); }
-  .mujo__count-m { text-align: center; line-height: 0.86; }
 
   .mujo__petals, .phone__petals { position: absolute; inset: 0; pointer-events: none; }
 
@@ -435,25 +429,24 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
   .row__badge { width: min(var(--mb), calc((100% - 14px) * 0.395)); aspect-ratio: 1; object-fit: cover; }
 
   @media (max-width: 760px) {
-    /* Giant countdown behind the phone (README ch. 7), centred like the
-       desktop row: three rows HH / MM / SS (ink ≈ 2.21em tall), each pair of
-       fixed digit cells side by side in the middle of the screen, so the
-       phone covers their centre and the digits show around it. Sized to the
+    /* Giant countdown behind the phone (README ch. 7): one line, the same as
+       the desktop row, sized to the screen width (22vw per digit) and to the
        band between the headline (bottom ≤ --bt) and the status label / app
-       row (≥ scene height − 140 px). The pairs used to be spread to 94vw (one
-       digit at each screen edge beside the phone); that read as two loose
-       columns, so they stay together now.
+       row (≥ scene height − 140 px), centred in that band.
        −0.054em centres the ink, which sits low in the line boxes. */
     .mujo__bg {
       --bt: 136px;
-      --cf: min(88vw, calc((var(--scene-h) - 140px - var(--bt)) / 2.21));
       --cy: calc((var(--bt) + var(--scene-h) - 140px) / 2);
     }
-    .mujo__count { font-size: var(--cf); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
-    .mujo__count-m { line-height: 0.74; }
+    /* One line of six digits and two colons (3.744em wide): sized to the
+       screen width, so it never runs past the edges. */
+    .mujo__count { font-size: min(22vw, calc((var(--scene-h) - 140px - var(--bt)) / 1.5)); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
     .mujo__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
     .mujo__hl-2 { margin-left: 0; }
-    .phone { --ph: min(390px, 46svh, calc(var(--cf) * 1.5)); top: var(--cy); }
+    /* The phone fills 84 % of the band between the headline and the status
+       row, centred in it (8 % clear above and below), capped at 390 px. It
+       grows on short screens and stays off the headline and the status row. */
+    .phone { --ph: min(390px, calc((var(--scene-h) - 140px - var(--bt)) * 0.84)); top: var(--cy); }
     .phone__noti { gap: 7px; padding: 8px 9px; border-radius: 14px; }
     .phone__noti img { width: 22px; height: 22px; border-radius: 5px; }
     .mujo__app img { width: 40px; height: 40px; }

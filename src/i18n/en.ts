@@ -139,7 +139,7 @@ export const en = {
     headlineDone: ['When your time runs out.', ' You remain in control.'] as Pair,
     /** The phone mock-up shows the real app UI (Mujø NotificationDelivery.swift). */
     phone: {
-      remaining: 'REMAINING',
+      remaining: 'Remaining',
       notiApp: 'Mujø',
       notiNow: 'now',
       notiTitle: 'Nothing remains.',
@@ -160,7 +160,7 @@ export const en = {
     badgeAlt: 'Mujø app icon with a badge showing 90 minutes',
   },
   footer: {
-    ja: '愛 calm + 怒り anger',
+    ja: '愛 love + 怒り anger',
     cols: { studio: 'Studio', apps: 'Apps', help: 'Help', legal: 'Legal' },
     home: 'Home',
     philosophy: 'Philosophy · soon',

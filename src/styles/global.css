@@ -29,8 +29,8 @@
   --display-track: 0.05em;
   --font-body: 'acumin-pro', 'Helvetica Neue', Arial, sans-serif;
   --body-weight: 400;
-  --font-hud: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-  --font-app: 'Nunito', ui-rounded, 'SF Pro Rounded', sans-serif; /* phone mock-up only */
+  --font-hud: 'acumin-pro', 'Helvetica Neue', Arial, sans-serif;
+  --font-app: 'acumin-pro', 'Helvetica Neue', Arial, sans-serif; /* phone mock-up only */
 
   /* Side padding, clear of the notch / rounded corners in landscape. */
   --pad: max(64px, calc(env(safe-area-inset-left, 0px) + 16px), calc(env(safe-area-inset-right, 0px) + 16px));
@@ -110,6 +110,14 @@ html.reels body { overscroll-behavior: none; }
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   letter-spacing: var(--display-track);
+}
+
+/* Capitals only where they are meant: the Studio heading and the Aikari
+   Studio name (footer logo and copyright line). Everything else is sentence
+   case, so no word is set in all caps. */
+.studio__head,
+.foot__logo,
+.foot__copy {
   text-transform: uppercase;
 }
 
@@ -118,7 +126,6 @@ html.reels body { overscroll-behavior: none; }
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   line-height: 1.4;
 }
 
