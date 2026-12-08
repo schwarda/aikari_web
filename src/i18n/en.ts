@@ -127,10 +127,12 @@ const novajarFeatures: Feature[] = [
 
 export const en = {
   meta: {
-    title: 'Aikari Studio',
+    title: 'Aikari Studio - software, apps and websites',
     description: 'Aikari is a studio built on love for the craft and a refusal to settle for average. Software, apps and websites with a human touch.',
     /** Open Graph locale. */
     ogLocale: 'en_US',
+    /** Alt text of the share image (og:image). */
+    ogImageAlt: 'Aikari Studio: a dark letter A on an orange background',
   },
   /** Language switcher (EN / SK). */
   lang: { label: 'Language' },

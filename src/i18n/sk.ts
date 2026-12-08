@@ -120,9 +120,10 @@ const novajarFeatures: Feature[] = [
 
 export const sk: Dict = {
   meta: {
-    title: 'Aikari Studio',
+    title: 'Aikari Studio - softvér, apky a weby',
     description: 'Aikari je štúdio postavené na láske k remeslu a odmietaní priemernosti. Softvér, apky a weby, za ktorými stoja ľudia.',
     ogLocale: 'sk_SK',
+    ogImageAlt: 'Aikari Studio: tmavé písmeno A na oranžovom pozadí',
   },
   lang: { label: 'Jazyk' },
   hero: {
