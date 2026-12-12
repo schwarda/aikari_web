@@ -71,6 +71,9 @@ const SCREENS = Array.from({ length: 25 }, (_, i) => `/img/novajar/screen-${Stri
       </div>
     </div>
 
+    <!-- Award note, bottom right (the app block is bottom left). -->
+    <p class="hud nj__award" data-nj-dim>{t.award}</p>
+
     <!-- TestFlight button on top, app row below (as the App Store badge and
          the app row of Mujø); DOM order = reading order. -->
     <div class="nj__app" data-nj-dim>
@@ -354,6 +357,15 @@ const SCREENS = Array.from({ length: 25 }, (_, i) => `/img/novajar/screen-${Stri
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
+  }
+  .nj__award {
+    position: absolute;
+    right: var(--pad);
+    bottom: 24px;
+    max-width: 16em;
+    margin: 0;
+    text-align: right;
+    text-wrap: balance;
   }
   .nj__app-id { display: flex; align-items: center; gap: 12px; }
   .nj__icon {

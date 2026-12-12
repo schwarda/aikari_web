@@ -193,6 +193,7 @@ export const en = {
     headlineDone: ['A fresh bloom, a fresh start,', 'fresh hope.'] as Pair,
     /** Subtitle of the app row (the app is the Slovak "Biblia za rok"). */
     appSub: 'Bible in a Year app',
+    award: '5th podcast of the year 2026 in Slovakia',
     /** TestFlight button (not an Apple badge: Apple has none for TestFlight). */
     testflight: { pre: 'Try it on', name: 'TestFlight', soon: 'Soon' },
     zoom: { open: 'Enlarge app screens', close: 'Close', prev: 'Previous screen', next: 'Next screen', tap: 'Tap to enlarge' },
