@@ -172,6 +172,8 @@ export const en = {
     appSub: 'Screen time awareness',
     /** Official Apple badge (Apple Marketing Tools); label is its alt text. */
     store: { badge: '/img/app-store-badge-en.svg', label: 'Download on the App Store' },
+    /** Button to the open source repo, built like the badge (not an Apple asset). */
+    github: { pre: 'View on', name: 'GitHub', label: 'View the Mujø source code on GitHub' },
     /** PLACEHOLDER: status labels are not in the approved copy (README ch. 8, Q1). */
     status: {
       run: 'Simple. No blocks. No streaks. No scores to chase.',

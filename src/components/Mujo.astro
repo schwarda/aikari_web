@@ -11,6 +11,7 @@ const { lang } = Astro.props;
 const t = getDict(lang).mujo;
 const features = t.features;
 const APP_STORE = 'https://apps.apple.com/sk/app/muj%C3%B8-screen-time-awareness/id6814194183';
+const GITHUB = 'https://github.com/schwarda/mujo';
 const START_DIGITS = '012436'.split(''); // 01:24:36, the script takes over
 /** Status label split into sentences; each one is rendered as an unbreakable
  *  unit (.mujo__st), so lines break only between sentences. Same rule in the script. */
@@ -78,9 +79,13 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
       </div>
     </div>
 
-    <!-- App Store badge on top, app row (icon, name, subtitle) below it; DOM order = reading order. -->
+    <!-- GitHub button on top, then the App Store badge, app row (icon, name, subtitle) below; DOM order = reading order. -->
     <div class="mujo__app" data-dim="soft">
-      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" data-store>
+      <a class="mujo__gh" href={GITHUB} target="_blank" rel="noopener" data-link aria-label={t.github.label}>
+        <svg class="mujo__gh-logo" viewBox="0 0 16 16" width="26" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="mujo__gh-text"><span class="mujo__gh-pre">{t.github.pre}</span><span class="mujo__gh-name">{t.github.name}</span></span>
+      </a>
+      <a class="mujo__store" href={APP_STORE} target="_blank" rel="noopener" data-store data-link>
         <img src={t.store.badge} alt={t.store.label} width="120" height="40">
       </a>
       <div class="mujo__app-id">
@@ -357,8 +362,32 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
   /* Official Apple badge artwork, used unmodified (Apple's guidelines: min. 40px tall, no edits). */
   .mujo__store { display: inline-block; line-height: 0; border-radius: 8px; transition: opacity 0.25s; }
   .mujo__app .mujo__store img { display: block; width: auto; height: 44px; border-radius: 0; }
-  .mujo__store:hover { opacity: 0.85; }
-  .mujo__store:focus-visible { outline: 2px solid var(--mujo-pink); outline-offset: 3px; }
+  .mujo__store:hover, .mujo__gh:hover { opacity: 0.85; }
+  .mujo__store:focus-visible, .mujo__gh:focus-visible { outline: 2px solid var(--mujo-pink); outline-offset: 3px; }
+  /* GitHub button: Apple has no badge for it, so it is built like the App
+     Store badge (44 px tall, black, thin light edge, logo left, small line
+     over a large one) and as wide as that badge (120:40 -> 132 px). */
+  .mujo__gh {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    box-sizing: border-box;
+    height: 44px;
+    min-width: 132px;
+    padding: 0 14px 0 11px;
+    border-radius: 8px;
+    background: var(--black);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 55%, transparent);
+    color: var(--white);
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+    transition: opacity 0.25s;
+  }
+  .mujo__gh-logo { flex: none; display: block; }
+  .mujo__gh-text { display: flex; flex-direction: column; justify-content: center; }
+  .mujo__gh-pre { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.02em; }
+  .mujo__gh-name { display: block; margin-top: 3px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
   .mujo__app img { width: 52px; height: 52px; border-radius: 22%; }
   .mujo__app-name { font-size: 20px; font-weight: 600; }
   .mujo__app-sub { opacity: 0.8; }
@@ -441,17 +470,19 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
        −0.054em centres the ink, which sits low in the line boxes. */
     .mujo__bg {
       --bt: 136px;
-      --cy: calc((var(--bt) + var(--scene-h) - 140px) / 2);
+      /* Bottom reserve for the link group: GitHub 44 + 14 gap, App Store 44 + 14, app row 40 + 24 offset, 18 air. */
+      --bb: 198px;
+      --cy: calc((var(--bt) + var(--scene-h) - var(--bb)) / 2);
     }
     /* One line of six digits and two colons (3.744em wide): sized to the
        screen width, so it never runs past the edges. */
-    .mujo__count { font-size: min(22vw, calc((var(--scene-h) - 140px - var(--bt)) / 1.5)); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
+    .mujo__count { font-size: min(22vw, calc((var(--scene-h) - var(--bb) - var(--bt)) / 1.5)); top: var(--cy); transform: translateY(calc(-50% - 0.054em)); }
     .mujo__headline { top: 56px; font-size: 20px; line-height: 1.1; text-wrap: balance; }
     .mujo__hl-2 { margin-left: 0; }
     /* The phone fills 84 % of the band between the headline and the status
        row, centred in it (8 % clear above and below), capped at 390 px. It
        grows on short screens and stays off the headline and the status row. */
-    .phone { --ph: min(390px, calc((var(--scene-h) - 140px - var(--bt)) * 0.84)); top: var(--cy); }
+    .phone { --ph: min(390px, calc((var(--scene-h) - var(--bb) - var(--bt)) * 0.84)); top: var(--cy); }
     .phone__noti { gap: 7px; padding: 8px 9px; border-radius: 14px; }
     .phone__noti img { width: 22px; height: 22px; border-radius: 5px; }
     .mujo__app img { width: 40px; height: 40px; }
@@ -503,6 +534,7 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
   // Localized labels come from the markup (src/i18n, mujo.status).
   const statusText = { run: status.dataset.stRun!, read: status.dataset.stRead!, done: status.dataset.stDone! };
   const store = sec.querySelector<HTMLAnchorElement>('[data-store]')!;
+  const links = Array.from(sec.querySelectorAll<HTMLAnchorElement>('[data-link]'));
   const appId = sec.querySelector<HTMLElement>('.mujo__app-id')!;
   const appSub = sec.querySelector<HTMLElement>('.mujo__app-sub')!;
 
@@ -635,11 +667,12 @@ const sentences = (s: string) => s.replace(/\.\s+/g, '.\n').split('\n');
       bgPaused = hidden;
       if (hidden) { fields.bg?.pause(); fields.phone?.pause(); } else { fields.bg?.resume(); fields.phone?.resume(); }
     }
-    // The App Store link is unreachable (Tab, screen readers) while the card covers it.
+    // The App Store and GitHub links are unreachable (Tab, screen readers) while the card covers them.
     const covered = dim > 0.5;
-    if (store.inert !== covered) {
-      store.inert = covered;
-      if (covered) store.setAttribute('tabindex', '-1'); else store.removeAttribute('tabindex');
+    for (const a of links) {
+      if (a.inert === covered) continue;
+      a.inert = covered;
+      if (covered) a.setAttribute('tabindex', '-1'); else a.removeAttribute('tabindex');
     }
     const st = isDone ? statusText.done : cover > 0.2 ? statusText.read : statusText.run;
     if (st !== lastStatus) { lastStatus = st; setStatus(st); }

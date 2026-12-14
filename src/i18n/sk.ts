@@ -160,6 +160,8 @@ export const sk: Dict = {
     appIconAlt: 'Ikona apky Mujø',
     appSub: 'Uvedomenie si času pred obrazovkou',
     store: { badge: '/img/app-store-badge-sk.svg', label: 'Stiahnuť na App Store' },
+    /** Button to the open source repo, built like the badge (not an Apple asset). */
+    github: { pre: 'Zobraziť na', name: 'GitHub', label: 'Zobraziť zdrojový kód Mujø na GitHub' },
     // PLACEHOLDER (README ch. 8, Q1), translated like the English placeholders.
     status: {
       run: 'Jednoduchá. Žiadne blokovania. Žiadne streaky. Žiadne naháňanie skóre.',
